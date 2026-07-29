@@ -17,7 +17,9 @@ npm run dev
 
 Then open:
 
-- http://localhost:3000 — the GED landing page
+- http://localhost:3000 — the GED landing page (English)
+- http://localhost:3000/ro — Romanian landing page
+- http://localhost:3000/de — German landing page
 - http://localhost:3000/dashboard — the demo dashboard (working category filter, mock data)
 
 ## Open in VS Code + Claude Code
@@ -52,8 +54,10 @@ Useful scripts: `npm run db:studio` (Prisma Studio), `npm run db:generate`.
 app/
   layout.tsx           Root layout + fonts + favicon
   globals.css          The full GED design system (brand tokens live here)
-  page.tsx             Landing page
-  dashboard/page.tsx   Demo dashboard (mock data, working filter)
+  page.tsx             Landing page (English, default at /)
+  ro/                  Romanian landing page (/ro) + its own metadata
+  de/                  German landing page (/de) + its own metadata
+  dashboard/page.tsx   Demo dashboard (mock data, working filter, English only)
 components/
   TagGlyph.tsx         The GED brand mark (tag glyph + status dot)
 public/

@@ -3,8 +3,13 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { TagGlyph } from "@/components/TagGlyph";
+import { LangSwitcher } from "@/components/LangSwitcher";
 
 export default function LandingPage() {
+  useEffect(() => {
+    document.documentElement.lang = "en";
+  }, []);
+
   useEffect(() => {
     // scroll reveals
     const io = new IntersectionObserver(
@@ -63,9 +68,7 @@ export default function LandingPage() {
             <a href="#security">Security</a>
           </div>
           <div className="nav-right">
-            <span className="langs">
-              <b>EN</b> · RO · DE
-            </span>
+            <LangSwitcher current="en" />
             <button className="btn" onClick={focusEmail}>
               Get early access
             </button>

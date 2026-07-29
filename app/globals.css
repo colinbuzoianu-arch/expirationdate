@@ -20,7 +20,9 @@ nav{position:sticky;top:0;z-index:50;background:rgba(236,239,233,.82);backdrop-f
 .nav-links a:hover{color:var(--ink)}
 .nav-right{margin-left:auto;display:flex;align-items:center;gap:18px}
 .langs{font-family:"IBM Plex Mono";font-size:12px;letter-spacing:.14em;color:var(--muted)}
-.langs b{color:var(--ink);font-weight:600}
+.langs button{font:inherit;letter-spacing:inherit;background:none;border:none;padding:0;margin:0;color:var(--muted);cursor:pointer}
+.langs button:hover{color:var(--ink)}
+.langs button[aria-current="true"]{color:var(--ink);font-weight:600;cursor:default}
 .btn{font-family:"IBM Plex Sans";font-weight:600;font-size:14.5px;background:var(--signal);color:#fff;border:none;border-radius:10px;padding:11px 18px;cursor:pointer;transition:background .18s ease,transform .18s ease}
 .btn:hover{background:#186B3F}
 .btn:active{transform:translateY(1px)}
