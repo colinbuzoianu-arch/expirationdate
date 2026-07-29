@@ -48,9 +48,6 @@ export default function LandingRO() {
     };
   }, []);
 
-  const focusEmail = () =>
-    (document.getElementById("email-top") as HTMLInputElement | null)?.focus();
-
   return (
     <>
       <nav>
@@ -67,9 +64,9 @@ export default function LandingRO() {
           </div>
           <div className="nav-right">
             <LangSwitcher current="ro" />
-            <button className="btn" onClick={focusEmail}>
+            <a className="btn" href="mailto:contact@verumsell.com">
               Solicită acces anticipat
-            </button>
+            </a>
           </div>
         </div>
       </nav>
@@ -95,12 +92,9 @@ export default function LandingRO() {
                 placeholder="tu@companie.ro"
                 aria-label="Email de serviciu"
               />
-              <button className="btn">Solicită acces anticipat</button>
+              <a className="btn" href="mailto:contact@verumsell.com">Solicită acces anticipat</a>
             </div>
             <div className="reassure">
-              <span>
-                <i className="dot"></i>Fără card bancar
-              </span>
               <span>
                 <i className="dot"></i>Îți imporți lista în câteva minute
               </span>
@@ -558,7 +552,7 @@ export default function LandingRO() {
               placeholder="tu@companie.ro"
               aria-label="Email de serviciu"
             />
-            <button className="btn">Solicită acces anticipat</button>
+            <a className="btn" href="mailto:contact@verumsell.com">Solicită acces anticipat</a>
           </div>
           <div className="reassure">
             <span>
@@ -566,9 +560,6 @@ export default function LandingRO() {
             </span>
             <span>
               <i className="dot"></i>Îți imporți lista existentă
-            </span>
-            <span>
-              <i className="dot"></i>Fără card bancar
             </span>
           </div>
         </div>

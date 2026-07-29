@@ -50,9 +50,6 @@ export default function LandingPage() {
     };
   }, []);
 
-  const focusEmail = () =>
-    (document.getElementById("email-top") as HTMLInputElement | null)?.focus();
-
   return (
     <>
       <nav>
@@ -69,9 +66,9 @@ export default function LandingPage() {
           </div>
           <div className="nav-right">
             <LangSwitcher current="en" />
-            <button className="btn" onClick={focusEmail}>
+            <a className="btn" href="mailto:contact@verumsell.com">
               Get early access
-            </button>
+            </a>
           </div>
         </div>
       </nav>
@@ -96,12 +93,9 @@ export default function LandingPage() {
                 placeholder="you@company.com"
                 aria-label="Work email"
               />
-              <button className="btn">Get early access</button>
+              <a className="btn" href="mailto:contact@verumsell.com">Get early access</a>
             </div>
             <div className="reassure">
-              <span>
-                <i className="dot"></i>No credit card
-              </span>
               <span>
                 <i className="dot"></i>Import your list in minutes
               </span>
@@ -550,7 +544,7 @@ export default function LandingPage() {
               placeholder="you@company.com"
               aria-label="Work email"
             />
-            <button className="btn">Get early access</button>
+            <a className="btn" href="mailto:contact@verumsell.com">Get early access</a>
           </div>
           <div className="reassure">
             <span>
@@ -558,9 +552,6 @@ export default function LandingPage() {
             </span>
             <span>
               <i className="dot"></i>Import your existing list
-            </span>
-            <span>
-              <i className="dot"></i>No credit card
             </span>
           </div>
         </div>

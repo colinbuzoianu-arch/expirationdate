@@ -48,9 +48,6 @@ export default function LandingDE() {
     };
   }, []);
 
-  const focusEmail = () =>
-    (document.getElementById("email-top") as HTMLInputElement | null)?.focus();
-
   return (
     <>
       <nav>
@@ -67,9 +64,9 @@ export default function LandingDE() {
           </div>
           <div className="nav-right">
             <LangSwitcher current="de" />
-            <button className="btn" onClick={focusEmail}>
+            <a className="btn" href="mailto:contact@verumsell.com">
               Frühzugriff sichern
-            </button>
+            </a>
           </div>
         </div>
       </nav>
@@ -94,12 +91,9 @@ export default function LandingDE() {
                 placeholder="sie@firma.de"
                 aria-label="Geschäftliche E-Mail"
               />
-              <button className="btn">Frühzugriff sichern</button>
+              <a className="btn" href="mailto:contact@verumsell.com">Frühzugriff sichern</a>
             </div>
             <div className="reassure">
-              <span>
-                <i className="dot"></i>Keine Kreditkarte nötig
-              </span>
               <span>
                 <i className="dot"></i>Ihre Liste in wenigen Minuten importiert
               </span>
@@ -562,7 +556,7 @@ export default function LandingDE() {
               placeholder="sie@firma.de"
               aria-label="Geschäftliche E-Mail"
             />
-            <button className="btn">Frühzugriff sichern</button>
+            <a className="btn" href="mailto:contact@verumsell.com">Frühzugriff sichern</a>
           </div>
           <div className="reassure">
             <span>
@@ -570,9 +564,6 @@ export default function LandingDE() {
             </span>
             <span>
               <i className="dot"></i>Ihre bestehende Liste importieren
-            </span>
-            <span>
-              <i className="dot"></i>Keine Kreditkarte nötig
             </span>
           </div>
         </div>
