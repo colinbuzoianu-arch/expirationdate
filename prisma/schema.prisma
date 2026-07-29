@@ -1,0 +1,167 @@
+// GED — Get Expiration Date
+// Data model for the safety & health compliance expiry radar.
+//
+// CORE PRINCIPLE (do not break this): there is ONE generic `Obligation` entity.
+// Training, PPE, ISCIR, permits, chemical-sheet reviews, ISO audits — they are all
+// just a `type` on the same row. Adding a new obligation class is a config change,
+// never a new table. This is what lets the product start tiny and cover the whole domain.
+//
+// GDPR BY DESIGN: store the obligation and its validity window only — never the
+// sensitive detail behind it. (Medical/occupational-health records are a DIFFERENT
+// product's job; GED holds "valid until <date>", not health data.)
+//
+// TENANT ISOLATION: enforce row-level security at the Postgres/Supabase layer,
+// keyed on tenantId. Every query is scoped to a tenant.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  ADMIN
+  MANAGER
+  VIEWER
+}
+
+enum ObligationType {
+  TRAINING
+  PPE
+  EQUIPMENT_INSPECTION
+  ISCIR
+  FIRE_SAFETY
+  ELECTRICAL
+  SDS_REVIEW
+  ISO_AUDIT
+  WORK_AT_HEIGHT
+  AUTHORIZATION
+  INSURANCE
+  CUSTOM
+}
+
+enum SubjectType {
+  PERSON
+  ASSET
+  SITE
+  CHEMICAL
+  DOCUMENT
+}
+
+enum ObligationStatus {
+  VALID
+  EXPIRING_SOON
+  OVERDUE
+}
+
+model Tenant {
+  id        String   @id @default(cuid())
+  name      String
+  createdAt DateTime @default(now())
+
+  members     Membership[]
+  sites       Site[]
+  obligations Obligation[]
+  auditLogs   AuditLog[]
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  createdAt DateTime @default(now())
+
+  memberships      Membership[]
+  ownedObligations Obligation[] @relation("ObligationOwner")
+}
+
+model Membership {
+  id       String @id @default(cuid())
+  tenantId String
+  userId   String
+  role     Role   @default(VIEWER)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, userId])
+  @@index([userId])
+}
+
+model Site {
+  id       String @id @default(cuid())
+  tenantId String
+  name     String
+
+  tenant      Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  obligations Obligation[]
+
+  @@index([tenantId])
+}
+
+/// The single generic entity. See the header note: everything expires, and it is
+/// all one shape — a subject, a validity window, an owner, and evidence.
+model Obligation {
+  id           String           @id @default(cuid())
+  tenantId     String
+  siteId       String?
+  type         ObligationType
+  subjectType  SubjectType
+  subjectLabel String // e.g. "Crew B", "Overhead crane — Bay 4", "Solvents store"
+  title        String
+  issuedOn     DateTime?
+  validFrom    DateTime?
+  validUntil   DateTime // the date everything keys off
+  recurrence   String? // ISO-8601 duration, e.g. "P1Y" / "P3Y", or null for one-off
+  ownerId      String?
+  status       ObligationStatus @default(VALID) // maintained from validUntil
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  tenant   Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  site     Site?      @relation(fields: [siteId], references: [id], onDelete: SetNull)
+  owner    User?      @relation("ObligationOwner", fields: [ownerId], references: [id], onDelete: SetNull)
+  evidence Evidence[]
+
+  @@index([tenantId, validUntil])
+  @@index([tenantId, status])
+  @@index([siteId])
+}
+
+/// The certificate / photo / PDF that proves an obligation is met.
+/// `extractedFields` is the seam for future OCR (read the date off the document).
+model Evidence {
+  id              String   @id @default(cuid())
+  obligationId    String
+  fileName        String
+  storagePath     String // path in Supabase Storage
+  sha256          String? // integrity hash — makes the audit trail defensible
+  extractedFields Json? // reserved for OCR output (Phase 2); null today
+  uploadedAt      DateTime @default(now())
+
+  obligation Obligation @relation(fields: [obligationId], references: [id], onDelete: Cascade)
+
+  @@index([obligationId])
+}
+
+/// Immutable trail. Every change to a date or record is logged — a selling point,
+/// not just plumbing.
+model AuditLog {
+  id        String   @id @default(cuid())
+  tenantId  String
+  actorId   String?
+  action    String // e.g. "obligation.updated", "date.changed"
+  entity    String // e.g. "Obligation"
+  entityId  String
+  before    Json?
+  after     Json?
+  createdAt DateTime @default(now())
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, createdAt])
+}
