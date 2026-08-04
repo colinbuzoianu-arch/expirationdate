@@ -67,7 +67,7 @@ export default function LandingPage() {
           </div>
           <div className="nav-right">
             <LangSwitcher current="en" />
-            <Link href="/dashboard">Demo</Link>
+            <Link href="/demo">Demo</Link>
             <a className="btn" href="mailto:contact@verumsell.com">
               Get early access
             </a>
@@ -96,7 +96,7 @@ export default function LandingPage() {
                 placeholder="you@company.com"
                 aria-label="Work email"
               />
-              <Link href="/dashboard" className="btn">See the demo register</Link>
+              <Link href="/demo" className="btn">See the demo register</Link>
             </div>
             <a className="more-link" href="mailto:contact@verumsell.com">
               or get early access →
@@ -445,7 +445,7 @@ export default function LandingPage() {
           </div>
 
           <div style={{ marginTop: 28 }}>
-            <Link href="/dashboard" className="btn">
+            <Link href="/demo" className="btn">
               Open the live demo dashboard →
             </Link>
           </div>
@@ -766,7 +766,7 @@ export default function LandingPage() {
             obligations, three of them already red.
           </p>
           <div className="cta">
-            <Link href="/dashboard" className="btn">See the demo register</Link>
+            <Link href="/demo" className="btn">See the demo register</Link>
           </div>
           <div className="cta">
             <input

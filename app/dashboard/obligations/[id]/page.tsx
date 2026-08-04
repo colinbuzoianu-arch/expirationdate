@@ -10,6 +10,8 @@ import { renewObligationAction } from "@/app/dashboard/actions";
 import { hasPermission } from "@/lib/auth/rbac";
 import { t } from "@/lib/i18n/app.en";
 import type { Status } from "@/lib/domain/status";
+import { EvidenceUpload } from "./EvidenceUpload";
+import { EvidenceViewer } from "./EvidenceViewer";
 
 export const dynamic = "force-dynamic";
 
@@ -35,6 +37,10 @@ function summarizeAudit(entry: {
 
   if (entry.action === "obligation.created") return "created";
   if (entry.action === "obligation.deleted") return "deleted";
+  if (entry.action === "evidence.uploaded") {
+    const fileName = after.fileName;
+    return typeof fileName === "string" ? `evidence uploaded — ${fileName}` : "evidence uploaded";
+  }
 
   if ("validUntil" in before && "validUntil" in after) {
     const from = dateValue(before.validUntil);
@@ -193,14 +199,19 @@ export default async function ObligationDetailPage({
         ) : (
           obligation.evidence.map((e) => (
             <div className="evidence-row" key={e.id}>
-              <span>{e.fileName}</span>
-              <span className="ef">
-                {formatDate(e.uploadedAt)}
-                {e.sha256 ? ` · ${e.sha256.slice(0, 12)}` : ""}
-              </span>
+              <div>
+                <span>{e.fileName}</span>
+                <br />
+                <span className="ef">
+                  {formatDate(e.uploadedAt)}
+                  {e.sha256 ? ` · ${e.sha256.slice(0, 12)}` : ""}
+                </span>
+              </div>
+              <EvidenceViewer evidenceId={e.id} fileName={e.fileName} />
             </div>
           ))
         )}
+        {canEdit && <EvidenceUpload tenantId={ctx.tenantId} obligationId={obligation.id} />}
       </div>
 
       <div className="detail-card">

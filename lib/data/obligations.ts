@@ -32,6 +32,8 @@ export interface CreateObligationInput {
   validUntil: Date;
   recurrence?: string | null;
   ownerId?: string | null;
+  /** Traces back to lib/catalogue/*.ts when this row came from the register builder. */
+  catalogueId?: string | null;
 }
 
 export type UpdateObligationInput = Partial<CreateObligationInput>;
@@ -133,6 +135,17 @@ export async function listDistinctAreas(ctx: Ctx): Promise<string[]> {
     orderBy: { area: "asc" },
   });
   return rows.map((r) => r.area).filter((a): a is string => a !== null);
+}
+
+/** For the register-builder re-run diff — which catalogue entries already have a row. */
+export async function listCatalogueObligations(
+  ctx: Ctx
+): Promise<{ catalogueId: string; subjectLabel: string }[]> {
+  const rows = await db.obligation.findMany({
+    where: { tenantId: ctx.tenantId, catalogueId: { not: null } },
+    select: { catalogueId: true, subjectLabel: true },
+  });
+  return rows.filter((r): r is { catalogueId: string; subjectLabel: string } => r.catalogueId !== null);
 }
 
 export async function getObligation(ctx: Ctx, id: string) {

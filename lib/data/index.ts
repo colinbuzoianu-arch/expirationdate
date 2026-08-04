@@ -40,6 +40,8 @@ import { writeAudit, type AuditEntry } from "./audit";
 export * from "./obligations";
 export * from "./sites";
 export * from "./tenants";
+export * from "./setup";
+export * from "./evidence";
 export { writeAudit, listAuditLog } from "./audit";
 
 /**
@@ -53,23 +55,28 @@ export { writeAudit, listAuditLog } from "./audit";
  *       written outside it is a lie waiting to happen if the mutation
  *       itself then fails and rolls back.
  *
- * `audit` may be the entry directly, or a function of the mutation's result
- * — most mutations don't know the affected entityId until after they run
- * (e.g. a newly created row's id).
+ * `audit` may be one entry, an array of entries, or a function of the
+ * mutation's result producing either — most mutations don't know the
+ * affected entityId until after they run (e.g. a newly created row's id),
+ * and a bulk mutation (the register builder's "create everything the user
+ * checked" confirm step) needs one audit row per created record, all inside
+ * the same transaction as the rows themselves.
  */
 export async function mutate<T>(
   ctx: Ctx,
   permission: Permission,
   fn: (tx: Prisma.TransactionClient) => Promise<T>,
-  audit: AuditEntry | ((result: T) => AuditEntry)
+  audit: AuditEntry | AuditEntry[] | ((result: T) => AuditEntry | AuditEntry[])
 ): Promise<T> {
   if (ctx.isDemo) throw new DemoReadOnlyError();
   can(ctx, permission);
 
   return db.$transaction(async (tx) => {
     const result = await fn(tx);
-    const entry = typeof audit === "function" ? audit(result) : audit;
-    await writeAudit(tx, ctx, entry);
+    const entries = typeof audit === "function" ? audit(result) : audit;
+    for (const entry of Array.isArray(entries) ? entries : [entries]) {
+      await writeAudit(tx, ctx, entry);
+    }
     return result;
   });
 }

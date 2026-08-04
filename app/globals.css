@@ -251,6 +251,15 @@ footer{background:var(--ink);color:var(--on-ink-muted);padding:52px 0 40px;font-
 .btn-ghost:hover{background:#fff}
 .btn-disabled{opacity:.5;cursor:not-allowed;pointer-events:none}
 
+.review-row{display:grid;grid-template-columns:auto 1fr auto auto;gap:14px;align-items:start;padding:14px 0;border-bottom:1px solid var(--line)}
+.review-row:last-child{border-bottom:none}
+.review-row input[type="checkbox"]{margin-top:4px;width:16px;height:16px}
+.review-edit{margin-top:10px;display:flex;flex-direction:column;gap:8px;max-width:420px}
+.boolean-choice{display:flex;gap:16px}
+.boolean-choice label{display:flex;align-items:center;gap:6px;font-weight:400;font-size:14px}
+.lifting-types{display:flex;flex-wrap:wrap;gap:10px}
+.lifting-types label{display:flex;align-items:center;gap:6px;font-weight:400;font-size:14px}
+
 @media (max-width:900px){
   .hero-grid{grid-template-columns:1fr;gap:44px}
   .audit-grid{grid-template-columns:1fr;gap:40px}

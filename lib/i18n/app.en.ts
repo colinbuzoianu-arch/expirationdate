@@ -59,6 +59,13 @@ export const en = {
   "detail.fieldValidUntil": "Valid until",
   "detail.evidenceTitle": "Evidence",
   "detail.evidenceEmpty": "No evidence uploaded yet.",
+  "detail.evidenceUploadButton": "Upload evidence",
+  "detail.evidenceUploading": "Uploading…",
+  "detail.evidenceUploadFailed": "Upload failed. Please try again.",
+  "detail.evidenceTooLarge": "File is too large (max 20 MB).",
+  "detail.evidenceUnsupported": "Unsupported file type — use PDF, JPG, PNG, or WEBP.",
+  "detail.evidenceView": "View",
+  "detail.evidenceViewFailed": "Could not open this file. Please try again.",
   "detail.auditTitle": "Audit history",
   "detail.auditEmpty": "No changes recorded yet.",
 
@@ -85,16 +92,62 @@ export const en = {
   "error.notFound": "That obligation could not be found.",
   "error.generic": "Something went wrong. Please try again.",
   "error.validation": "Please check the highlighted fields.",
+
+  // --- Register builder (lib/catalogue/*) ---------------------------------
+  "setup.title": "Build your register",
+  "setup.intro": "Ten questions about your site. GED returns the obligations that apply to you, each with its legal basis — you review, edit, and confirm before anything is saved.",
+  "setup.submit": "Build my register",
+  "setup.submitting": "Matching against the catalogue…",
+  "setup.reRunTitle": "Update your answers",
+  "setup.reRunBody": "You already have {count} obligations from a previous run. Update your answers below to check for new ones — nothing already in your register will be duplicated or removed.",
+  "setup.reRunSubmit": "Check for new obligations",
+  "setup.demoTitle": "How Metalica Vest built its register",
+  "setup.demoBody": "This is the demo tenant — its answers are shown for illustration only. Get early access to run this for your own site.",
+  "setup.reviewTitle": "Your proposed register",
+  "setup.reviewSummaryNew": "{count} new obligations proposed.",
+  "setup.reviewSummaryExisting": "{count} already in your register — not shown again.",
+  "setup.reviewEmpty": "No new obligations to propose — your register already covers everything these answers trigger.",
+  "setup.confirm": "Add checked obligations to my register",
+  "setup.confirming": "Adding to your register…",
+  "setup.editToggle": "Edit",
+  "setup.editClose": "Done",
+  "setup.fieldTitle": "Title",
+  "setup.fieldArea": "Area",
+  "setup.fieldValidUntil": "Valid until",
+  "setup.legalBasisNote": "Every obligation traces to a real legal reference we maintain by hand. The model maps your site to the catalogue; it never invents an article number.",
+  "setup.comingSoon": "Austrian / Swiss obligations are coming soon. You can add obligations manually.",
+  "setup.backToDashboard": "← Back to register",
+  "setup.forbidden": "Only Admins and Managers can build the register.",
+  "setup.successBanner": "{count} obligations added to your register.",
+  "setup.error.missingDate": "Every checked obligation needs a valid-until date before you confirm.",
+  "setup.error.nothingSelected": "Check at least one obligation before confirming.",
+
+  "intake.country.label": "Country",
+  "intake.industry.label": "Industry",
+  "intake.headcount.label": "Headcount",
+  "intake.headcount.help": "How many people work at this site?",
+  "intake.sites.label": "Number of sites",
+  "intake.sites.help": "How many physical locations does this registration cover?",
+  "intake.has_lifting_equipment.label": "Do you have lifting equipment?",
+  "intake.lifting_types.label": "Which kinds?",
+  "intake.has_pressure_vessels.label": "Do you have pressure vessels?",
+  "intake.has_chemicals.label": "Do you work with hazardous chemicals?",
+  "intake.has_work_at_height.label": "Is there work at height?",
+  "intake.has_electrical_installations.label": "Do you have electrical installations?",
+  "intake.boolean.yes": "Yes",
+  "intake.boolean.no": "No",
 } as const;
 
 export type I18nKey = keyof typeof en;
 
-/** `t("stats.soon", { days: 60 })` → "Expiring in the next 60 days" */
-export function t(key: I18nKey, vars?: Record<string, string | number>): string {
-  const template = en[key];
+/**
+ * Accepts any known I18nKey (with autocomplete) or an arbitrary string — the
+ * intake questionnaire is data-driven (lib/catalogue/intake.ts), so its
+ * label/option keys can't be literal-typed at the call site. Falls back to
+ * the raw key if nothing matches, rather than throwing.
+ */
+export function t(key: I18nKey | (string & {}), vars?: Record<string, string | number>): string {
+  const template = (en as Record<string, string>)[key] ?? key;
   if (!vars) return template;
-  return Object.entries(vars).reduce(
-    (str, [k, v]) => str.replace(`{${k}}`, String(v)),
-    template as string
-  );
+  return Object.entries(vars).reduce((str, [k, v]) => str.replace(`{${k}}`, String(v)), template);
 }

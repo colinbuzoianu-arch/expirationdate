@@ -50,7 +50,12 @@ export async function createTenantAndMembership(
 ): Promise<{ tenantId: string }> {
   const result = await db.$transaction(async (tx) => {
     const tenant = await tx.tenant.create({
-      data: { name: input.name, slug: input.slug, country: input.country },
+      data: {
+        name: input.name,
+        slug: input.slug,
+        country: input.country,
+        market: input.country, // equal today; diverges only once AT/CH exist
+      },
     });
 
     await tx.membership.create({

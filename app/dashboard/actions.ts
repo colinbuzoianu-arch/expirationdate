@@ -11,7 +11,8 @@ import {
   renewObligation,
   type CreateObligationInput,
 } from "@/lib/data/obligations";
-import { AppError, DemoReadOnlyError, ForbiddenError, NotFoundError, ValidationError } from "@/lib/errors";
+import { ValidationError } from "@/lib/errors";
+import { handleActionError } from "@/lib/actions/errors";
 import { t } from "@/lib/i18n/app.en";
 
 const obligationFormSchema = z.object({
@@ -67,27 +68,6 @@ function readObligationForm(formData: FormData): CreateObligationInput {
     recurrence: v.recurrence ? v.recurrence : null,
     ownerId: v.ownerId ? v.ownerId : null,
   };
-}
-
-function messageFor(err: unknown): string {
-  if (err instanceof DemoReadOnlyError) return t("error.demoReadOnly");
-  if (err instanceof ForbiddenError) return t("error.forbidden");
-  if (err instanceof NotFoundError) return t("error.notFound");
-  if (err instanceof ValidationError) return err.message;
-  return t("error.generic");
-}
-
-/**
- * Only known AppError subclasses redirect to a friendly inline message —
- * anything else (including Next's own internal redirect() signal, which
- * this function must never intercept) is rethrown so the framework and any
- * real error boundary still see it.
- */
-function handleActionError(err: unknown, backTo: string): never {
-  if (err instanceof AppError) {
-    redirect(`${backTo}?error=${encodeURIComponent(messageFor(err))}`);
-  }
-  throw err;
 }
 
 export async function createObligationAction(formData: FormData) {

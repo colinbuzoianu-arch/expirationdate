@@ -65,7 +65,7 @@ export default function LandingRO() {
           </div>
           <div className="nav-right">
             <LangSwitcher current="ro" />
-            <Link href="/dashboard">Demo</Link>
+            <Link href="/demo">Demo</Link>
             <a className="btn" href="mailto:contact@verumsell.com">
               Solicită acces anticipat
             </a>
@@ -95,7 +95,7 @@ export default function LandingRO() {
                 placeholder="tu@companie.ro"
                 aria-label="Email de serviciu"
               />
-              <Link href="/dashboard" className="btn">Vezi registrul demo</Link>
+              <Link href="/demo" className="btn">Vezi registrul demo</Link>
             </div>
             <a className="more-link" href="mailto:contact@verumsell.com">
               sau solicită acces anticipat →
@@ -450,7 +450,7 @@ export default function LandingRO() {
           </div>
 
           <div style={{ marginTop: 28 }}>
-            <Link href="/dashboard" className="btn">
+            <Link href="/demo" className="btn">
               Deschide dashboard-ul demo live →
             </Link>
           </div>
@@ -780,7 +780,7 @@ export default function LandingRO() {
             obligații, trei dintre ele deja pe roșu.
           </p>
           <div className="cta">
-            <Link href="/dashboard" className="btn">Vezi registrul demo</Link>
+            <Link href="/demo" className="btn">Vezi registrul demo</Link>
           </div>
           <div className="cta">
             <input

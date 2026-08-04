@@ -59,8 +59,13 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
 
   const totalObligations = counts.valid + counts.soon + counts.overdue;
   const canCreate = hasPermission(ctx, "obligation.create");
+  const added = param(searchParams, "added");
 
   return (
+      <>
+      {added && (
+        <p className="alert-info">{t("setup.successBanner", { count: added })}</p>
+      )}
       <div className="appwin">
         <div className="appbar">
           <span className="dots">
@@ -79,14 +84,15 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
               <p>{t("emptyRegister.body")}</p>
               <div className="actions">
                 {canCreate && (
-                  <Link href="/dashboard/new" className="btn">
+                  <Link href="/dashboard/setup" className="btn">
+                    {t("emptyRegister.buildRegister")}
+                  </Link>
+                )}
+                {canCreate && (
+                  <Link href="/dashboard/new" className="btn btn-ghost">
                     {t("emptyRegister.addFirst")}
                   </Link>
                 )}
-                <span className="btn btn-ghost btn-disabled">
-                  {t("emptyRegister.buildRegister")}{" "}
-                  <span className="badge-soon">{t("badge.earlyAccess")}</span>
-                </span>
               </div>
             </div>
           </div>
@@ -213,5 +219,6 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
           </div>
         )}
       </div>
+      </>
   );
 }

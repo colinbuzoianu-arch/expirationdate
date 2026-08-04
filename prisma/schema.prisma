@@ -66,9 +66,16 @@ model Tenant {
   id               String   @id @default(cuid())
   name             String
   slug             String   @unique // url-safe, e.g. "demo-metalica"
-  country          String   @default("RO") // "RO" | "DE" | "AT" | "CH" — drives the legal catalogue later
+  country          String   @default("RO") // "RO" | "DE" | "AT" | "CH" — drives the legal catalogue
+  market           String   @default("RO") // "RO" | "DE" | "AT" | "CH" — drives UI language + commercial terms.
+  // Equal to `country` today. They diverge when e.g. an Austrian company (market AT)
+  // needs Austrian law (ASchG, not ArbSchG) but the UI language is German — not built
+  // yet, this column exists so that divergence won't need its own migration later.
   expiringSoonDays Int      @default(60) // the amber threshold, per tenant
   isDemo           Boolean  @default(false) // read-only, publicly reachable, reset nightly
+  intakeAnswers    Json? // the IntakeAnswers from the last register-builder run
+  ocrExtractionsThisMonth Int @default(0) // seam for usage-based billing — the metered event once it lands
+  ocrExtractionLimit      Int @default(50) // per-tenant monthly cap while extraction is "free" (subscription-included)
   createdAt        DateTime @default(now())
 
   members     Membership[]
@@ -130,6 +137,7 @@ model Obligation {
   validUntil   DateTime // the date everything keys off — status is derived from this, never stored
   recurrence   String? // ISO-8601 duration, e.g. "P1Y" / "P3Y", or null for one-off
   ownerId      String?
+  catalogueId  String? // e.g. "RO-040" — traces to the catalogue entry that generated this, if any
   createdAt    DateTime       @default(now())
   updatedAt    DateTime       @updatedAt
 
@@ -139,6 +147,7 @@ model Obligation {
   evidence Evidence[]
 
   @@index([tenantId, validUntil])
+  @@index([tenantId, catalogueId])
   @@index([siteId])
 }
 

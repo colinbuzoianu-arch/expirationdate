@@ -65,7 +65,7 @@ export default function LandingDE() {
           </div>
           <div className="nav-right">
             <LangSwitcher current="de" />
-            <Link href="/dashboard">Demo</Link>
+            <Link href="/demo-de">Demo</Link>
             <a className="btn" href="mailto:contact@verumsell.com">
               Frühzugriff sichern
             </a>
@@ -95,7 +95,7 @@ export default function LandingDE() {
                 placeholder="sie@firma.de"
                 aria-label="Geschäftliche E-Mail"
               />
-              <Link href="/dashboard" className="btn">Demo-Register ansehen</Link>
+              <Link href="/demo-de" className="btn">Demo-Register ansehen</Link>
             </div>
             <a className="more-link" href="mailto:contact@verumsell.com">
               oder Frühzugriff sichern →
@@ -452,7 +452,7 @@ export default function LandingDE() {
           </div>
 
           <div style={{ marginTop: 28 }}>
-            <Link href="/dashboard" className="btn">
+            <Link href="/demo-de" className="btn">
               Live-Demo-Dashboard öffnen →
             </Link>
           </div>
@@ -787,7 +787,7 @@ export default function LandingDE() {
             Standorts — 47 Pflichten, drei davon bereits rot.
           </p>
           <div className="cta">
-            <Link href="/dashboard" className="btn">Demo-Register ansehen</Link>
+            <Link href="/demo-de" className="btn">Demo-Register ansehen</Link>
           </div>
           <div className="cta">
             <input
