@@ -10,8 +10,12 @@
 // sensitive detail behind it. (Medical/occupational-health records are a DIFFERENT
 // product's job; GED holds "valid until <date>", not health data.)
 //
-// TENANT ISOLATION: enforce row-level security at the Postgres/Supabase layer,
-// keyed on tenantId. Every query is scoped to a tenant.
+// TENANT ISOLATION — read this before touching anything in lib/data:
+// Prisma connects as the Supabase `postgres` role, which owns these tables, so
+// Postgres row-level security does NOT apply to Prisma queries. RLS below is
+// defence in depth against a leaked anon key / future client-side query — the
+// load-bearing isolation is the application choke point in lib/data/*. See the
+// header comment in lib/data/index.ts.
 
 generator client {
   provider = "prisma-client-js"
@@ -52,16 +56,20 @@ enum SubjectType {
   DOCUMENT
 }
 
-enum ObligationStatus {
-  VALID
-  EXPIRING_SOON
-  OVERDUE
-}
+// NOTE: there is deliberately no ObligationStatus column/enum here. Status is a
+// pure function of (validUntil, now, tenant.expiringSoonDays) — see
+// lib/domain/status.ts. A stored status goes stale the moment time passes and
+// needs a cron job just to repaint colours; the "valid"|"soon"|"overdue"
+// vocabulary lives in TypeScript only.
 
 model Tenant {
-  id        String   @id @default(cuid())
-  name      String
-  createdAt DateTime @default(now())
+  id               String   @id @default(cuid())
+  name             String
+  slug             String   @unique // url-safe, e.g. "demo-metalica"
+  country          String   @default("RO") // "RO" | "DE" | "AT" | "CH" — drives the legal catalogue later
+  expiringSoonDays Int      @default(60) // the amber threshold, per tenant
+  isDemo           Boolean  @default(false) // read-only, publicly reachable, reset nightly
+  createdAt        DateTime @default(now())
 
   members     Membership[]
   sites       Site[]
@@ -70,13 +78,16 @@ model Tenant {
 }
 
 model User {
-  id        String   @id @default(cuid())
+  id        String   @id // = Supabase auth.users.id (uuid). No default — the app row
+  // and the auth row share a primary key, so resolving a session to a user is
+  // zero lookups and can never drift.
   email     String   @unique
   name      String?
   createdAt DateTime @default(now())
 
   memberships      Membership[]
   ownedObligations Obligation[] @relation("ObligationOwner")
+  auditLogsAsActor AuditLog[]   @relation("AuditActor")
 }
 
 model Membership {
@@ -106,21 +117,21 @@ model Site {
 /// The single generic entity. See the header note: everything expires, and it is
 /// all one shape — a subject, a validity window, an owner, and evidence.
 model Obligation {
-  id           String           @id @default(cuid())
+  id           String         @id @default(cuid())
   tenantId     String
   siteId       String?
+  area         String? // department: "Maintenance", "Logistics", "Facilities" — free text, not a Site
   type         ObligationType
   subjectType  SubjectType
   subjectLabel String // e.g. "Crew B", "Overhead crane — Bay 4", "Solvents store"
   title        String
   issuedOn     DateTime?
   validFrom    DateTime?
-  validUntil   DateTime // the date everything keys off
+  validUntil   DateTime // the date everything keys off — status is derived from this, never stored
   recurrence   String? // ISO-8601 duration, e.g. "P1Y" / "P3Y", or null for one-off
   ownerId      String?
-  status       ObligationStatus @default(VALID) // maintained from validUntil
-  createdAt    DateTime         @default(now())
-  updatedAt    DateTime         @updatedAt
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
 
   tenant   Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   site     Site?      @relation(fields: [siteId], references: [id], onDelete: SetNull)
@@ -128,7 +139,6 @@ model Obligation {
   evidence Evidence[]
 
   @@index([tenantId, validUntil])
-  @@index([tenantId, status])
   @@index([siteId])
 }
 
@@ -162,6 +172,7 @@ model AuditLog {
   createdAt DateTime @default(now())
 
   tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  actor  User?  @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
 
   @@index([tenantId, createdAt])
 }

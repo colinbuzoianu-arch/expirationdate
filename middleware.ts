@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { updateSession } from "@/lib/supabase/middleware";
 
 // Locales this middleware knows how to detect. English has no path prefix
 // (it lives at "/"); only "ro" and "de" are prefixed routes — see app/ro
@@ -47,7 +48,18 @@ function detectLocale(req: NextRequest): Locale {
   return DEFAULT; // 4. fallback
 }
 
-export function middleware(req: NextRequest) {
+// The app, not the marketing site. None of these have a localized variant —
+// see the "/" branch below for why they must never pass through the locale
+// redirect.
+const PROTECTED_PREFIXES = ["/dashboard", "/onboarding"];
+
+function isProtected(pathname: string): boolean {
+  return PROTECTED_PREFIXES.some(
+    (p) => pathname === p || pathname.startsWith(`${p}/`)
+  );
+}
+
+export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
   // Only the bare landing page ("/") has no locale yet and is a candidate
@@ -55,16 +67,35 @@ export function middleware(req: NextRequest) {
   // respected as-is (no redirect, cookie untouched). Every other route
   // (e.g. /dashboard) has no localized variant, so it's left alone too —
   // redirecting it to /ro/dashboard or /de/dashboard would 404.
-  if (pathname !== "/") return NextResponse.next();
+  if (pathname === "/") {
+    const locale = detectLocale(req);
+    if (locale === DEFAULT) return NextResponse.next(); // en stays at "/"
 
-  const locale = detectLocale(req);
-  if (locale === DEFAULT) return NextResponse.next(); // en stays at "/"
+    const url = req.nextUrl.clone();
+    url.pathname = `/${locale}`;
+    return NextResponse.redirect(url); // 307 (default) — never cache, target is per-visitor
+  }
 
-  const url = req.nextUrl.clone();
-  url.pathname = `/${locale}`;
-  return NextResponse.redirect(url); // 307 (default) — never cache, target is per-visitor
+  // Everything else: refresh the Supabase session, then gate the app routes.
+  const { response, user } = await updateSession(req);
+
+  if (isProtected(pathname) && !user) {
+    const url = req.nextUrl.clone();
+    url.pathname = "/login";
+    url.searchParams.set("next", pathname);
+    return NextResponse.redirect(url);
+  }
+
+  if (pathname === "/login" && user) {
+    const url = req.nextUrl.clone();
+    url.pathname = "/dashboard";
+    url.search = "";
+    return NextResponse.redirect(url);
+  }
+
+  return response;
 }
 
 export const config = {
-  matcher: "/",
+  matcher: ["/", "/dashboard/:path*", "/onboarding", "/login", "/auth/:path*"],
 };

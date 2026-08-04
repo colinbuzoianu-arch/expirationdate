@@ -1,18 +1,17 @@
-"use client";
-
-import { useState } from "react";
 import Link from "next/link";
-import { TagGlyph } from "@/components/TagGlyph";
-import { obligations, counts, type Status } from "@/lib/mockData";
+import { requireCtx } from "@/lib/auth/session";
+import { countByStatus, listObligationsPage, listDistinctAreas } from "@/lib/data/obligations";
+import type { ObligationFilter } from "@/lib/data/obligations";
+import type { Category } from "@/lib/domain/categories";
+import type { Status } from "@/lib/domain/status";
+import { daysUntil } from "@/lib/domain/status";
+import { formatDate } from "@/lib/domain/format";
+import { hasPermission } from "@/lib/auth/rbac";
+import { t } from "@/lib/i18n/app.en";
 
-const CATEGORIES = [
-  "All",
-  "Training",
-  "Equipment",
-  "PPE",
-  "Chemicals",
-  "Permits",
-] as const;
+export const dynamic = "force-dynamic";
+
+const CATEGORY_TABS: Category[] = ["Training", "Equipment", "PPE", "Chemicals", "Permits"];
 
 const pillClass: Record<Status, string> = {
   valid: "pill p-ok",
@@ -20,105 +19,199 @@ const pillClass: Record<Status, string> = {
   overdue: "pill p-over",
 };
 
-export default function DashboardPage() {
-  const [active, setActive] = useState<(typeof CATEGORIES)[number]>("All");
+type SearchParams = Record<string, string | string[] | undefined>;
 
-  const rows =
-    active === "All"
-      ? obligations
-      : obligations.filter((o) => o.category === active);
+function param(sp: SearchParams, key: string): string | undefined {
+  const v = sp[key];
+  return typeof v === "string" && v.length > 0 ? v : undefined;
+}
+
+function buildHref(sp: SearchParams, updates: Record<string, string | undefined>): string {
+  const params = new URLSearchParams();
+  for (const key of ["category", "area", "status", "q", "page"]) {
+    const v = param(sp, key);
+    if (v) params.set(key, v);
+  }
+  for (const [key, v] of Object.entries(updates)) {
+    if (v === undefined) params.delete(key);
+    else params.set(key, v);
+  }
+  const qs = params.toString();
+  return qs ? `/dashboard?${qs}` : "/dashboard";
+}
+
+export default async function DashboardPage({ searchParams }: { searchParams: SearchParams }) {
+  const ctx = await requireCtx();
+
+  const category = param(searchParams, "category") as Category | undefined;
+  const area = param(searchParams, "area");
+  const status = param(searchParams, "status") as Status | undefined;
+  const q = param(searchParams, "q");
+  const page = Number(param(searchParams, "page") ?? "1") || 1;
+
+  const filter: ObligationFilter = { category, area, status, q };
+
+  const [counts, areas, pageData] = await Promise.all([
+    countByStatus(ctx),
+    listDistinctAreas(ctx),
+    listObligationsPage(ctx, { ...filter, page }),
+  ]);
+
+  const totalObligations = counts.valid + counts.soon + counts.overdue;
+  const canCreate = hasPermission(ctx, "obligation.create");
 
   return (
-    <div className="dash">
-      <div className="wrap">
-        <div className="dash-head">
-          <div className="dash-title">
-            <TagGlyph />
-            Compliance radar
-          </div>
-          <Link href="/" className="dash-back">
-            ← Back to site
-          </Link>
+      <div className="appwin">
+        <div className="appbar">
+          <span className="dots">
+            <i></i>
+            <i></i>
+            <i></i>
+          </span>
+          <span className="url">app.getexpirationdate.com/dashboard</span>
+          <span className="who">{ctx.role} · Site</span>
         </div>
 
-        <div className="appwin">
-          <div className="appbar">
-            <span className="dots">
-              <i></i>
-              <i></i>
-              <i></i>
-            </span>
-            <span className="url">app.getexpirationdate.com/site-a</span>
-            <span className="who">EHS Manager · Site A</span>
+        {totalObligations === 0 ? (
+          <div className="appbody">
+            <div className="empty-register">
+              <h3>{t("emptyRegister.title")}</h3>
+              <p>{t("emptyRegister.body")}</p>
+              <div className="actions">
+                {canCreate && (
+                  <Link href="/dashboard/new" className="btn">
+                    {t("emptyRegister.addFirst")}
+                  </Link>
+                )}
+                <span className="btn btn-ghost btn-disabled">
+                  {t("emptyRegister.buildRegister")}{" "}
+                  <span className="badge-soon">{t("badge.earlyAccess")}</span>
+                </span>
+              </div>
+            </div>
           </div>
+        ) : (
           <div className="appbody">
             <div className="stats">
-              <div className="stat v">
+              <Link href={buildHref(searchParams, { status: status === "valid" ? undefined : "valid", page: undefined })} className="stat v">
                 <div className="num">{counts.valid}</div>
-                <div className="lab">Valid — comfortably ahead</div>
-              </div>
-              <div className="stat s">
+                <div className="lab">{t("stats.valid")}</div>
+              </Link>
+              <Link href={buildHref(searchParams, { status: status === "soon" ? undefined : "soon", page: undefined })} className="stat s">
                 <div className="num">{counts.soon}</div>
-                <div className="lab">Expiring in the next 60 days</div>
-              </div>
-              <div className="stat o">
+                <div className="lab">{t("stats.soon", { days: ctx.expiringSoonDays })}</div>
+              </Link>
+              <Link href={buildHref(searchParams, { status: status === "overdue" ? undefined : "overdue", page: undefined })} className="stat o">
                 <div className="num">{counts.overdue}</div>
-                <div className="lab">Overdue — act now</div>
-              </div>
+                <div className="lab">{t("stats.overdue")}</div>
+              </Link>
             </div>
 
             <div className="tabrow">
-              {CATEGORIES.map((c) => (
-                <button
+              <Link
+                href={buildHref(searchParams, { category: undefined, page: undefined })}
+                className={"tab" + (!category ? " on" : "")}
+              >
+                {t("tabs.all")}
+              </Link>
+              {CATEGORY_TABS.map((c) => (
+                <Link
                   key={c}
-                  className={"tab" + (c === active ? " on" : "")}
-                  onClick={() => setActive(c)}
+                  href={buildHref(searchParams, { category: c === category ? undefined : c, page: undefined })}
+                  className={"tab" + (category === c ? " on" : "")}
                 >
                   {c}
-                </button>
+                </Link>
               ))}
             </div>
 
-            <div className="trow head">
-              <span>Obligation</span>
-              <span className="cell">Area</span>
-              <span className="cell">Valid until</span>
-              <span>Status</span>
+            {areas.length > 0 && (
+              <div className="tabrow">
+                <Link
+                  href={buildHref(searchParams, { area: undefined, page: undefined })}
+                  className={"tab" + (!area ? " on" : "")}
+                >
+                  {t("tabs.allAreas")}
+                </Link>
+                {areas.map((a) => (
+                  <Link
+                    key={a}
+                    href={buildHref(searchParams, { area: a === area ? undefined : a, page: undefined })}
+                    className={"tab" + (area === a ? " on" : "")}
+                  >
+                    {a}
+                  </Link>
+                ))}
+              </div>
+            )}
+
+            <div className="dash-toolbar">
+              <form action="/dashboard" method="get" className="search-input" style={{ display: "flex", gap: 8, flex: 1 }}>
+                {category && <input type="hidden" name="category" value={category} />}
+                {area && <input type="hidden" name="area" value={area} />}
+                {status && <input type="hidden" name="status" value={status} />}
+                <input
+                  type="search"
+                  name="q"
+                  defaultValue={q ?? ""}
+                  placeholder={t("search.placeholder")}
+                  aria-label={t("search.placeholder")}
+                  className="field-input"
+                />
+              </form>
             </div>
 
-            {rows.map((o) => (
-              <div className="trow" key={o.id}>
-                <span>
-                  <span className="on-nm">{o.name}</span>
-                  <br />
-                  <span className="on-sub">{o.sub}</span>
-                </span>
-                <span className="cell">{o.area}</span>
-                <span className="cell dt">{o.validUntil}</span>
-                <span className={pillClass[o.status]}>{o.note}</span>
-              </div>
-            ))}
+            <div className="trow head">
+              <span>{t("table.obligation")}</span>
+              <span className="cell">{t("table.area")}</span>
+              <span className="cell">{t("table.validUntil")}</span>
+              <span>{t("table.status")}</span>
+            </div>
 
-            {rows.length === 0 && (
-              <p style={{ padding: "20px 6px", color: "var(--muted)" }}>
-                No obligations in this category yet.
-              </p>
+            {pageData.rows.map((o) => {
+              const note =
+                o.status === "overdue"
+                  ? t("status.overdue")
+                  : o.status === "soon"
+                  ? t("status.soon", { days: daysUntil(o.validUntil, new Date()) })
+                  : t("status.valid");
+              return (
+                <Link href={`/dashboard/obligations/${o.id}`} className="trow" key={o.id}>
+                  <span>
+                    <span className="on-nm">{o.title}</span>
+                    <br />
+                    <span className="on-sub">{o.subjectLabel}</span>
+                  </span>
+                  <span className="cell">{o.area ?? "—"}</span>
+                  <span className="cell dt">{formatDate(o.validUntil)}</span>
+                  <span className={pillClass[o.status]}>{note}</span>
+                </Link>
+              );
+            })}
+
+            {pageData.rows.length === 0 && (
+              <p className="empty-filter">{t("emptyFilter.message")}</p>
+            )}
+
+            {pageData.totalPages > 1 && (
+              <div className="pagination">
+                <Link
+                  href={buildHref(searchParams, { page: page > 1 ? String(page - 1) : undefined })}
+                  className={page <= 1 ? "off" : ""}
+                >
+                  {t("pagination.prev")}
+                </Link>
+                <span className="mono">{t("pagination.summary", { page, totalPages: pageData.totalPages })}</span>
+                <Link
+                  href={buildHref(searchParams, { page: String(page + 1) })}
+                  className={page >= pageData.totalPages ? "off" : ""}
+                >
+                  {t("pagination.next")}
+                </Link>
+              </div>
             )}
           </div>
-        </div>
-
-        <p
-          style={{
-            marginTop: 20,
-            fontSize: 13,
-            color: "var(--muted)",
-            fontFamily: "IBM Plex Mono, monospace",
-          }}
-        >
-          Demo data. Wire Prisma + Supabase and replace lib/mockData.ts with
-          tenant-scoped queries.
-        </p>
+        )}
       </div>
-    </div>
   );
 }
