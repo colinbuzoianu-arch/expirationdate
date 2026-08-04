@@ -58,12 +58,14 @@ export default function LandingDE() {
           </Link>
           <div className="nav-links">
             <a href="#platform">Plattform</a>
+            <a href="#setup">Einrichtung</a>
             <a href="#expires">Was abläuft</a>
-            <a href="#how">So funktioniert&apos;s</a>
+            <a href="#documents">Dokumente</a>
             <a href="#security">Sicherheit</a>
           </div>
           <div className="nav-right">
             <LangSwitcher current="de" />
+            <Link href="/dashboard">Demo</Link>
             <a className="btn" href="mailto:contact@verumsell.com">
               Frühzugriff sichern
             </a>
@@ -79,10 +81,12 @@ export default function LandingDE() {
               Behalten Sie jede Pflicht <span className="g">im grünen Bereich.</span>
             </h1>
             <p className="lede">
-              GED ist der Live-Radar für die Arbeitsschutz-Pflichten Ihres
-              Standorts — Schulungen, PSA, Anlagen, Chemikalien, Genehmigungen.
-              Er überwacht jedes Datum, warnt Sie, bevor etwas abläuft, und
-              erstellt mit einem Klick ein prüfungsbereites Nachweisdokument.
+              Sagen Sie GED, was Ihr Standort macht. Er erstellt das
+              vollständige Pflichtenregister für Arbeitsschutz, dem Sie
+              tatsächlich unterliegen — mit der Rechtsgrundlage in jeder Zeile
+              — überwacht anschließend jede Frist, liest die Verlängerung vom
+              hochgeladenen Zertifikat ab und entwirft die Unterlagen, die die
+              Aufsichtsbehörde verlangt.
             </p>
             <div className="cta">
               <input
@@ -91,11 +95,17 @@ export default function LandingDE() {
                 placeholder="sie@firma.de"
                 aria-label="Geschäftliche E-Mail"
               />
-              <a className="btn" href="mailto:contact@verumsell.com">Frühzugriff sichern</a>
+              <Link href="/dashboard" className="btn">Demo-Register ansehen</Link>
             </div>
+            <a className="more-link" href="mailto:contact@verumsell.com">
+              oder Frühzugriff sichern →
+            </a>
             <div className="reassure">
               <span>
-                <i className="dot"></i>Ihre Liste in wenigen Minuten importiert
+                <i className="dot"></i>Register in zehn Fragen erstellt
+              </span>
+              <span>
+                <i className="dot"></i>Ihre Excel-Liste in wenigen Minuten importiert
               </span>
               <span>
                 <i className="dot"></i>GDPR by design · EU-Hosting
@@ -169,6 +179,114 @@ export default function LandingDE() {
           </span>
         </div>
       </div>
+
+      <section className="pad" id="setup">
+        <div className="wrap">
+          <div className="eyebrow-row reveal">
+            <div className="sec-eyebrow">Einrichtung</div>
+            <span className="badge-soon">Frühzugriff</span>
+          </div>
+          <h2 className="reveal">Sie beginnen nicht mit einer leeren Tabelle.</h2>
+          <p className="sec-sub reveal">
+            Zehn Fragen zu Ihrem Standort — was Sie herstellen, wie viele
+            Beschäftigte, welche Anlagen und Chemikalien vor Ort sind. GED
+            liefert die Pflichten, die für Sie gelten, jede mit
+            Rechtsgrundlage, Prüfzyklus und einem vorgeschlagenen
+            Verantwortlichen. Übernehmen, bearbeiten oder entfernen Sie jede
+            Zeile einzeln.
+          </p>
+
+          <div className="build reveal">
+            <div className="qa">
+              <div className="qa-row">
+                <span className="ql">Branche</span>
+                <span className="qv">Metallverarbeitung</span>
+              </div>
+              <div className="qa-row">
+                <span className="ql">Beschäftigte</span>
+                <span className="qv">80</span>
+              </div>
+              <div className="qa-row">
+                <span className="ql">Standorte</span>
+                <span className="qv">1 · München</span>
+              </div>
+              <div className="qa-row">
+                <span className="ql">Anlagen</span>
+                <span className="qv">Kranbahn · Gabelstapler · Abkantpresse</span>
+              </div>
+              <div className="qa-row">
+                <span className="ql">Chemikalien</span>
+                <span className="qv">Lösungsmittel · Schweißgas</span>
+              </div>
+              <div className="qa-row">
+                <span className="ql">Arbeiten in der Höhe</span>
+                <span className="qv">Ja</span>
+              </div>
+              <div className="btn" style={{ width: "100%", textAlign: "center", marginTop: 18, cursor: "default", pointerEvents: "none" }}>
+                Mein Register erstellen
+              </div>
+            </div>
+
+            <div className="gen">
+              <div className="gen-head">47 Pflichten · in 4s erstellt</div>
+              <div className="gen-row">
+                <span className="gn">Unterweisung nach ArbSchG — Produktion</span>
+                <span className="legalpill">ArbSchG §12</span>
+              </div>
+              <div className="gen-row">
+                <span className="gn">Kranbahn — Prüfung nach BetrSichV</span>
+                <span className="legalpill">BetrSichV</span>
+              </div>
+              <div className="gen-row">
+                <span className="gn">Elektroprüfung ortsfester Anlagen</span>
+                <span className="legalpill">DGUV V3</span>
+              </div>
+              <div className="gen-row">
+                <span className="gn">Absturzsicherung — Nutzungsdauer</span>
+                <span className="legalpill">EN 365</span>
+              </div>
+              <div className="gen-row">
+                <span className="gn">Gefahrstofflager — Unterweisung</span>
+                <span className="legalpill">GefStoffV §14</span>
+              </div>
+              <div className="gen-more">+ 42 weitere · in der App scrollen</div>
+            </div>
+          </div>
+
+          <div className="caps">
+            <div className="cap reveal">
+              <div className="ch">
+                <i className="k"></i>Aus einem kuratierten Katalog
+              </div>
+              <p>
+                Jede Pflicht verweist auf eine echte, von uns von Hand
+                gepflegte Rechtsgrundlage, je Land. Das Modell ordnet Ihren
+                Standort dem Katalog zu; es erfindet nie einen Paragrafen.
+              </p>
+            </div>
+            <div className="cap reveal">
+              <div className="ch">
+                <i className="k"></i>Ihnen zur Korrektur
+              </div>
+              <p>
+                Das Register ist ein Ausgangspunkt, kein Urteil. Übernehmen,
+                bearbeiten oder entfernen Sie jede Zeile, bevor sie aktiv
+                wird.
+              </p>
+            </div>
+            <div className="cap reveal">
+              <div className="ch">
+                <i className="k"></i>RO und DE, nativ
+              </div>
+              <p>
+                Die rumänischen und deutschen Pflichtenkataloge werden
+                getrennt gepflegt, in der Sprache der jeweils zuständigen
+                Behörde.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
 
       <section className="pad platform" id="platform">
         <div className="wrap">
@@ -400,6 +518,11 @@ export default function LandingDE() {
               <span className="en">Genehmigungen &amp; Erlaubnisse</span>
               <span className="er">Erneuerungen</span>
             </div>
+            <div className="ex reveal">
+              <i className="ed"></i>
+              <span className="en">Lieferantennachweise</span>
+              <span className="er">ISO 14001 · Versicherung · Zulassungen</span>
+            </div>
           </div>
         </div>
       </section>
@@ -414,32 +537,129 @@ export default function LandingDE() {
           <div className="steps">
             <div className="step reveal">
               <div className="n">SCHRITT 01</div>
-              <h3>Liste importieren</h3>
+              <h3>Zehn Fragen beantworten.</h3>
               <p>
-                Laden Sie Ihre bestehende Excel-Tabelle hoch oder erfassen
-                Sie Einträge manuell. GED liest sie ein und erstellt ein
-                Live-Register jeder Pflicht.
+                GED erstellt das Register der Pflichten, denen Ihr Standort
+                tatsächlich unterliegt, mit der Rechtsgrundlage in jeder
+                Zeile. Oder importieren Sie die Excel-Tabelle, die Sie bereits
+                führen.
               </p>
             </div>
             <div className="step reveal">
-              <div className="n">SCHRITT 02</div>
-              <h3>Jeden Status im Blick</h3>
+              <div className="eyebrow-row">
+                <div className="n">SCHRITT 02</div>
+                <span className="badge-soon">Frühzugriff</span>
+              </div>
+              <h3>Zertifikate hochladen.</h3>
               <p>
-                Jede Pflicht bekommt eine Farbe — gültig, läuft bald ab oder
-                überfällig — auf einer Übersicht für den ganzen Standort,
-                filterbar nach Bereich oder Verantwortlichem.
+                Laden Sie das PDF oder ein Foto hoch. GED liest das
+                Gültigkeitsdatum vom Dokument ab und füllt den Eintrag aus —
+                Sie prüfen, statt zu tippen.
               </p>
             </div>
             <div className="step reveal">
               <div className="n">SCHRITT 03</div>
-              <h3>Rechtzeitig benachrichtigt werden</h3>
+              <h3>Jeden Status im Blick.</h3>
+              <p>
+                Eine Übersicht für den ganzen Standort: gültig, läuft bald ab,
+                überfällig. Filterbar nach Bereich, Verantwortlichem oder Typ.
+              </p>
+            </div>
+            <div className="step reveal">
+              <div className="n">SCHRITT 04</div>
+              <h3>Rechtzeitig benachrichtigt werden.</h3>
               <p>
                 Erinnerungen erreichen die richtige Person 60, 30 und 7 Tage
-                vorher und eskalieren, wenn eine Erneuerung die Frist
-                überschreitet.
+                vorher und eskalieren an den Verantwortlichen, wenn eine
+                Erneuerung die Frist überschreitet.
               </p>
             </div>
           </div>
+        </div>
+      </section>
+
+      <section className="pad" id="documents" style={{ background: "var(--paper-2)" }}>
+        <div className="wrap">
+          <div className="eyebrow-row reveal">
+            <div className="sec-eyebrow">Dokumente</div>
+            <span className="badge-soon">Frühzugriff</span>
+          </div>
+          <h2 className="reveal">
+            Die Unterlagen entwerfen sich selbst — und tragen sich selbst in
+            den Kalender ein.
+          </h2>
+          <p className="sec-sub reveal">
+            Betriebsanweisungen, Betriebsanweisungen nach GefStoffV,
+            Unterweisungsthemen, Gefährdungsbeurteilungs-Gerüste. GED entwirft
+            sie aus Ihrem Register, in Ihrer Sprache, mit Bezug auf Ihre
+            Anlagen. Jedes erstellte Dokument kehrt mit einem eigenen
+            Prüftermin ins Register zurück, damit die dieses Jahr
+            unterschriebene Akte nicht still und leise veraltet.
+          </p>
+
+          <div className="docs-grid reveal">
+            <div className="doc">
+              <div className="doc-h">
+                <span className="dt">Betriebsanweisung — Arbeiten in der Höhe</span>
+                <span className="dm">
+                  STANDORT A · MÜNCHEN
+                  <br />
+                  ERSTELLT 2026-08-03
+                  <br />
+                  ARBSCHG §12
+                </span>
+              </div>
+              <div className="draftbar">ENTWURF · ZUR PRÜFUNG UND FREIGABE</div>
+              <div className="doc-row">
+                <span className="dn">1. Anwendungsbereich</span>
+              </div>
+              <div className="doc-row">
+                <span className="dn">2. Persönliche Schutzausrüstung</span>
+              </div>
+              <div className="doc-row">
+                <span className="dn">3. Prüfung der Anschlagpunkte</span>
+              </div>
+              <div className="doc-row">
+                <span className="dn">4. Unterweisung und Befähigung der Beschäftigten</span>
+              </div>
+              <div className="gen-more">→ als Pflicht erfasst · Prüfung fällig 2027-08-03</div>
+            </div>
+
+            <div className="docs-list">
+              <div className="ex reveal">
+                <i className="ed"></i>
+                <span className="en">Betriebsanweisungen</span>
+                <span className="er">je Tätigkeit &amp; Anlage</span>
+              </div>
+              <div className="ex reveal">
+                <i className="ed"></i>
+                <span className="en">Betriebsanweisungen nach GefStoffV</span>
+                <span className="er">Gefahrstoffe</span>
+              </div>
+              <div className="ex reveal">
+                <i className="ed"></i>
+                <span className="en">Unterweisungsthemen &amp; -nachweise</span>
+                <span className="er">wiederkehrend</span>
+              </div>
+              <div className="ex reveal">
+                <i className="ed"></i>
+                <span className="en">Gefährdungsbeurteilung — Gerüst</span>
+                <span className="er">Ausgangspunkt, kein Urteil</span>
+              </div>
+              <div className="ex reveal">
+                <i className="ed"></i>
+                <span className="en">Erinnerungs- und Eskalationsschreiben</span>
+                <span className="er">an Verantwortliche</span>
+              </div>
+            </div>
+          </div>
+
+          <p className="legalnote reveal">
+            GED entwirft. GED zertifiziert nicht. Jedes erstellte Dokument ist
+            ein Entwurf zur Prüfung und Freigabe durch Ihre eigene Fachkraft
+            für Arbeitssicherheit oder externe Sicherheitsfachkraft — diese
+            Verantwortung bleibt dort, wo das Gesetz sie hinlegt.
+          </p>
         </div>
       </section>
 
@@ -454,7 +674,11 @@ export default function LandingDE() {
               Jede Pflicht trägt ihren Nachweis, ihre Daten und eine
               zeitgestempelte Historie, wer was erneuert hat. Exportieren Sie
               das gesamte Register als PDF, sobald eine Behörde oder ein
-              Audit-Team danach fragt. Der Nachweis liegt schon bereit.
+              Audit-Team danach fragt. Der Nachweis liegt schon bereit. Jede
+              Datumsänderung, jedes hochgeladene Zertifikat und jedes
+              erstellte Dokument trägt einen Zeitstempel und einen Akteur —
+              eine lückenlose Historie, keinen Ordner, den jemand am Vorabend
+              aufgeräumt hat.
             </p>
           </div>
           <div className="doc reveal">
@@ -490,6 +714,14 @@ export default function LandingDE() {
               <span className="dn">SDB-Prüfung — Lösungsmittellager</span>
               <span className="dd">2027-01-15</span>
               <span className="pill p-ok">GÜLTIG</span>
+            </div>
+            <div className="doc-row">
+              <span className="dn">Nachweise angehängt · SHA-256-verifiziert</span>
+              <span className="dd">12 Dateien</span>
+            </div>
+            <div className="doc-row">
+              <span className="dn">Erstellte Dokumente · unterzeichnet und datiert</span>
+              <span className="dd">4 Dateien</span>
             </div>
           </div>
         </div>
@@ -533,9 +765,15 @@ export default function LandingDE() {
             </div>
             <div className="sc reveal">
               <div className="sh">
-                <i className="k"></i>Lückenloses Prüfprotokoll
+                <i className="k"></i>Wie die KI eingehegt ist
               </div>
-              <p>Jede Änderung an einem Datum oder Eintrag wird protokolliert, zeitgestempelt und ist belastbar nachweisbar.</p>
+              <p>
+                Das Modell ordnet Ihren Standort einem von uns von Hand
+                gepflegten Rechtskatalog zu — es erzeugt nie eine
+                Rechtsgrundlage selbst. Entwürfe bleiben Entwürfe, bis eine
+                Fachkraft sie freigibt. Ihre Daten werden nie zum Training
+                fremder Modelle verwendet.
+              </p>
             </div>
           </div>
         </div>
@@ -545,10 +783,12 @@ export default function LandingDE() {
         <div className="wrap">
           <h2>Nicht erst bei der Kontrolle davon erfahren.</h2>
           <p>
-            Richten Sie Ihren gesamten Standort an einem Nachmittag ein und
-            lassen Sie GED die Fristen überwachen. Der Frühzugriff ist ab
-            sofort offen.
+            Öffnen Sie das Demo-Register und sehen Sie das Jahr eines echten
+            Standorts — 47 Pflichten, drei davon bereits rot.
           </p>
+          <div className="cta">
+            <Link href="/dashboard" className="btn">Demo-Register ansehen</Link>
+          </div>
           <div className="cta">
             <input
               id="email-bottom"
@@ -560,10 +800,10 @@ export default function LandingDE() {
           </div>
           <div className="reassure">
             <span>
-              <i className="dot"></i>RO · DE · EN
+              <i className="dot"></i>EU-Hosting · GDPR by design
             </span>
             <span>
-              <i className="dot"></i>Ihre bestehende Liste importieren
+              <i className="dot"></i>RO · DE · EN
             </span>
           </div>
         </div>

@@ -58,12 +58,14 @@ export default function LandingRO() {
           </Link>
           <div className="nav-links">
             <a href="#platform">Platformă</a>
+            <a href="#setup">Configurare</a>
             <a href="#expires">Ce expiră</a>
-            <a href="#how">Cum funcționează</a>
+            <a href="#documents">Documente</a>
             <a href="#security">Securitate</a>
           </div>
           <div className="nav-right">
             <LangSwitcher current="ro" />
+            <Link href="/dashboard">Demo</Link>
             <a className="btn" href="mailto:contact@verumsell.com">
               Solicită acces anticipat
             </a>
@@ -79,11 +81,12 @@ export default function LandingRO() {
               Păstrează fiecare obligație <span className="g">pe verde.</span>
             </h1>
             <p className="lede">
-              GED este radarul live al termenelor pentru obligațiile de sănătate
-              și securitate în muncă ale site-ului tău — instruiri, echipamente
-              de protecție, utilaje, substanțe chimice, autorizații. Urmărește
-              fiecare dată, te alertează înainte ca ceva să expire și generează
-              un registru gata de audit dintr-un singur clic.
+              Spune-i lui GED cu ce se ocupă site-ul tău. Îți construiește
+              registrul complet de obligații de sănătate și securitate în muncă
+              la care ești cu adevărat supus — cu temeiul legal pe fiecare linie
+              — apoi urmărește fiecare dată, citește reînnoirea de pe
+              certificatul pe care îl încarci și redactează hârtiile pe care ți
+              le cere inspectorul.
             </p>
             <div className="cta">
               <input
@@ -92,11 +95,17 @@ export default function LandingRO() {
                 placeholder="tu@companie.ro"
                 aria-label="Email de serviciu"
               />
-              <a className="btn" href="mailto:contact@verumsell.com">Solicită acces anticipat</a>
+              <Link href="/dashboard" className="btn">Vezi registrul demo</Link>
             </div>
+            <a className="more-link" href="mailto:contact@verumsell.com">
+              sau solicită acces anticipat →
+            </a>
             <div className="reassure">
               <span>
-                <i className="dot"></i>Îți imporți lista în câteva minute
+                <i className="dot"></i>Registru construit în zece întrebări
+              </span>
+              <span>
+                <i className="dot"></i>Îți imporți fișierul Excel în câteva minute
               </span>
               <span>
                 <i className="dot"></i>GDPR by design · găzduit în UE
@@ -170,6 +179,113 @@ export default function LandingRO() {
           </span>
         </div>
       </div>
+
+      <section className="pad" id="setup">
+        <div className="wrap">
+          <div className="eyebrow-row reveal">
+            <div className="sec-eyebrow">Configurare</div>
+            <span className="badge-soon">Acces anticipat</span>
+          </div>
+          <h2 className="reveal">Nu pornești de la un tabel gol.</h2>
+          <p className="sec-sub reveal">
+            Zece întrebări despre site-ul tău — ce produci, câți oameni ai, ce
+            echipamente și substanțe chimice sunt pe hala de producție. GED îți
+            întoarce obligațiile care ți se aplică, fiecare cu temeiul legal,
+            ciclul ei și un responsabil sugerat. Accepți, editezi sau elimini
+            fiecare linie.
+          </p>
+
+          <div className="build reveal">
+            <div className="qa">
+              <div className="qa-row">
+                <span className="ql">Industrie</span>
+                <span className="qv">Prelucrarea metalelor</span>
+              </div>
+              <div className="qa-row">
+                <span className="ql">Angajați</span>
+                <span className="qv">80</span>
+              </div>
+              <div className="qa-row">
+                <span className="ql">Locații</span>
+                <span className="qv">1 · Timiș</span>
+              </div>
+              <div className="qa-row">
+                <span className="ql">Echipamente</span>
+                <span className="qv">Pod rulant · stivuitoare · presă de îndoit</span>
+              </div>
+              <div className="qa-row">
+                <span className="ql">Substanțe chimice</span>
+                <span className="qv">Solvenți · gaz de sudură</span>
+              </div>
+              <div className="qa-row">
+                <span className="ql">Lucru la înălțime</span>
+                <span className="qv">Da</span>
+              </div>
+              <div className="btn" style={{ width: "100%", textAlign: "center", marginTop: 18, cursor: "default", pointerEvents: "none" }}>
+                Construiește-mi registrul
+              </div>
+            </div>
+
+            <div className="gen">
+              <div className="gen-head">47 de obligații · generate în 4s</div>
+              <div className="gen-row">
+                <span className="gn">Instruire periodică SSM — producție</span>
+                <span className="legalpill">HG 1425/2006</span>
+              </div>
+              <div className="gen-row">
+                <span className="gn">Pod rulant — revizie ISCIR periodică</span>
+                <span className="legalpill">PT R1-2010</span>
+              </div>
+              <div className="gen-row">
+                <span className="gn">Verificarea instalației electrice (PRAM)</span>
+                <span className="legalpill">I7/2011</span>
+              </div>
+              <div className="gen-row">
+                <span className="gn">Ham de siguranță — durată de utilizare</span>
+                <span className="legalpill">EN 365</span>
+              </div>
+              <div className="gen-row">
+                <span className="gn">Depozit solvenți — revizuire FDS</span>
+                <span className="legalpill">REACH art. 31</span>
+              </div>
+              <div className="gen-more">+ încă 42 · derulează în aplicație</div>
+            </div>
+          </div>
+
+          <div className="caps">
+            <div className="cap reveal">
+              <div className="ch">
+                <i className="k"></i>Construit dintr-un catalog verificat manual
+              </div>
+              <p>
+                Fiecare obligație are la bază o referință legală reală,
+                întreținută manual de noi, pe fiecare țară. Modelul îți mapează
+                site-ul pe catalog; nu inventează niciodată un număr de
+                articol.
+              </p>
+            </div>
+            <div className="cap reveal">
+              <div className="ch">
+                <i className="k"></i>Al tău, de corectat
+              </div>
+              <p>
+                Registrul este un punct de plecare, nu un verdict. Accepți,
+                editezi sau elimini fiecare linie înainte să intre în
+                funcțiune.
+              </p>
+            </div>
+            <div className="cap reveal">
+              <div className="ch">
+                <i className="k"></i>RO și DE, nativ
+              </div>
+              <p>
+                Seturile de obligații românești și germane sunt întreținute
+                separat, în limba autorității care le emite.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
 
       <section className="pad platform" id="platform">
         <div className="wrap">
@@ -399,6 +515,11 @@ export default function LandingRO() {
               <span className="en">Autorizații și avize</span>
               <span className="er">reînnoiri</span>
             </div>
+            <div className="ex reveal">
+              <i className="ed"></i>
+              <span className="en">Certificate furnizori</span>
+              <span className="er">ISO 14001 · asigurări · autorizații</span>
+            </div>
           </div>
         </div>
       </section>
@@ -413,31 +534,127 @@ export default function LandingRO() {
           <div className="steps">
             <div className="step reveal">
               <div className="n">PASUL 01</div>
-              <h3>Importă-ți lista</h3>
+              <h3>Răspunde la zece întrebări.</h3>
               <p>
-                Încarci fișierul Excel pe care îl ții deja sau adaugi
-                elementele manual. GED îl citește și construiește un registru
-                live pentru fiecare obligație.
+                GED construiește registrul obligațiilor la care site-ul tău
+                este cu adevărat supus, cu temeiul legal pe fiecare linie. Sau
+                importă fișierul Excel pe care îl ții deja.
               </p>
             </div>
             <div className="step reveal">
-              <div className="n">PASUL 02</div>
-              <h3>Vezi fiecare status</h3>
+              <div className="eyebrow-row">
+                <div className="n">PASUL 02</div>
+                <span className="badge-soon">Acces anticipat</span>
+              </div>
+              <h3>Încarcă-ți certificatele.</h3>
               <p>
-                Fiecare obligație primește o culoare — valabilă, expiră curând
-                sau restantă — pe un singur panou pentru tot site-ul,
-                filtrabil după zonă sau responsabil.
+                Încarci PDF-ul sau o poză. GED citește data de valabilitate de
+                pe document și completează înregistrarea — tu verifici, nu
+                tastezi.
               </p>
             </div>
             <div className="step reveal">
               <div className="n">PASUL 03</div>
-              <h3>Fii alertat la timp</h3>
+              <h3>Vezi fiecare status.</h3>
+              <p>
+                Un singur panou pentru tot site-ul: valabil, expiră curând,
+                restant. Filtrare după zonă, responsabil sau tip.
+              </p>
+            </div>
+            <div className="step reveal">
+              <div className="n">PASUL 04</div>
+              <h3>Fii alertat la timp.</h3>
               <p>
                 Notificările ajung la persoana potrivită cu 60, 30 și 7 zile
-                înainte și escaladează dacă o reînnoire depășește termenul.
+                înainte și escaladează către responsabil dacă o reînnoire
+                depășește termenul.
               </p>
             </div>
           </div>
+        </div>
+      </section>
+
+      <section className="pad" id="documents" style={{ background: "var(--paper-2)" }}>
+        <div className="wrap">
+          <div className="eyebrow-row reveal">
+            <div className="sec-eyebrow">Documente</div>
+            <span className="badge-soon">Acces anticipat</span>
+          </div>
+          <h2 className="reveal">
+            Hârtiile se redactează singure — apoi se pun singure în calendar.
+          </h2>
+          <p className="sec-sub reveal">
+            Instrucțiuni proprii de SSM, fișe de instruire chimică, tematici
+            de instruire, structura evaluării de riscuri. GED le redactează
+            din registrul tău, în limba ta, cu referire la echipamentele
+            tale. Fiecare document pe care îl generează revine în registru cu
+            propria dată de revizuire, ca fișierul semnat anul acesta să nu
+            poată expira în tăcere.
+          </p>
+
+          <div className="docs-grid reveal">
+            <div className="doc">
+              <div className="doc-h">
+                <span className="dt">Instrucțiune proprie SSM — lucru la înălțime</span>
+                <span className="dm">
+                  LOCAȚIA A · TIMIȘ
+                  <br />
+                  GENERAT 2026-08-03
+                  <br />
+                  HG 1425/2006 ART. 15
+                </span>
+              </div>
+              <div className="draftbar">CIORNĂ · PENTRU VERIFICARE ȘI SEMNARE</div>
+              <div className="doc-row">
+                <span className="dn">1. Domeniu de aplicare</span>
+              </div>
+              <div className="doc-row">
+                <span className="dn">2. Echipament individual de protecție</span>
+              </div>
+              <div className="doc-row">
+                <span className="dn">3. Verificarea punctelor de ancorare</span>
+              </div>
+              <div className="doc-row">
+                <span className="dn">4. Instruirea și autorizarea lucrătorilor</span>
+              </div>
+              <div className="gen-more">→ urmărit ca obligație · revizuire până la 2027-08-03</div>
+            </div>
+
+            <div className="docs-list">
+              <div className="ex reveal">
+                <i className="ed"></i>
+                <span className="en">Instrucțiuni proprii de SSM</span>
+                <span className="er">pe activitate și echipament</span>
+              </div>
+              <div className="ex reveal">
+                <i className="ed"></i>
+                <span className="en">Fișe de instruire chimică</span>
+                <span className="er">substanțe periculoase</span>
+              </div>
+              <div className="ex reveal">
+                <i className="ed"></i>
+                <span className="en">Tematici și fișe de instruire</span>
+                <span className="er">instruire periodică</span>
+              </div>
+              <div className="ex reveal">
+                <i className="ed"></i>
+                <span className="en">Structura evaluării de riscuri</span>
+                <span className="er">punct de pornire, nu verdict</span>
+              </div>
+              <div className="ex reveal">
+                <i className="ed"></i>
+                <span className="en">Notificări de reînnoire și escaladare</span>
+                <span className="er">către responsabil</span>
+              </div>
+            </div>
+          </div>
+
+          <p className="legalnote reveal">
+            GED redactează. Nu certifică. Fiecare document generat este o
+            ciornă pentru verificare și semnare de către propriul tău lucrător
+            desemnat sau serviciul extern de prevenire și protecție —
+            responsabilitatea rămâne acolo unde o pune legea.
+          </p>
         </div>
       </section>
 
@@ -452,7 +669,10 @@ export default function LandingRO() {
               Fiecare obligație are certificatul, datele și un istoric marcat
               temporal al cine a reînnoit ce. Exporți tot registrul ca PDF în
               clipa în care ITM sau o echipă de audit îl cere. Dovada e deja
-              pregătită.
+              pregătită. Fiecare modificare de dată, fiecare certificat
+              încărcat și fiecare document generat poartă un marcaj temporal
+              și un actor — un traseu imuabil, nu un dosar aranjat cu o seară
+              înainte.
             </p>
           </div>
           <div className="doc reveal">
@@ -488,6 +708,14 @@ export default function LandingRO() {
               <span className="dn">Revizuire FDS — depozit solvenți</span>
               <span className="dd">2027-01-15</span>
               <span className="pill p-ok">VALABIL</span>
+            </div>
+            <div className="doc-row">
+              <span className="dn">Dovezi atașate · verificate SHA-256</span>
+              <span className="dd">12 fișiere</span>
+            </div>
+            <div className="doc-row">
+              <span className="dn">Documente generate · semnate și datate</span>
+              <span className="dd">4 fișiere</span>
             </div>
           </div>
         </div>
@@ -530,9 +758,15 @@ export default function LandingRO() {
             </div>
             <div className="sc reveal">
               <div className="sh">
-                <i className="k"></i>Istoric complet de audit
+                <i className="k"></i>Cum ținem AI-ul sub control
               </div>
-              <p>Fiecare modificare a unei date sau a unei înregistrări este înregistrată, marcată temporal și demonstrabilă.</p>
+              <p>
+                Modelul îți mapează site-ul pe un catalog legal întreținut
+                manual de noi — nu generează niciodată o referință legală.
+                Ciornele rămân ciorne până când un lucrător desemnat le
+                semnează. Datele tale nu sunt niciodată folosite pentru a
+                antrena vreun model.
+              </p>
             </div>
           </div>
         </div>
@@ -542,9 +776,12 @@ export default function LandingRO() {
         <div className="wrap">
           <h2>Nu mai afla vestea proastă chiar la control.</h2>
           <p>
-            Configurezi tot site-ul într-o după-amiază și lași GED să
-            urmărească datele. Accesul anticipat este deschis acum.
+            Deschide registrul demo și vezi anul unui site real — 47 de
+            obligații, trei dintre ele deja pe roșu.
           </p>
+          <div className="cta">
+            <Link href="/dashboard" className="btn">Vezi registrul demo</Link>
+          </div>
           <div className="cta">
             <input
               id="email-bottom"
@@ -556,10 +793,10 @@ export default function LandingRO() {
           </div>
           <div className="reassure">
             <span>
-              <i className="dot"></i>RO · DE · EN
+              <i className="dot"></i>Găzduit în UE · GDPR by design
             </span>
             <span>
-              <i className="dot"></i>Îți imporți lista existentă
+              <i className="dot"></i>RO · DE · EN
             </span>
           </div>
         </div>
