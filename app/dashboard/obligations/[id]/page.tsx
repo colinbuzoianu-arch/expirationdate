@@ -12,6 +12,7 @@ import { t } from "@/lib/i18n/app.en";
 import type { Status } from "@/lib/domain/status";
 import { EvidenceUpload } from "./EvidenceUpload";
 import { EvidenceViewer } from "./EvidenceViewer";
+import { CertificateRead } from "./CertificateRead";
 
 export const dynamic = "force-dynamic";
 
@@ -40,6 +41,17 @@ function summarizeAudit(entry: {
   if (entry.action === "evidence.uploaded") {
     const fileName = after.fileName;
     return typeof fileName === "string" ? `evidence uploaded — ${fileName}` : "evidence uploaded";
+  }
+  if (entry.action === "evidence.ocr_dismissed") {
+    return `certificate read dismissed (${String(after.confidence ?? "—")} confidence)`;
+  }
+  if (entry.action === "obligation.date_extracted") {
+    const from = dateValue(before.validUntil);
+    const to = dateValue(after.validUntil);
+    const confidence = String(after.confidence ?? "—");
+    return from !== to
+      ? `valid until ${from} → ${to} · read from certificate (${confidence} confidence)`
+      : `read from certificate (${confidence} confidence)`;
   }
 
   if ("validUntil" in before && "validUntil" in after) {
@@ -198,16 +210,22 @@ export default async function ObligationDetailPage({
           </p>
         ) : (
           obligation.evidence.map((e) => (
-            <div className="evidence-row" key={e.id}>
-              <div>
-                <span>{e.fileName}</span>
-                <br />
-                <span className="ef">
-                  {formatDate(e.uploadedAt)}
-                  {e.sha256 ? ` · ${e.sha256.slice(0, 12)}` : ""}
-                </span>
+            <div key={e.id}>
+              <div className="evidence-row">
+                <div>
+                  <span>{e.fileName}</span>
+                  <br />
+                  <span className="ef">
+                    {formatDate(e.uploadedAt)}
+                    {e.sha256 ? ` · ${e.sha256.slice(0, 12)}` : ""}
+                  </span>
+                </div>
+                <EvidenceViewer evidenceId={e.id} fileName={e.fileName} />
               </div>
-              <EvidenceViewer evidenceId={e.id} fileName={e.fileName} />
+              {/* Demo tenants see the button too (greyed, with a tooltip) — unlike Edit/Upload,
+                  which are hidden outright for a real VIEWER. A demo visitor should see the
+                  feature exists, just not be able to burn API credits using it. */}
+              {(canEdit || ctx.isDemo) && <CertificateRead evidenceId={e.id} isDemo={ctx.isDemo} />}
             </div>
           ))
         )}

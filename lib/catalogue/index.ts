@@ -19,3 +19,10 @@ const cataloguesByCountry: Record<string, CatalogueEntry[]> = {
 export function getCatalogue(country: string): CatalogueEntry[] {
   return cataloguesByCountry[country] ?? [];
 }
+
+/** For tracing an Obligation.catalogueId back to its legalBasis etc. (e.g. for the OCR prompt). */
+export function findCatalogueEntry(catalogueId: string): CatalogueEntry | undefined {
+  return Object.values(cataloguesByCountry)
+    .flat()
+    .find((entry) => entry.id === catalogueId);
+}

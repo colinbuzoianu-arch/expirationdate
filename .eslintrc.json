@@ -17,6 +17,10 @@
       {
         "selector": "MemberExpression[object.type=\"MemberExpression\"][object.object.name=\"process\"][object.property.name=\"env\"][property.name=\"SUPABASE_SERVICE_ROLE_KEY\"]",
         "message": "SUPABASE_SERVICE_ROLE_KEY is only referenceable from lib/supabase/admin.ts, prisma/seed*.ts and app/api/cron/* — it bypasses RLS and grants full auth-admin access. Use createAdminClient() from lib/supabase/admin instead."
+      },
+      {
+        "selector": "MemberExpression[object.type=\"MemberExpression\"][object.object.name=\"process\"][object.property.name=\"env\"][property.name=\"ANTHROPIC_API_KEY\"]",
+        "message": "ANTHROPIC_API_KEY is only referenceable from lib/ocr/* — call extractCertificateFields() from lib/ocr/extract instead of reaching around it."
       }
     ]
   },
@@ -29,6 +33,12 @@
     },
     {
       "files": ["lib/supabase/admin.ts", "prisma/seed*.ts", "app/api/cron/**/*.ts"],
+      "rules": {
+        "no-restricted-syntax": "off"
+      }
+    },
+    {
+      "files": ["lib/ocr/**/*.ts"],
       "rules": {
         "no-restricted-syntax": "off"
       }

@@ -115,6 +115,19 @@ export async function getTenantBySlug(slug: string) {
   return db.tenant.findFirst({ where: { slug } });
 }
 
+/**
+ * A fourth Ctx-less exception: resets every tenant's monthly OCR usage
+ * counter to zero. Called only by app/api/cron/demo-reset/route.ts, and
+ * only when the calendar has actually rolled to a new month — this
+ * function itself doesn't guard that, the caller does, since "reset
+ * everyone's counter" touching all tenants isn't something any single
+ * caller's Ctx could scope to begin with.
+ */
+export async function resetMonthlyOcrUsage(): Promise<number> {
+  const result = await db.tenant.updateMany({ data: { ocrExtractionsThisMonth: 0 } });
+  return result.count;
+}
+
 /** Tenant members, for populating an "Owner" picker on the obligation form. */
 export async function listMembers(ctx: Ctx) {
   const memberships = await db.membership.findMany({

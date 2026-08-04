@@ -1,6 +1,8 @@
+import { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { NotFoundError } from "@/lib/errors";
 import type { Ctx } from "@/lib/auth/ctx";
+import type { ExtractedFields } from "@/lib/ocr/types";
 import { mutate } from "./index";
 
 export interface CreateEvidenceInput {
@@ -54,4 +56,113 @@ export async function createEvidence(ctx: Ctx, input: CreateEvidenceInput) {
       after: { fileName: input.fileName, sha256: input.sha256, evidenceId: evidence.id },
     })
   );
+}
+
+/** Guardrail input — how many of this obligation's Evidence rows have already been read. */
+export async function countExtractionsForObligation(ctx: Ctx, obligationId: string): Promise<number> {
+  return db.evidence.count({
+    where: {
+      obligationId,
+      obligation: { tenantId: ctx.tenantId },
+      extractedFields: { not: Prisma.DbNull }, // DbNull, not JsonNull — we want "column has a value", not "value is JSON null"
+    },
+  });
+}
+
+/**
+ * "Apply": the human has reviewed the extracted fields and confirmed them —
+ * that review IS the trust boundary here (same as if they'd typed the date
+ * manually into the edit form, which this permission already allows), so
+ * this takes the fields as given rather than re-deriving them server-side.
+ * Updates the obligation's validUntil/issuedOn and stamps the Evidence row,
+ * in one transaction, with one audit row that explicitly records the
+ * source as OCR — the defensibility story is "read from a document," not
+ * "typed by someone who might have fat-fingered it."
+ */
+export async function applyExtraction(ctx: Ctx, evidenceId: string, fields: ExtractedFields) {
+  return mutate(
+    ctx,
+    "obligation.update",
+    async (tx) => {
+      const evidence = await tx.evidence.findFirst({
+        where: { id: evidenceId, obligation: { tenantId: ctx.tenantId } },
+      });
+      if (!evidence) throw new NotFoundError();
+
+      const before = await tx.obligation.findUniqueOrThrow({ where: { id: evidence.obligationId } });
+
+      await tx.evidence.update({
+        where: { id: evidenceId },
+        data: { extractedFields: fields as unknown as Prisma.InputJsonValue },
+      });
+
+      const updateData: { validUntil?: Date; issuedOn?: Date } = {};
+      if (fields.validUntil) updateData.validUntil = new Date(fields.validUntil);
+      if (fields.issuedOn) updateData.issuedOn = new Date(fields.issuedOn);
+
+      const after = await tx.obligation.update({
+        where: { id: evidence.obligationId },
+        data: updateData,
+      });
+
+      return { obligationId: evidence.obligationId, before, after };
+    },
+    (result) => ({
+      action: "obligation.date_extracted",
+      entity: "Obligation",
+      entityId: result.obligationId,
+      before: { validUntil: result.before.validUntil, issuedOn: result.before.issuedOn },
+      after: {
+        validUntil: result.after.validUntil,
+        issuedOn: result.after.issuedOn,
+        source: "ocr",
+        evidenceId,
+        confidence: fields.confidence,
+      },
+    })
+  );
+}
+
+/**
+ * "Dismiss": the extracted fields are kept on the Evidence row for
+ * debugging/improvement, but the obligation itself is untouched — the
+ * human looked at the suggestion and said no.
+ */
+export async function dismissExtraction(ctx: Ctx, evidenceId: string, fields: ExtractedFields) {
+  return mutate(
+    ctx,
+    "obligation.update",
+    async (tx) => {
+      const evidence = await tx.evidence.findFirst({
+        where: { id: evidenceId, obligation: { tenantId: ctx.tenantId } },
+      });
+      if (!evidence) throw new NotFoundError();
+
+      return tx.evidence.update({
+        where: { id: evidenceId },
+        data: { extractedFields: fields as unknown as Prisma.InputJsonValue },
+      });
+    },
+    (evidence) => ({
+      action: "evidence.ocr_dismissed",
+      entity: "Obligation",
+      entityId: evidence.obligationId,
+      after: { evidenceId, confidence: fields.confidence },
+    })
+  );
+}
+
+/**
+ * Not routed through mutate(): this is an internal usage counter, not
+ * tenant-visible data, so it doesn't need permission-gating beyond "the
+ * caller already got far enough to make a successful API call" or an audit
+ * row (that would just add noise to the obligation history for every
+ * extraction). Still tenant-scoped, still real writes — just not the kind
+ * mutate() exists to guard.
+ */
+export async function incrementOcrUsage(ctx: Ctx): Promise<void> {
+  await db.tenant.update({
+    where: { id: ctx.tenantId },
+    data: { ocrExtractionsThisMonth: { increment: 1 } },
+  });
 }
