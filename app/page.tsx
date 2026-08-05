@@ -67,6 +67,7 @@ export default function LandingPage() {
           </div>
           <div className="nav-right">
             <LangSwitcher current="en" />
+            <Link href="/login">Log in</Link>
             <Link href="/demo">Demo</Link>
             <a className="btn" href="mailto:contact@verumsell.com">
               Get early access

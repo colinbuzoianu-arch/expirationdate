@@ -1,14 +1,35 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
 export default function LoginPage() {
+  const router = useRouter();
+  const [mode, setMode] = useState<"password" | "magicLink">("password");
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [error, setError] = useState<string | null>(null);
 
-  async function handleSubmit(e: FormEvent) {
+  async function handlePasswordSubmit(e: FormEvent) {
+    e.preventDefault();
+    setStatus("sending");
+    setError(null);
+
+    const supabase = createClient();
+    const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
+
+    if (signInError) {
+      setStatus("error");
+      setError(signInError.message);
+      return;
+    }
+    router.push("/dashboard");
+    router.refresh();
+  }
+
+  async function handleMagicLinkSubmit(e: FormEvent) {
     e.preventDefault();
     setStatus("sending");
     setError(null);
@@ -29,6 +50,12 @@ export default function LoginPage() {
     setStatus("sent");
   }
 
+  function switchMode(next: "password" | "magicLink") {
+    setMode(next);
+    setStatus("idle");
+    setError(null);
+  }
+
   return (
     <div className="dash" style={{ minHeight: "100vh", display: "flex", alignItems: "center" }}>
       <div className="wrap" style={{ maxWidth: 420 }}>
@@ -40,8 +67,43 @@ export default function LoginPage() {
           <p className="mono" style={{ color: "var(--muted)" }}>
             Check your email — we sent a sign-in link to {email}.
           </p>
+        ) : mode === "password" ? (
+          <form onSubmit={handlePasswordSubmit} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+            <input
+              type="email"
+              required
+              placeholder="you@company.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              aria-label="Work email"
+            />
+            <input
+              type="password"
+              required
+              placeholder="Password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              aria-label="Password"
+            />
+            <button className="btn" type="submit" disabled={status === "sending"}>
+              {status === "sending" ? "Signing in…" : "Sign in"}
+            </button>
+            {error && (
+              <p className="mono" style={{ color: "var(--overdue)", fontSize: 13 }}>
+                {error}
+              </p>
+            )}
+            <button
+              type="button"
+              className="mono"
+              style={{ background: "none", border: "none", cursor: "pointer", color: "var(--muted)", fontSize: 13, padding: 0, textAlign: "left" }}
+              onClick={() => switchMode("magicLink")}
+            >
+              Use a magic link instead →
+            </button>
+          </form>
         ) : (
-          <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+          <form onSubmit={handleMagicLinkSubmit} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
             <input
               type="email"
               required
@@ -58,6 +120,14 @@ export default function LoginPage() {
                 {error}
               </p>
             )}
+            <button
+              type="button"
+              className="mono"
+              style={{ background: "none", border: "none", cursor: "pointer", color: "var(--muted)", fontSize: 13, padding: 0, textAlign: "left" }}
+              onClick={() => switchMode("password")}
+            >
+              ← Use a password instead
+            </button>
           </form>
         )}
       </div>
