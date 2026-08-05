@@ -65,6 +65,7 @@ export default function LandingRO() {
           </div>
           <div className="nav-right">
             <LangSwitcher current="ro" />
+            <Link href="/login">Autentificare</Link>
             <Link href="/demo">Demo</Link>
             <a className="btn" href="mailto:contact@verumsell.com">
               Solicită acces anticipat

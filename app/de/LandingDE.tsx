@@ -65,6 +65,7 @@ export default function LandingDE() {
           </div>
           <div className="nav-right">
             <LangSwitcher current="de" />
+            <Link href="/login">Anmelden</Link>
             <Link href="/demo-de">Demo</Link>
             <a className="btn" href="mailto:contact@verumsell.com">
               Frühzugriff sichern

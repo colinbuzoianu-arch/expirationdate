@@ -2,7 +2,9 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { db } from "@/lib/db";
 import { createFakeDb } from "../support/fakeDb";
 import type { Ctx } from "@/lib/auth/ctx";
+import type { Permission } from "@/lib/auth/rbac";
 import { DemoReadOnlyError, ForbiddenError, NotFoundError } from "@/lib/errors";
+import { mutate } from "@/lib/data";
 import { saveGeneratedDocument } from "@/lib/data/documents";
 
 // Same technique as tests/tenant-isolation.test.ts: lib/db.ts exports a live
@@ -13,7 +15,10 @@ Object.assign(db, fake.client);
 
 const ctxAdmin: Ctx = { userId: "userA", tenantId: "tenantA", role: "ADMIN", isDemo: false, expiringSoonDays: 60 };
 const ctxViewer: Ctx = { ...ctxAdmin, role: "VIEWER" };
-const ctxDemo: Ctx = { ...ctxAdmin, isDemo: true };
+// The real demo membership is always VIEWER (see prisma/seed-shared.ts) —
+// modelled that way here too, so a passing test proves the demo exception
+// works despite the role, not because this ctx happens to carry ADMIN.
+const ctxDemo: Ctx = { ...ctxAdmin, role: "VIEWER", isDemo: true };
 const ctxOtherTenant: Ctx = { ...ctxAdmin, tenantId: "tenantB" };
 
 function seed() {
@@ -108,12 +113,16 @@ describe("saveGeneratedDocument — the loop", () => {
     expect(reviewEntry?.after.source).toBe("generated");
   });
 
-  it("rejects on a demo tenant before touching the database", async () => {
-    await expect(saveGeneratedDocument(ctxDemo, baseInput)).rejects.toThrow(DemoReadOnlyError);
-    expect(fake.store.generatedDocument).toHaveLength(0);
+  it("succeeds for a demo tenant — the one deliberate exception to the read-only demo guarantee", async () => {
+    const result = await saveGeneratedDocument(ctxDemo, baseInput);
+    expect(result.document.id).toBeDefined();
+    expect(result.reviewObligation.tenantId).toBe("tenantA");
+    // Works despite VIEWER — the permission check itself is skipped for the
+    // demo+allowDemo path in mutate(), not granted via the role.
+    expect(ctxDemo.role).toBe("VIEWER");
   });
 
-  it("rejects for a VIEWER (no obligation.create permission)", async () => {
+  it("rejects for a real (non-demo) VIEWER (no obligation.create permission)", async () => {
     await expect(saveGeneratedDocument(ctxViewer, baseInput)).rejects.toThrow(ForbiddenError);
   });
 
@@ -128,5 +137,28 @@ describe("saveGeneratedDocument — the loop", () => {
 
     expect(fake.store.generatedDocument).toHaveLength(0);
     expect(fake.store.obligation).toHaveLength(1); // only the seeded source obligation
+  });
+});
+
+describe("mutate() — the demo bypass is opt-in per call site, not a blanket relaxation", () => {
+  it("still rejects a demo Ctx for any write that doesn't explicitly pass allowDemo", async () => {
+    await expect(
+      mutate(
+        ctxDemo,
+        "obligation.create" as Permission,
+        async (tx) =>
+          tx.obligation.create({
+            data: {
+              tenantId: "tenantA",
+              type: "CUSTOM",
+              subjectType: "DOCUMENT",
+              subjectLabel: "irrelevant",
+              title: "irrelevant",
+              validUntil: new Date(),
+            },
+          }),
+        { action: "obligation.created", entity: "Obligation", entityId: "irrelevant" }
+      )
+    ).rejects.toThrow(DemoReadOnlyError);
   });
 });

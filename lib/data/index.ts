@@ -63,15 +63,31 @@ export { writeAudit, listAuditLog } from "./audit";
  * and a bulk mutation (the register builder's "create everything the user
  * checked" confirm step) needs one audit row per created record, all inside
  * the same transaction as the rows themselves.
+ *
+ * `opts.allowDemo` is a narrow, explicit escape hatch from (a) — used by
+ * exactly one call site today (saveGeneratedDocument): letting demo visitors
+ * generate-and-save a real draft document is a deliberate product choice
+ * (the demo tenant is fully deleted and recreated every night, so nothing
+ * a visitor writes survives past the next reset). It is opt-in per call
+ * site and defaults to off, so every other write in the app — the other
+ * ~15 callers of mutate() — keeps the unconditional demo block exactly as
+ * before. When allowDemo lets a demo Ctx through, the permission check is
+ * skipped too: the demo membership is always VIEWER, which would never
+ * pass obligation.create anyway, so checking it here would just silently
+ * defeat the exception this option exists to grant.
  */
 export async function mutate<T>(
   ctx: Ctx,
   permission: Permission,
   fn: (tx: Prisma.TransactionClient) => Promise<T>,
-  audit: AuditEntry | AuditEntry[] | ((result: T) => AuditEntry | AuditEntry[])
+  audit: AuditEntry | AuditEntry[] | ((result: T) => AuditEntry | AuditEntry[]),
+  opts?: { allowDemo?: boolean }
 ): Promise<T> {
-  if (ctx.isDemo) throw new DemoReadOnlyError();
-  can(ctx, permission);
+  if (ctx.isDemo) {
+    if (!opts?.allowDemo) throw new DemoReadOnlyError();
+  } else {
+    can(ctx, permission);
+  }
 
   return db.$transaction(async (tx) => {
     const result = await fn(tx);

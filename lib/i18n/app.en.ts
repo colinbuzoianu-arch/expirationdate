@@ -9,7 +9,7 @@ export const en = {
   "nav.newObligation": "New obligation",
 
   "demo.title": "Demo data.",
-  "demo.body": "You're looking at a fictional site. Nothing here can be changed.",
+  "demo.body": "You're looking at a fictional site. Most changes are disabled — except generating a draft document, so you can try that for real.",
   "demo.cta": "Get early access →",
 
   "stats.valid": "Valid — comfortably ahead",
@@ -178,7 +178,6 @@ export const en = {
 
   // --- Document generator (lib/documents/*) ----------------------------------
   "documents.generateButton": "Generate document",
-  "documents.demoTooltip": "Available on live accounts",
   "documents.selectTitle": "Choose a document to draft",
   "documents.generate": "Generate",
   "documents.generating": "Generating…",

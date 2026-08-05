@@ -217,9 +217,10 @@ export default async function ObligationDetailPage({
             </div>
           ))
         )}
-        {/* Demo tenants see the button too (greyed, with a tooltip) — same precedent as CertificateRead above. */}
+        {/* Unlike CertificateRead/OCR above, this one actually works for demo tenants —
+            see saveGeneratedDocument in lib/data/documents.ts for why. */}
         {(canGenerate || ctx.isDemo) && (
-          <GenerateDocument obligationId={obligation.id} templates={documentTemplates} isDemo={ctx.isDemo} />
+          <GenerateDocument obligationId={obligation.id} templates={documentTemplates} />
         )}
       </div>
 

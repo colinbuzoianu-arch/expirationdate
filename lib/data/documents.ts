@@ -49,6 +49,12 @@ function reviewTitleFor(country: DocumentCountry, documentTitle: string): string
  * document. Two audit entries: one on the source obligation (documenting
  * that a document was generated from it), one on the new review obligation
  * (its own creation record) — both carry `source: "generated"`.
+ *
+ * allowDemo: true — the one deliberate exception to the demo tenant's
+ * read-only guarantee (see the comment on mutate() in lib/data/index.ts).
+ * Demo visitors get to see the full loop, not just a preview, and the demo
+ * tenant is deleted and recreated from scratch every night, so nothing this
+ * writes outlives the day it was created.
  */
 export async function saveGeneratedDocument(ctx: Ctx, input: SaveGeneratedDocumentInput) {
   return mutate(
@@ -112,7 +118,8 @@ export async function saveGeneratedDocument(ctx: Ctx, input: SaveGeneratedDocume
           generatedDocumentId: result.document.id,
         },
       },
-    ]
+    ],
+    { allowDemo: true }
   );
 }
 

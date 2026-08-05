@@ -194,12 +194,18 @@ export async function dismissCertificateExtractionAction(
 
 /**
  * Generation only — nothing is saved yet (that's saveGeneratedDocumentAction
- * below). Same guardrail order as extractCertificateAction: demo refused
- * first, then the per-obligation cap, then the tenant's monthly cap, and the
- * usage counter only increments on a successful call. "GED drafts, it does
- * not certify" — the legal basis passed to the model is the obligation's own
- * catalogue-derived reference, or "unspecified" for a manually-created
- * obligation with none; the prompt never lets the model invent one either way.
+ * below). Unlike extractCertificateAction, demo tenants are deliberately
+ * NOT refused here: seeing the AI actually draft a document, then save it
+ * and watch a review obligation appear in the register, is the point of
+ * letting a demo visitor try this feature at all (see saveGeneratedDocument
+ * in lib/data/documents.ts for the matching write-side exception). The
+ * per-obligation and tenant-monthly caps below still apply to demo the same
+ * as everyone else — and the demo tenant is deleted and recreated nightly,
+ * so its counters are effectively fresh every morning regardless.
+ * "GED drafts, it does not certify" — the legal basis passed to the model is
+ * the obligation's own catalogue-derived reference, or "unspecified" for a
+ * manually-created obligation with none; the prompt never lets the model
+ * invent one either way.
  */
 export async function generateDocumentAction(
   obligationId: string,
@@ -207,10 +213,7 @@ export async function generateDocumentAction(
 ): Promise<{ ok: true; data: GeneratedDocument } | { ok: false; error: string }> {
   const ctx = await requireCtx();
 
-  if (ctx.isDemo) {
-    return { ok: false, error: friendlyMessage(new DemoReadOnlyError()) };
-  }
-  if (!hasPermission(ctx, "obligation.create")) {
+  if (!ctx.isDemo && !hasPermission(ctx, "obligation.create")) {
     return { ok: false, error: friendlyMessage(new ForbiddenError()) };
   }
 

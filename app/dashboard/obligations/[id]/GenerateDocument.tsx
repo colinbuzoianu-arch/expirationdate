@@ -10,11 +10,9 @@ import { t } from "@/lib/i18n/app.en";
 export function GenerateDocument({
   obligationId,
   templates,
-  isDemo,
 }: {
   obligationId: string;
   templates: DocumentTemplate[];
-  isDemo: boolean;
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -65,13 +63,7 @@ export function GenerateDocument({
 
   if (!open) {
     return (
-      <button
-        type="button"
-        className="btn btn-ghost"
-        onClick={() => setOpen(true)}
-        disabled={isDemo}
-        title={isDemo ? t("documents.demoTooltip") : undefined}
-      >
+      <button type="button" className="btn btn-ghost" onClick={() => setOpen(true)}>
         {t("documents.generateButton")}
       </button>
     );
