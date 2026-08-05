@@ -78,6 +78,8 @@ model Tenant {
   ocrExtractionLimit      Int @default(50) // per-tenant monthly cap while extraction is "free" (subscription-included)
   alertsEnabled    Boolean  @default(true) // master switch for the nightly alert cron
   alertRecipient   String? // fallback email when an obligation has no owner
+  docGenerationsThisMonth Int @default(0) // usage counter for the document generator, same shape as ocrExtractionsThisMonth
+  docGenerationLimit      Int @default(100) // per-tenant monthly cap while generation is "free" (subscription-included)
   createdAt        DateTime @default(now())
 
   members     Membership[]
@@ -85,6 +87,7 @@ model Tenant {
   obligations Obligation[]
   auditLogs   AuditLog[]
   alertLogs   AlertLog[]
+  generatedDocuments GeneratedDocument[]
 }
 
 model User {
@@ -149,6 +152,12 @@ model Obligation {
   owner    User?      @relation("ObligationOwner", fields: [ownerId], references: [id], onDelete: SetNull)
   evidence Evidence[]
   alertLogs AlertLog[]
+  // Documents generated FROM this obligation (this obligation is their source/subject).
+  generatedDocuments GeneratedDocument[] @relation("DocumentSource")
+  // The reverse side of GeneratedDocument.reviewObligation: at most one, since
+  // reviewObligationId is @unique — this row IS the review-tracking obligation
+  // for that one document, never a subject of more than one.
+  reviewFor          GeneratedDocument?  @relation("DocumentReview")
 
   @@index([tenantId, validUntil])
   @@index([tenantId, catalogueId])
@@ -210,4 +219,30 @@ model AlertLog {
 
   @@index([obligationId, type])
   @@index([tenantId, sentAt])
+}
+
+/// GED drafts, it does not certify — every row here is a draft for the
+/// tenant's competent person to review and sign off. `reviewObligationId`
+/// closes the loop: the document you generate today gets its own tracking
+/// Obligation with a validUntil, so the alert engine reminds the tenant when
+/// it's time to review it again, the same as any other obligation.
+model GeneratedDocument {
+  id           String @id @default(cuid())
+  tenantId     String
+  tenant       Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  obligationId String // the obligation this document was generated about (source, not the review tracker)
+  obligation   Obligation @relation("DocumentSource", fields: [obligationId], references: [id], onDelete: Cascade)
+  documentType String
+  title        String
+  content      String // Markdown
+  legalBasis   String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // The obligation created to track this document's own review date.
+  reviewObligationId String?     @unique
+  reviewObligation   Obligation? @relation("DocumentReview", fields: [reviewObligationId], references: [id])
+
+  @@index([tenantId])
+  @@index([obligationId])
 }

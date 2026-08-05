@@ -12,18 +12,28 @@ import {
   applyExtraction,
   dismissExtraction,
 } from "@/lib/data/evidence";
+import {
+  countGeneratedDocumentsForObligation,
+  incrementDocGenerationUsage,
+  saveGeneratedDocument,
+} from "@/lib/data/documents";
 import { getObligation } from "@/lib/data/obligations";
 import { getTenant } from "@/lib/data/tenants";
 import { findCatalogueEntry } from "@/lib/catalogue";
 import { extractCertificateFields, FileTooLargeError, UnsupportedMediaTypeError } from "@/lib/ocr/extract";
 import type { ExtractedFields } from "@/lib/ocr/types";
-import { DemoReadOnlyError } from "@/lib/errors";
+import { generateDocument } from "@/lib/documents/generate";
+import type { GeneratedDocument } from "@/lib/documents/generate";
+import { findTemplate, isDocumentCountry } from "@/lib/documents/templates";
+import { hasPermission } from "@/lib/auth/rbac";
+import { DemoReadOnlyError, ForbiddenError } from "@/lib/errors";
 import { friendlyMessage } from "@/lib/actions/errors";
 import { t } from "@/lib/i18n/app.en";
 
 const EVIDENCE_BUCKET = "evidence";
 const SIGNED_URL_TTL_SECONDS = 300; // 5 minutes
 const MAX_EXTRACTIONS_PER_OBLIGATION = 5;
+const MAX_DOCUMENTS_PER_OBLIGATION = 10;
 
 function mediaTypeFromFileName(fileName: string): string {
   const lower = fileName.toLowerCase();
@@ -176,6 +186,122 @@ export async function dismissCertificateExtractionAction(
 
   try {
     await dismissExtraction(ctx, evidenceId, fields);
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: friendlyMessage(err) };
+  }
+}
+
+/**
+ * Generation only — nothing is saved yet (that's saveGeneratedDocumentAction
+ * below). Same guardrail order as extractCertificateAction: demo refused
+ * first, then the per-obligation cap, then the tenant's monthly cap, and the
+ * usage counter only increments on a successful call. "GED drafts, it does
+ * not certify" — the legal basis passed to the model is the obligation's own
+ * catalogue-derived reference, or "unspecified" for a manually-created
+ * obligation with none; the prompt never lets the model invent one either way.
+ */
+export async function generateDocumentAction(
+  obligationId: string,
+  documentType: string
+): Promise<{ ok: true; data: GeneratedDocument } | { ok: false; error: string }> {
+  const ctx = await requireCtx();
+
+  if (ctx.isDemo) {
+    return { ok: false, error: friendlyMessage(new DemoReadOnlyError()) };
+  }
+  if (!hasPermission(ctx, "obligation.create")) {
+    return { ok: false, error: friendlyMessage(new ForbiddenError()) };
+  }
+
+  try {
+    const obligation = await getObligation(ctx, obligationId);
+    const tenant = await getTenant(ctx);
+
+    if (!isDocumentCountry(tenant.country)) {
+      return { ok: false, error: t("documents.error.templateNotAvailable") };
+    }
+    const template = findTemplate(documentType, tenant.country);
+    if (!template) {
+      return { ok: false, error: t("documents.error.templateNotAvailable") };
+    }
+
+    const usedOnThisObligation = await countGeneratedDocumentsForObligation(ctx, obligationId);
+    if (usedOnThisObligation >= MAX_DOCUMENTS_PER_OBLIGATION) {
+      return { ok: false, error: t("documents.error.obligationLimitReached") };
+    }
+    if (tenant.docGenerationsThisMonth >= tenant.docGenerationLimit) {
+      return { ok: false, error: t("documents.error.tenantLimitReached") };
+    }
+
+    const legalBasis = obligation.catalogueId
+      ? findCatalogueEntry(obligation.catalogueId)?.legalBasis ?? "unspecified"
+      : "unspecified";
+
+    const generated = await generateDocument({
+      template,
+      obligation: {
+        title: obligation.title,
+        legalBasis,
+        type: obligation.type,
+        area: obligation.area ?? undefined,
+      },
+      tenant: {
+        name: tenant.name,
+        siteName: obligation.site?.name ?? tenant.name,
+        country: tenant.country,
+      },
+    });
+
+    await incrementDocGenerationUsage(ctx);
+
+    return { ok: true, data: generated };
+  } catch (err) {
+    console.error("Document generation failed:", err);
+    if (err instanceof Anthropic.APIConnectionTimeoutError) return { ok: false, error: t("documents.error.timeout") };
+    if (err instanceof Anthropic.APIError) return { ok: false, error: t("documents.error.generic") };
+    return { ok: false, error: friendlyMessage(err) };
+  }
+}
+
+/**
+ * "Save & track review": creates the GeneratedDocument row and its review
+ * Obligation in one transaction (see lib/data/documents.ts). Re-derives the
+ * template from documentType + tenant.country server-side rather than
+ * trusting a client-supplied recurrence — the same "don't trust the client
+ * for anything that isn't the human's own edit" discipline as the register
+ * builder's confirm step.
+ */
+export async function saveGeneratedDocumentAction(
+  obligationId: string,
+  documentType: string,
+  generated: GeneratedDocument
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const ctx = await requireCtx();
+
+  try {
+    const tenant = await getTenant(ctx);
+    if (!isDocumentCountry(tenant.country)) {
+      return { ok: false, error: t("documents.error.templateNotAvailable") };
+    }
+    const template = findTemplate(documentType, tenant.country);
+    if (!template) {
+      return { ok: false, error: t("documents.error.templateNotAvailable") };
+    }
+
+    await saveGeneratedDocument(ctx, {
+      obligationId,
+      documentType,
+      country: template.country,
+      title: generated.title,
+      content: generated.content,
+      legalBasis: generated.legalBasis,
+      reviewDate: new Date(generated.reviewDate),
+      reviewRecurrence: template.reviewRecurrence,
+    });
+
+    revalidatePath(`/dashboard/obligations/${obligationId}`);
+    revalidatePath("/dashboard");
     return { ok: true };
   } catch (err) {
     return { ok: false, error: friendlyMessage(err) };

@@ -20,7 +20,7 @@
       },
       {
         "selector": "MemberExpression[object.type=\"MemberExpression\"][object.object.name=\"process\"][object.property.name=\"env\"][property.name=\"ANTHROPIC_API_KEY\"]",
-        "message": "ANTHROPIC_API_KEY is only referenceable from lib/ocr/* — call extractCertificateFields() from lib/ocr/extract instead of reaching around it."
+        "message": "ANTHROPIC_API_KEY is only referenceable from lib/ocr/* and lib/documents/* — call extractCertificateFields() or generateDocument() instead of reaching around it."
       },
       {
         "selector": "MemberExpression[object.type=\"MemberExpression\"][object.object.name=\"process\"][object.property.name=\"env\"][property.name=\"SMTP_PASS\"]",
@@ -42,7 +42,7 @@
       }
     },
     {
-      "files": ["lib/ocr/**/*.ts"],
+      "files": ["lib/ocr/**/*.ts", "lib/documents/**/*.ts"],
       "rules": {
         "no-restricted-syntax": "off"
       }

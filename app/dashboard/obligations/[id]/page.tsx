@@ -4,6 +4,9 @@ import { requireCtx } from "@/lib/auth/session";
 import { getObligation } from "@/lib/data/obligations";
 import { listAuditLog } from "@/lib/data/audit";
 import { listAlertLogForObligation } from "@/lib/data/alerts";
+import { listGeneratedDocumentsForObligation } from "@/lib/data/documents";
+import { getTenant } from "@/lib/data/tenants";
+import { getTemplatesForCountry } from "@/lib/documents/templates";
 import { summarizeAudit } from "@/lib/domain/auditSummary";
 import { NotFoundError } from "@/lib/errors";
 import { formatDate, formatDateTime } from "@/lib/domain/format";
@@ -15,6 +18,7 @@ import type { Status } from "@/lib/domain/status";
 import { EvidenceUpload } from "./EvidenceUpload";
 import { EvidenceViewer } from "./EvidenceViewer";
 import { CertificateRead } from "./CertificateRead";
+import { GenerateDocument } from "./GenerateDocument";
 
 export const dynamic = "force-dynamic";
 
@@ -43,7 +47,11 @@ export default async function ObligationDetailPage({
 
   const auditLog = await listAuditLog(ctx, { entity: "Obligation", entityId: params.id });
   const alertLog = await listAlertLogForObligation(ctx, params.id);
+  const generatedDocuments = await listGeneratedDocumentsForObligation(ctx, params.id);
+  const tenant = await getTenant(ctx);
+  const documentTemplates = getTemplatesForCountry(tenant.country);
   const canEdit = hasPermission(ctx, "obligation.update");
+  const canGenerate = hasPermission(ctx, "obligation.create");
 
   const note =
     obligation.status === "overdue"
@@ -185,6 +193,34 @@ export default async function ObligationDetailPage({
           ))
         )}
         {canEdit && <EvidenceUpload tenantId={ctx.tenantId} obligationId={obligation.id} />}
+      </div>
+
+      <div className="detail-card">
+        <div className="section-h">{t("documents.sectionTitle")}</div>
+        {generatedDocuments.length === 0 ? (
+          <p className="empty-filter" style={{ padding: 0 }}>
+            {t("documents.empty")}
+          </p>
+        ) : (
+          generatedDocuments.map((doc) => (
+            <div className="evidence-row" key={doc.id}>
+              <div>
+                <span>{doc.title}</span>
+                <br />
+                <span className="ef">
+                  {formatDate(doc.createdAt)} · {t("documents.legalBasisLabel")}: {doc.legalBasis}
+                </span>
+              </div>
+              <a href={`/dashboard/obligations/${obligation.id}/documents/${doc.id}`} className="btn btn-ghost">
+                {t("documents.download")}
+              </a>
+            </div>
+          ))
+        )}
+        {/* Demo tenants see the button too (greyed, with a tooltip) — same precedent as CertificateRead above. */}
+        {(canGenerate || ctx.isDemo) && (
+          <GenerateDocument obligationId={obligation.id} templates={documentTemplates} isDemo={ctx.isDemo} />
+        )}
       </div>
 
       <div className="detail-card">

@@ -43,6 +43,7 @@ export * from "./tenants";
 export * from "./setup";
 export * from "./evidence";
 export * from "./alerts";
+export * from "./documents";
 export { writeAudit, listAuditLog } from "./audit";
 
 /**

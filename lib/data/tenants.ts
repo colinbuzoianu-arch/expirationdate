@@ -129,6 +129,16 @@ export async function resetMonthlyOcrUsage(): Promise<number> {
   return result.count;
 }
 
+/**
+ * A fifth Ctx-less exception, same shape as resetMonthlyOcrUsage: resets
+ * every tenant's monthly document-generation usage counter. Called only by
+ * the demo-reset cron, only on the 1st of the month.
+ */
+export async function resetMonthlyDocGenerationUsage(): Promise<number> {
+  const result = await db.tenant.updateMany({ data: { docGenerationsThisMonth: 0 } });
+  return result.count;
+}
+
 export interface UpdateTenantSettingsInput {
   alertsEnabled: boolean;
   alertRecipient: string | null;

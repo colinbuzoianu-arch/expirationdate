@@ -16,6 +16,7 @@ type Store = {
   obligation: Row[];
   evidence: Row[];
   auditLog: Row[];
+  generatedDocument: Row[];
 };
 
 function emptyStore(): Store {
@@ -27,6 +28,7 @@ function emptyStore(): Store {
     obligation: [],
     evidence: [],
     auditLog: [],
+    generatedDocument: [],
   };
 }
 
@@ -115,6 +117,7 @@ interface FakeClient {
   obligation: TableOps;
   evidence: TableOps;
   auditLog: TableOps;
+  generatedDocument: TableOps;
   $transaction: <T>(fn: (tx: FakeClient) => Promise<T>) => Promise<T>;
 }
 
@@ -173,6 +176,7 @@ function buildClient(store: Store): FakeClient {
     obligation: tableClient("obligation", store),
     evidence: tableClient("evidence", store),
     auditLog: tableClient("auditLog", store),
+    generatedDocument: tableClient("generatedDocument", store),
     $transaction: async <T>(fn: (tx: FakeClient) => Promise<T>): Promise<T> => {
       // Real rollback: run the callback against a deep copy, only committing
       // it back into the live store if the callback resolves.

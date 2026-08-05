@@ -27,6 +27,10 @@ export function summarizeAudit(entry: {
   if (entry.action === "evidence.ocr_dismissed") {
     return `certificate read dismissed (${String(after.confidence ?? "—")} confidence)`;
   }
+  if (entry.action === "document.generated") {
+    const title = String(after.title ?? "a document");
+    return `generated "${title}" — draft, tracked for review`;
+  }
   if (entry.action === "obligation.date_extracted") {
     const from = dateValue(before.validUntil);
     const to = dateValue(after.validUntil);

@@ -175,6 +175,27 @@ export const en = {
   // --- Exports (lib/export/*) ------------------------------------------------
   "export.csv": "Export CSV",
   "export.pdf": "Export audit report (PDF)",
+
+  // --- Document generator (lib/documents/*) ----------------------------------
+  "documents.generateButton": "Generate document",
+  "documents.demoTooltip": "Available on live accounts",
+  "documents.selectTitle": "Choose a document to draft",
+  "documents.generate": "Generate",
+  "documents.generating": "Generating…",
+  "documents.saveTracking": "Save & track review",
+  "documents.saving": "Saving…",
+  "documents.discard": "Discard",
+  "documents.saveSuccess": "Saved — a review obligation now tracks this document in your register.",
+  "documents.error.templateNotAvailable": "This document type isn't available for your country yet.",
+  "documents.error.obligationLimitReached": "This obligation has already generated its 10 documents.",
+  "documents.error.tenantLimitReached": "Your account has reached its monthly document-generation limit. Try again next month.",
+  "documents.error.timeout": "Document generation timed out. Please try again.",
+  "documents.error.generic": "Document generation is temporarily unavailable.",
+  "documents.sectionTitle": "Generated documents",
+  "documents.empty": "No documents generated yet.",
+  "documents.download": "Download .md",
+  "documents.reviewLink": "Review tracked as \"{title}\", due {date}",
+  "documents.legalBasisLabel": "Legal basis",
 } as const;
 
 export type I18nKey = keyof typeof en;
