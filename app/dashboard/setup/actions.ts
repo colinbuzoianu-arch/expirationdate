@@ -14,7 +14,7 @@ import { formatDate } from "@/lib/domain/format";
 import { listCatalogueObligations, type CreateObligationInput } from "@/lib/data/obligations";
 import { buildRegister } from "@/lib/data/setup";
 import type { IntakeAnswers, ProposedObligation } from "@/lib/catalogue/types";
-import { t } from "@/lib/i18n/app.en";
+import { createTranslator } from "@/lib/i18n";
 
 const intakeAnswersSchema = z.object({
   country: z.enum(["RO", "DE", "AT", "CH"]),
@@ -56,8 +56,9 @@ export async function previewRegisterAction(
   payload: unknown
 ): Promise<{ ok: true; data: PreviewResult } | { ok: false; error: string }> {
   const ctx = await requireCtx();
+  const t = createTranslator(ctx.locale);
   if (!hasPermission(ctx, "obligation.create")) {
-    return { ok: false, error: friendlyMessage(new ForbiddenError()) };
+    return { ok: false, error: friendlyMessage(new ForbiddenError(), ctx.locale) };
   }
 
   const parsed = intakeAnswersSchema.safeParse(payload);
@@ -109,8 +110,9 @@ export async function confirmRegisterAction(
   payload: unknown
 ): Promise<{ ok: true; count: number } | { ok: false; error: string }> {
   const ctx = await requireCtx();
+  const t = createTranslator(ctx.locale);
   if (!hasPermission(ctx, "obligation.create")) {
-    return { ok: false, error: friendlyMessage(new ForbiddenError()) };
+    return { ok: false, error: friendlyMessage(new ForbiddenError(), ctx.locale) };
   }
 
   const parsed = confirmSchema.safeParse(payload);
@@ -157,6 +159,6 @@ export async function confirmRegisterAction(
     revalidatePath("/dashboard/setup");
     return { ok: true, count: created.length };
   } catch (err) {
-    return { ok: false, error: friendlyMessage(err) };
+    return { ok: false, error: friendlyMessage(err, ctx.locale) };
   }
 }

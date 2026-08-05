@@ -13,7 +13,7 @@ import { formatDate, formatDateTime } from "@/lib/domain/format";
 import { nextCycle, recurrenceLabel } from "@/lib/domain/recurrence";
 import { renewObligationAction } from "@/app/dashboard/actions";
 import { hasPermission } from "@/lib/auth/rbac";
-import { t } from "@/lib/i18n/app.en";
+import { createTranslator } from "@/lib/i18n";
 import type { Status } from "@/lib/domain/status";
 import { EvidenceUpload } from "./EvidenceUpload";
 import { EvidenceViewer } from "./EvidenceViewer";
@@ -36,6 +36,7 @@ export default async function ObligationDetailPage({
   searchParams: { error?: string };
 }) {
   const ctx = await requireCtx();
+  const t = createTranslator(ctx.locale);
 
   let obligation;
   try {
@@ -87,11 +88,11 @@ export default async function ObligationDetailPage({
         <dl className="detail-fields">
           <div>
             <dt>{t("detail.fieldType")}</dt>
-            <dd>{obligation.type}</dd>
+            <dd>{t(`obligationType.${obligation.type}`)}</dd>
           </div>
           <div>
             <dt>{t("detail.fieldSubjectType")}</dt>
-            <dd>{obligation.subjectType}</dd>
+            <dd>{t(`subjectType.${obligation.subjectType}`)}</dd>
           </div>
           <div>
             <dt>{t("detail.fieldArea")}</dt>
@@ -107,7 +108,7 @@ export default async function ObligationDetailPage({
           </div>
           <div>
             <dt>{t("detail.fieldRecurrence")}</dt>
-            <dd>{recurrenceLabel(obligation.recurrence)}</dd>
+            <dd>{recurrenceLabel(obligation.recurrence, t)}</dd>
           </div>
           {obligation.issuedOn && (
             <div>
@@ -183,16 +184,16 @@ export default async function ObligationDetailPage({
                     {e.sha256 ? ` · ${e.sha256.slice(0, 12)}` : ""}
                   </span>
                 </div>
-                <EvidenceViewer evidenceId={e.id} fileName={e.fileName} />
+                <EvidenceViewer evidenceId={e.id} fileName={e.fileName} locale={ctx.locale} />
               </div>
               {/* Demo tenants see the button too (greyed, with a tooltip) — unlike Edit/Upload,
                   which are hidden outright for a real VIEWER. A demo visitor should see the
                   feature exists, just not be able to burn API credits using it. */}
-              {(canEdit || ctx.isDemo) && <CertificateRead evidenceId={e.id} isDemo={ctx.isDemo} />}
+              {(canEdit || ctx.isDemo) && <CertificateRead evidenceId={e.id} isDemo={ctx.isDemo} locale={ctx.locale} />}
             </div>
           ))
         )}
-        {canEdit && <EvidenceUpload tenantId={ctx.tenantId} obligationId={obligation.id} />}
+        {canEdit && <EvidenceUpload tenantId={ctx.tenantId} obligationId={obligation.id} locale={ctx.locale} />}
       </div>
 
       <div className="detail-card">
@@ -220,7 +221,7 @@ export default async function ObligationDetailPage({
         {/* Unlike CertificateRead/OCR above, this one actually works for demo tenants —
             see saveGeneratedDocument in lib/data/documents.ts for why. */}
         {(canGenerate || ctx.isDemo) && (
-          <GenerateDocument obligationId={obligation.id} templates={documentTemplates} />
+          <GenerateDocument obligationId={obligation.id} templates={documentTemplates} locale={ctx.locale} />
         )}
       </div>
 

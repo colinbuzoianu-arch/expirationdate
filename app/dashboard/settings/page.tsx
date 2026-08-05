@@ -4,7 +4,7 @@ import { requireCtx } from "@/lib/auth/session";
 import { hasPermission } from "@/lib/auth/rbac";
 import { getTenant } from "@/lib/data/tenants";
 import { updateSettingsAction } from "./actions";
-import { t } from "@/lib/i18n/app.en";
+import { createTranslator } from "@/lib/i18n";
 
 export const dynamic = "force-dynamic";
 
@@ -14,6 +14,7 @@ export default async function SettingsPage({
   searchParams: { error?: string };
 }) {
   const ctx = await requireCtx();
+  const t = createTranslator(ctx.locale);
 
   if (!hasPermission(ctx, "tenant.settings")) {
     redirect("/dashboard");

@@ -5,15 +5,18 @@ import { useRouter } from "next/navigation";
 import { generateDocumentAction, saveGeneratedDocumentAction } from "./actions";
 import type { DocumentTemplate } from "@/lib/documents/types";
 import type { GeneratedDocument } from "@/lib/documents/generate";
-import { t } from "@/lib/i18n/app.en";
+import { createTranslator, type Locale } from "@/lib/i18n";
 
 export function GenerateDocument({
   obligationId,
   templates,
+  locale,
 }: {
   obligationId: string;
   templates: DocumentTemplate[];
+  locale: Locale;
 }) {
+  const t = createTranslator(locale);
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [selectedType, setSelectedType] = useState<string>(templates[0]?.type ?? "");

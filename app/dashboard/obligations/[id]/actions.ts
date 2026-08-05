@@ -28,7 +28,7 @@ import { findTemplate, isDocumentCountry } from "@/lib/documents/templates";
 import { hasPermission } from "@/lib/auth/rbac";
 import { DemoReadOnlyError, ForbiddenError } from "@/lib/errors";
 import { friendlyMessage } from "@/lib/actions/errors";
-import { t } from "@/lib/i18n/app.en";
+import { createTranslator } from "@/lib/i18n";
 
 const EVIDENCE_BUCKET = "evidence";
 const SIGNED_URL_TTL_SECONDS = 300; // 5 minutes
@@ -53,7 +53,7 @@ export async function createEvidenceAction(
   try {
     await createEvidence(ctx, { obligationId, ...input });
   } catch (err) {
-    return { ok: false, error: friendlyMessage(err) };
+    return { ok: false, error: friendlyMessage(err, ctx.locale) };
   }
 
   revalidatePath(`/dashboard/obligations/${obligationId}`);
@@ -70,6 +70,7 @@ export async function getEvidenceSignedUrlAction(
   evidenceId: string
 ): Promise<{ ok: true; url: string } | { ok: false; error: string }> {
   const ctx = await requireCtx();
+  const t = createTranslator(ctx.locale);
 
   try {
     const evidence = await getEvidence(ctx, evidenceId);
@@ -83,7 +84,7 @@ export async function getEvidenceSignedUrlAction(
     }
     return { ok: true, url: data.signedUrl };
   } catch (err) {
-    return { ok: false, error: friendlyMessage(err) };
+    return { ok: false, error: friendlyMessage(err, ctx.locale) };
   }
 }
 
@@ -100,9 +101,10 @@ export async function extractCertificateAction(
   evidenceId: string
 ): Promise<{ ok: true; data: ExtractedFields } | { ok: false; error: string }> {
   const ctx = await requireCtx();
+  const t = createTranslator(ctx.locale);
 
   if (ctx.isDemo) {
-    return { ok: false, error: friendlyMessage(new DemoReadOnlyError()) };
+    return { ok: false, error: friendlyMessage(new DemoReadOnlyError(), ctx.locale) };
   }
 
   try {
@@ -150,7 +152,7 @@ export async function extractCertificateAction(
     if (err instanceof UnsupportedMediaTypeError) return { ok: false, error: t("detail.evidenceUnsupported") };
     if (err instanceof Anthropic.APIConnectionTimeoutError) return { ok: false, error: t("ocr.error.timeout") };
     if (err instanceof Anthropic.APIError) return { ok: false, error: t("ocr.error.generic") };
-    return { ok: false, error: friendlyMessage(err) };
+    return { ok: false, error: friendlyMessage(err, ctx.locale) };
   }
 }
 
@@ -173,7 +175,7 @@ export async function applyCertificateExtractionAction(
     revalidatePath("/dashboard");
     return { ok: true };
   } catch (err) {
-    return { ok: false, error: friendlyMessage(err) };
+    return { ok: false, error: friendlyMessage(err, ctx.locale) };
   }
 }
 
@@ -188,7 +190,7 @@ export async function dismissCertificateExtractionAction(
     await dismissExtraction(ctx, evidenceId, fields);
     return { ok: true };
   } catch (err) {
-    return { ok: false, error: friendlyMessage(err) };
+    return { ok: false, error: friendlyMessage(err, ctx.locale) };
   }
 }
 
@@ -212,9 +214,10 @@ export async function generateDocumentAction(
   documentType: string
 ): Promise<{ ok: true; data: GeneratedDocument } | { ok: false; error: string }> {
   const ctx = await requireCtx();
+  const t = createTranslator(ctx.locale);
 
   if (!ctx.isDemo && !hasPermission(ctx, "obligation.create")) {
-    return { ok: false, error: friendlyMessage(new ForbiddenError()) };
+    return { ok: false, error: friendlyMessage(new ForbiddenError(), ctx.locale) };
   }
 
   try {
@@ -263,7 +266,7 @@ export async function generateDocumentAction(
     console.error("Document generation failed:", err);
     if (err instanceof Anthropic.APIConnectionTimeoutError) return { ok: false, error: t("documents.error.timeout") };
     if (err instanceof Anthropic.APIError) return { ok: false, error: t("documents.error.generic") };
-    return { ok: false, error: friendlyMessage(err) };
+    return { ok: false, error: friendlyMessage(err, ctx.locale) };
   }
 }
 
@@ -281,6 +284,7 @@ export async function saveGeneratedDocumentAction(
   generated: GeneratedDocument
 ): Promise<{ ok: true } | { ok: false; error: string }> {
   const ctx = await requireCtx();
+  const t = createTranslator(ctx.locale);
 
   try {
     const tenant = await getTenant(ctx);
@@ -307,6 +311,6 @@ export async function saveGeneratedDocumentAction(
     revalidatePath("/dashboard");
     return { ok: true };
   } catch (err) {
-    return { ok: false, error: friendlyMessage(err) };
+    return { ok: false, error: friendlyMessage(err, ctx.locale) };
   }
 }

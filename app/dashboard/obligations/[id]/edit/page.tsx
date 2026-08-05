@@ -7,7 +7,7 @@ import { NotFoundError } from "@/lib/errors";
 import { formatDate } from "@/lib/domain/format";
 import { updateObligationAction } from "@/app/dashboard/actions";
 import { ObligationForm } from "@/app/dashboard/ObligationForm";
-import { t } from "@/lib/i18n/app.en";
+import { createTranslator } from "@/lib/i18n";
 
 export const dynamic = "force-dynamic";
 
@@ -19,6 +19,7 @@ export default async function EditObligationPage({
   searchParams: { error?: string };
 }) {
   const ctx = await requireCtx();
+  const t = createTranslator(ctx.locale);
 
   let obligation;
   try {
@@ -57,6 +58,7 @@ export default async function EditObligationPage({
           recurrence: obligation.recurrence ?? "",
           ownerId: obligation.ownerId ?? "",
         }}
+        locale={ctx.locale}
       />
     </div>
   );

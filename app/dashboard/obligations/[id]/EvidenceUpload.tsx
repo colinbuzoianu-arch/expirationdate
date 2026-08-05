@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { evidencePath } from "@/lib/storage/paths";
 import { createEvidenceAction } from "./actions";
-import { t } from "@/lib/i18n/app.en";
+import { createTranslator, type Locale } from "@/lib/i18n";
 
 const MAX_SIZE_BYTES = 20 * 1024 * 1024; // 20 MB
 const ACCEPTED_EXTENSIONS = [".pdf", ".jpg", ".jpeg", ".png", ".webp"];
@@ -24,7 +24,16 @@ function hasAcceptedExtension(fileName: string): boolean {
   return ACCEPTED_EXTENSIONS.some((ext) => lower.endsWith(ext));
 }
 
-export function EvidenceUpload({ tenantId, obligationId }: { tenantId: string; obligationId: string }) {
+export function EvidenceUpload({
+  tenantId,
+  obligationId,
+  locale,
+}: {
+  tenantId: string;
+  obligationId: string;
+  locale: Locale;
+}) {
+  const t = createTranslator(locale);
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const [pending, setPending] = useState(false);

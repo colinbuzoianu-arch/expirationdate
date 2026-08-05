@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { getEvidenceSignedUrlAction } from "./actions";
-import { t } from "@/lib/i18n/app.en";
+import { createTranslator, type Locale } from "@/lib/i18n";
 
 const IMAGE_EXTENSIONS = [".jpg", ".jpeg", ".png", ".webp"];
 
@@ -11,7 +11,16 @@ function isImage(fileName: string): boolean {
   return IMAGE_EXTENSIONS.some((ext) => lower.endsWith(ext));
 }
 
-export function EvidenceViewer({ evidenceId, fileName }: { evidenceId: string; fileName: string }) {
+export function EvidenceViewer({
+  evidenceId,
+  fileName,
+  locale,
+}: {
+  evidenceId: string;
+  fileName: string;
+  locale: Locale;
+}) {
+  const t = createTranslator(locale);
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);

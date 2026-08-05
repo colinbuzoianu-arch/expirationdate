@@ -7,7 +7,7 @@ import type { Status } from "@/lib/domain/status";
 import { daysUntil } from "@/lib/domain/status";
 import { formatDate } from "@/lib/domain/format";
 import { hasPermission } from "@/lib/auth/rbac";
-import { t } from "@/lib/i18n/app.en";
+import { createTranslator } from "@/lib/i18n";
 
 export const dynamic = "force-dynamic";
 
@@ -42,6 +42,7 @@ function buildHref(sp: SearchParams, updates: Record<string, string | undefined>
 
 export default async function DashboardPage({ searchParams }: { searchParams: SearchParams }) {
   const ctx = await requireCtx();
+  const t = createTranslator(ctx.locale);
 
   const category = param(searchParams, "category") as Category | undefined;
   const area = param(searchParams, "area");
@@ -127,7 +128,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
                   href={buildHref(searchParams, { category: c === category ? undefined : c, page: undefined })}
                   className={"tab" + (category === c ? " on" : "")}
                 >
-                  {c}
+                  {t(`category.${c}`)}
                 </Link>
               ))}
             </div>

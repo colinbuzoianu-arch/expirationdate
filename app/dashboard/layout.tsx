@@ -3,12 +3,13 @@ import Link from "next/link";
 import { TagGlyph } from "@/components/TagGlyph";
 import { requireCtx } from "@/lib/auth/session";
 import { hasPermission } from "@/lib/auth/rbac";
-import { t } from "@/lib/i18n/app.en";
+import { createTranslator } from "@/lib/i18n";
 
 export const dynamic = "force-dynamic";
 
 export default async function DashboardLayout({ children }: { children: ReactNode }) {
   const ctx = await requireCtx();
+  const t = createTranslator(ctx.locale);
   const canCreate = hasPermission(ctx, "obligation.create");
   const canManageSettings = hasPermission(ctx, "tenant.settings");
 

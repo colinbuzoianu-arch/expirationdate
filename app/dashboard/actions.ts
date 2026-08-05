@@ -13,7 +13,7 @@ import {
 } from "@/lib/data/obligations";
 import { ValidationError } from "@/lib/errors";
 import { handleActionError } from "@/lib/actions/errors";
-import { t } from "@/lib/i18n/app.en";
+import { createTranslator, type Locale } from "@/lib/i18n";
 
 const obligationFormSchema = z.object({
   type: z.nativeEnum(ObligationType),
@@ -34,7 +34,8 @@ function field(formData: FormData, name: string): string {
   return typeof v === "string" ? v : "";
 }
 
-function readObligationForm(formData: FormData): CreateObligationInput {
+function readObligationForm(formData: FormData, locale: Locale): CreateObligationInput {
+  const t = createTranslator(locale);
   const raw = {
     type: field(formData, "type"),
     subjectType: field(formData, "subjectType"),
@@ -75,10 +76,10 @@ export async function createObligationAction(formData: FormData) {
   let created: { id: string } | undefined;
 
   try {
-    const input = readObligationForm(formData);
+    const input = readObligationForm(formData, ctx.locale);
     created = await createObligation(ctx, input);
   } catch (err) {
-    handleActionError(err, "/dashboard/new");
+    handleActionError(err, "/dashboard/new", ctx.locale);
   }
 
   revalidatePath("/dashboard");
@@ -89,10 +90,10 @@ export async function updateObligationAction(id: string, formData: FormData) {
   const ctx = await requireCtx();
 
   try {
-    const input = readObligationForm(formData);
+    const input = readObligationForm(formData, ctx.locale);
     await updateObligation(ctx, id, input);
   } catch (err) {
-    handleActionError(err, `/dashboard/obligations/${id}/edit`);
+    handleActionError(err, `/dashboard/obligations/${id}/edit`, ctx.locale);
   }
 
   revalidatePath("/dashboard");
@@ -107,7 +108,7 @@ export async function renewObligationAction(id: string, formData: FormData) {
   try {
     await renewObligation(ctx, id, explicit ? new Date(explicit) : undefined);
   } catch (err) {
-    handleActionError(err, `/dashboard/obligations/${id}`);
+    handleActionError(err, `/dashboard/obligations/${id}`, ctx.locale);
   }
 
   revalidatePath("/dashboard");

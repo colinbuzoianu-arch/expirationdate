@@ -8,7 +8,7 @@ import {
   dismissCertificateExtractionAction,
 } from "./actions";
 import type { ExtractedFields } from "@/lib/ocr/types";
-import { t } from "@/lib/i18n/app.en";
+import { createTranslator, type Locale } from "@/lib/i18n";
 
 const CONFIDENCE_DOT: Record<ExtractedFields["confidence"], string> = {
   high: "sdot s-valid",
@@ -16,19 +16,21 @@ const CONFIDENCE_DOT: Record<ExtractedFields["confidence"], string> = {
   low: "sdot s-over",
 };
 
-const CONFIDENCE_LABEL: Record<ExtractedFields["confidence"], string> = {
-  high: t("ocr.confidenceHigh"),
-  medium: t("ocr.confidenceMedium"),
-  low: t("ocr.confidenceLow"),
-};
-
 export function CertificateRead({
   evidenceId,
   isDemo,
+  locale,
 }: {
   evidenceId: string;
   isDemo: boolean;
+  locale: Locale;
 }) {
+  const t = createTranslator(locale);
+  const CONFIDENCE_LABEL: Record<ExtractedFields["confidence"], string> = {
+    high: t("ocr.confidenceHigh"),
+    medium: t("ocr.confidenceMedium"),
+    low: t("ocr.confidenceLow"),
+  };
   const router = useRouter();
   const [fields, setFields] = useState<ExtractedFields | null>(null);
   const [pending, setPending] = useState(false);

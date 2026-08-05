@@ -3,7 +3,7 @@ import { listSites } from "@/lib/data/sites";
 import { listMembers } from "@/lib/data/tenants";
 import { createObligationAction } from "@/app/dashboard/actions";
 import { ObligationForm } from "@/app/dashboard/ObligationForm";
-import { t } from "@/lib/i18n/app.en";
+import { createTranslator } from "@/lib/i18n";
 
 export const dynamic = "force-dynamic";
 
@@ -13,6 +13,7 @@ export default async function NewObligationPage({
   searchParams: { error?: string };
 }) {
   const ctx = await requireCtx();
+  const t = createTranslator(ctx.locale);
   const [sites, members] = await Promise.all([listSites(ctx), listMembers(ctx)]);
 
   return (
@@ -29,6 +30,7 @@ export default async function NewObligationPage({
         errorMessage={searchParams.error}
         submitLabel={t("form.submitCreate")}
         cancelHref="/dashboard"
+        locale={ctx.locale}
       />
     </div>
   );

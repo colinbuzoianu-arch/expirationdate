@@ -8,12 +8,13 @@ import { matchCatalogue } from "@/lib/catalogue/matcher";
 import { getCatalogue } from "@/lib/catalogue";
 import type { IntakeAnswers } from "@/lib/catalogue/types";
 import { SetupClient } from "./SetupClient";
-import { t } from "@/lib/i18n/app.en";
+import { createTranslator } from "@/lib/i18n";
 
 export const dynamic = "force-dynamic";
 
 export default async function SetupPage() {
   const ctx = await requireCtx();
+  const t = createTranslator(ctx.locale);
 
   // Building the register writes obligations — same gate as any other
   // write path. A VIEWER (including every demo visitor) never reaches this
@@ -44,6 +45,7 @@ export default async function SetupPage() {
           existingCount={existing.length}
           demoProposals={demoProposals}
           tenantCountry={tenant.country}
+          locale={ctx.locale}
         />
       </div>
     </div>

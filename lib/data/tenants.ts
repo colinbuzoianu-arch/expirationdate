@@ -10,6 +10,7 @@ export interface MembershipSummary {
   role: Role;
   isDemo: boolean;
   expiringSoonDays: number;
+  market: string;
 }
 
 /**
@@ -35,6 +36,7 @@ export async function listMembershipsForUser(
     role: m.role,
     isDemo: m.tenant.isDemo,
     expiringSoonDays: m.tenant.expiringSoonDays,
+    market: m.tenant.market,
   }));
 }
 

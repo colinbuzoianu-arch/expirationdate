@@ -1,11 +1,6 @@
 import { ObligationType, SubjectType } from "@prisma/client";
 import { RECURRENCE_OPTIONS } from "@/lib/domain/recurrence";
-import { t } from "@/lib/i18n/app.en";
-
-function humanize(value: string): string {
-  const lower = value.replace(/_/g, " ").toLowerCase();
-  return lower.charAt(0).toUpperCase() + lower.slice(1);
-}
+import { createTranslator, type Locale } from "@/lib/i18n";
 
 export interface ObligationFormDefaults {
   type?: ObligationType;
@@ -29,6 +24,7 @@ export function ObligationForm({
   submitLabel,
   cancelHref,
   defaults = {},
+  locale,
 }: {
   action: (formData: FormData) => Promise<void>;
   sites: { id: string; name: string }[];
@@ -37,7 +33,9 @@ export function ObligationForm({
   submitLabel: string;
   cancelHref: string;
   defaults?: ObligationFormDefaults;
+  locale: Locale;
 }) {
+  const t = createTranslator(locale);
   return (
     <form action={action} className="detail-card">
       {errorMessage && <p className="alert-error">{errorMessage}</p>}
@@ -48,7 +46,7 @@ export function ObligationForm({
           <select id="type" name="type" defaultValue={defaults.type ?? ObligationType.TRAINING} className="field-input">
             {Object.values(ObligationType).map((v) => (
               <option key={v} value={v}>
-                {humanize(v)}
+                {t(`obligationType.${v}`)}
               </option>
             ))}
           </select>
@@ -63,7 +61,7 @@ export function ObligationForm({
           >
             {Object.values(SubjectType).map((v) => (
               <option key={v} value={v}>
-                {humanize(v)}
+                {t(`subjectType.${v}`)}
               </option>
             ))}
           </select>
@@ -140,8 +138,8 @@ export function ObligationForm({
           <label htmlFor="recurrence">{t("form.labelRecurrence")}</label>
           <select id="recurrence" name="recurrence" defaultValue={defaults.recurrence ?? ""} className="field-input">
             {RECURRENCE_OPTIONS.map((o) => (
-              <option key={o.label} value={o.value}>
-                {o.label}
+              <option key={o.labelKey} value={o.value}>
+                {t(o.labelKey)}
               </option>
             ))}
           </select>

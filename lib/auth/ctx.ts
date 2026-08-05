@@ -1,5 +1,6 @@
 import type { Role } from "@prisma/client";
 import { listMembershipsForUser } from "@/lib/data/tenants";
+import { resolveLocale, type Locale } from "@/lib/i18n";
 
 export type Ctx = {
   userId: string;
@@ -7,6 +8,7 @@ export type Ctx = {
   role: Role;
   isDemo: boolean;
   expiringSoonDays: number;
+  locale: Locale;
 };
 
 export const TENANT_COOKIE = "ged_tenant";
@@ -38,6 +40,7 @@ export async function resolveTenant(
     role: match.role,
     isDemo: match.isDemo,
     expiringSoonDays: match.expiringSoonDays,
+    locale: resolveLocale(match.market),
   };
 
   return { ctx, tenantId: match.tenantId, changed: match.tenantId !== cookieTenantId };

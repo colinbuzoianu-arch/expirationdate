@@ -6,7 +6,7 @@ import { INTAKE_QUESTIONS } from "@/lib/catalogue/intake";
 import type { IntakeAnswers, ProposedObligation } from "@/lib/catalogue/types";
 import { recurrenceLabel } from "@/lib/domain/recurrence";
 import { previewRegisterAction, confirmRegisterAction } from "./actions";
-import { t } from "@/lib/i18n/app.en";
+import { createTranslator, type Locale } from "@/lib/i18n";
 
 const COUNTRY_Q = INTAKE_QUESTIONS.find((q) => q.id === "country")!;
 const INDUSTRY_Q = INTAKE_QUESTIONS.find((q) => q.id === "industry")!;
@@ -39,21 +39,24 @@ export function SetupClient({
   existingCount,
   demoProposals,
   tenantCountry,
+  locale,
 }: {
   isDemo: boolean;
   initialAnswers: IntakeAnswers | null;
   existingCount: number;
   demoProposals: ProposedObligation[] | null;
   tenantCountry: string;
+  locale: Locale;
 }) {
   if (isDemo) {
-    return <DemoReadOnlyView answers={initialAnswers} proposals={demoProposals ?? []} />;
+    return <DemoReadOnlyView answers={initialAnswers} proposals={demoProposals ?? []} locale={locale} />;
   }
   return (
     <RegisterBuilder
       initialAnswers={initialAnswers}
       existingCount={existingCount}
       tenantCountry={tenantCountry}
+      locale={locale}
     />
   );
 }
@@ -62,11 +65,14 @@ function RegisterBuilder({
   initialAnswers,
   existingCount,
   tenantCountry,
+  locale,
 }: {
   initialAnswers: IntakeAnswers | null;
   existingCount: number;
   tenantCountry: string;
+  locale: Locale;
 }) {
+  const t = createTranslator(locale);
   const router = useRouter();
   const [answers, setAnswers] = useState<IntakeAnswers>(
     initialAnswers ?? {
@@ -231,12 +237,14 @@ function RegisterBuilder({
             label={t("intake.has_electrical_installations.label")}
             value={answers.has_electrical_installations}
             onChange={(v) => updateAnswer("has_electrical_installations", v)}
+            locale={locale}
           />
 
           <BooleanField
             label={t("intake.has_lifting_equipment.label")}
             value={answers.has_lifting_equipment}
             onChange={(v) => updateAnswer("has_lifting_equipment", v)}
+            locale={locale}
           />
           {answers.has_lifting_equipment && (
             <div className="field-group">
@@ -270,16 +278,19 @@ function RegisterBuilder({
             label={t("intake.has_pressure_vessels.label")}
             value={answers.has_pressure_vessels}
             onChange={(v) => updateAnswer("has_pressure_vessels", v)}
+            locale={locale}
           />
           <BooleanField
             label={t("intake.has_chemicals.label")}
             value={answers.has_chemicals}
             onChange={(v) => updateAnswer("has_chemicals", v)}
+            locale={locale}
           />
           <BooleanField
             label={t("intake.has_work_at_height.label")}
             value={answers.has_work_at_height}
             onChange={(v) => updateAnswer("has_work_at_height", v)}
+            locale={locale}
           />
 
           <div className="form-actions">
@@ -321,7 +332,7 @@ function RegisterBuilder({
                   <div>
                     <div className="gn">{row.title}</div>
                     <div className="ef">
-                      {row.subjectLabel} · {recurrenceLabel(row.recurrence)}
+                      {row.subjectLabel} · {recurrenceLabel(row.recurrence, t)}
                     </div>
                     {row.editing && (
                       <div className="review-edit">
@@ -373,11 +384,14 @@ function BooleanField({
   label,
   value,
   onChange,
+  locale,
 }: {
   label: string;
   value: boolean;
   onChange: (v: boolean) => void;
+  locale: Locale;
 }) {
+  const t = createTranslator(locale);
   return (
     <div className="field-group">
       <label>{label}</label>
@@ -398,10 +412,13 @@ function BooleanField({
 function DemoReadOnlyView({
   answers,
   proposals,
+  locale,
 }: {
   answers: IntakeAnswers | null;
   proposals: ProposedObligation[];
+  locale: Locale;
 }) {
+  const t = createTranslator(locale);
   return (
     <div>
       <div className="detail-card">

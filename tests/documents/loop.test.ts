@@ -13,7 +13,7 @@ import { saveGeneratedDocument } from "@/lib/data/documents";
 const fake = createFakeDb();
 Object.assign(db, fake.client);
 
-const ctxAdmin: Ctx = { userId: "userA", tenantId: "tenantA", role: "ADMIN", isDemo: false, expiringSoonDays: 60 };
+const ctxAdmin: Ctx = { userId: "userA", tenantId: "tenantA", role: "ADMIN", isDemo: false, expiringSoonDays: 60, locale: "en" };
 const ctxViewer: Ctx = { ...ctxAdmin, role: "VIEWER" };
 // The real demo membership is always VIEWER (see prisma/seed-shared.ts) —
 // modelled that way here too, so a passing test proves the demo exception

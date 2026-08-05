@@ -38,17 +38,20 @@ export function nextCycle(validUntil: Date, recurrence: string): Date {
 /**
  * The only place an ISO-8601 duration string should ever meet the UI. Forms
  * show the label; nothing downstream of a <select> should ever see "P1Y".
+ * `labelKey` is an i18n key (lib/i18n/*), not display text — resolve it
+ * through a translator, never render it raw.
  */
-export const RECURRENCE_OPTIONS: { value: string | ""; label: string }[] = [
-  { value: "P1Y", label: "Annually" },
-  { value: "P2Y", label: "Every 2 years" },
-  { value: "P3Y", label: "Every 3 years" },
-  { value: "P6M", label: "Every 6 months" },
-  { value: "P90D", label: "Every 90 days" },
-  { value: "", label: "One-off (no recurrence)" },
+export const RECURRENCE_OPTIONS: { value: string | ""; labelKey: string }[] = [
+  { value: "P1Y", labelKey: "recurrence.P1Y" },
+  { value: "P2Y", labelKey: "recurrence.P2Y" },
+  { value: "P3Y", labelKey: "recurrence.P3Y" },
+  { value: "P6M", labelKey: "recurrence.P6M" },
+  { value: "P90D", labelKey: "recurrence.P90D" },
+  { value: "", labelKey: "recurrence.none" },
 ];
 
-export function recurrenceLabel(recurrence: string | null): string {
-  if (!recurrence) return "One-off";
-  return RECURRENCE_OPTIONS.find((o) => o.value === recurrence)?.label ?? recurrence;
+export function recurrenceLabel(recurrence: string | null, t: (key: string) => string): string {
+  if (!recurrence) return t("recurrence.none");
+  const labelKey = RECURRENCE_OPTIONS.find((o) => o.value === recurrence)?.labelKey;
+  return labelKey ? t(labelKey) : recurrence;
 }
