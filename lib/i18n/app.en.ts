@@ -68,6 +68,8 @@ export const en = {
   "detail.evidenceViewFailed": "Could not open this file. Please try again.",
   "detail.auditTitle": "Audit history",
   "detail.auditEmpty": "No changes recorded yet.",
+  "detail.alertHistoryTitle": "Alert history",
+  "detail.alertHistoryEmpty": "No alerts sent yet.",
 
   "form.newTitle": "New obligation",
   "form.editTitle": "Edit obligation",
@@ -160,6 +162,19 @@ export const en = {
   "intake.has_electrical_installations.label": "Do you have electrical installations?",
   "intake.boolean.yes": "Yes",
   "intake.boolean.no": "No",
+
+  // --- Tenant settings ------------------------------------------------------
+  "settings.title": "Alert settings",
+  "settings.alertsEnabled": "Send reminder and overdue emails",
+  "settings.alertRecipient": "Fallback recipient",
+  "settings.alertRecipientHelp": "Used when an obligation has no owner assigned.",
+  "settings.alertRecipientPlaceholder": "ehs-manager@yourcompany.com",
+  "settings.save": "Save settings",
+  "nav.settings": "Settings",
+
+  // --- Exports (lib/export/*) ------------------------------------------------
+  "export.csv": "Export CSV",
+  "export.pdf": "Export audit report (PDF)",
 } as const;
 
 export type I18nKey = keyof typeof en;

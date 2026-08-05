@@ -10,6 +10,7 @@ export const dynamic = "force-dynamic";
 export default async function DashboardLayout({ children }: { children: ReactNode }) {
   const ctx = await requireCtx();
   const canCreate = hasPermission(ctx, "obligation.create");
+  const canManageSettings = hasPermission(ctx, "tenant.settings");
 
   return (
     <div className="dash">
@@ -23,6 +24,11 @@ export default async function DashboardLayout({ children }: { children: ReactNod
             {canCreate && (
               <Link href="/dashboard/new" className="dash-back">
                 {t("nav.newObligation")}
+              </Link>
+            )}
+            {canManageSettings && (
+              <Link href="/dashboard/settings" className="dash-back">
+                {t("nav.settings")}
               </Link>
             )}
             <Link href="/" className="dash-back">

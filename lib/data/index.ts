@@ -42,6 +42,7 @@ export * from "./sites";
 export * from "./tenants";
 export * from "./setup";
 export * from "./evidence";
+export * from "./alerts";
 export { writeAudit, listAuditLog } from "./audit";
 
 /**

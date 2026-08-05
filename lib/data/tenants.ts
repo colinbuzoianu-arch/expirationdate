@@ -2,6 +2,7 @@ import type { Role } from "@prisma/client";
 import { db } from "@/lib/db";
 import { NotFoundError } from "@/lib/errors";
 import type { Ctx } from "@/lib/auth/ctx";
+import { mutate } from "./index";
 
 export interface MembershipSummary {
   tenantId: string;
@@ -126,6 +127,35 @@ export async function getTenantBySlug(slug: string) {
 export async function resetMonthlyOcrUsage(): Promise<number> {
   const result = await db.tenant.updateMany({ data: { ocrExtractionsThisMonth: 0 } });
   return result.count;
+}
+
+export interface UpdateTenantSettingsInput {
+  alertsEnabled: boolean;
+  alertRecipient: string | null;
+}
+
+/** The settings-page write: alert toggle + fallback recipient. ADMIN-gated via the "tenant.settings" permission. */
+export async function updateTenantSettings(ctx: Ctx, input: UpdateTenantSettingsInput) {
+  let before: { alertsEnabled: boolean; alertRecipient: string | null } | null = null;
+
+  return mutate(
+    ctx,
+    "tenant.settings",
+    async (tx) => {
+      const existing = await tx.tenant.findFirst({ where: { id: ctx.tenantId } });
+      if (!existing) throw new NotFoundError();
+      before = { alertsEnabled: existing.alertsEnabled, alertRecipient: existing.alertRecipient };
+
+      return tx.tenant.update({ where: { id: ctx.tenantId }, data: input });
+    },
+    (updated) => ({
+      action: "tenant.settings_updated",
+      entity: "Tenant",
+      entityId: ctx.tenantId,
+      before,
+      after: { alertsEnabled: updated.alertsEnabled, alertRecipient: updated.alertRecipient },
+    })
+  );
 }
 
 /** Tenant members, for populating an "Owner" picker on the obligation form. */

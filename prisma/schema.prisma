@@ -76,12 +76,15 @@ model Tenant {
   intakeAnswers    Json? // the IntakeAnswers from the last register-builder run
   ocrExtractionsThisMonth Int @default(0) // seam for usage-based billing — the metered event once it lands
   ocrExtractionLimit      Int @default(50) // per-tenant monthly cap while extraction is "free" (subscription-included)
+  alertsEnabled    Boolean  @default(true) // master switch for the nightly alert cron
+  alertRecipient   String? // fallback email when an obligation has no owner
   createdAt        DateTime @default(now())
 
   members     Membership[]
   sites       Site[]
   obligations Obligation[]
   auditLogs   AuditLog[]
+  alertLogs   AlertLog[]
 }
 
 model User {
@@ -145,6 +148,7 @@ model Obligation {
   site     Site?      @relation(fields: [siteId], references: [id], onDelete: SetNull)
   owner    User?      @relation("ObligationOwner", fields: [ownerId], references: [id], onDelete: SetNull)
   evidence Evidence[]
+  alertLogs AlertLog[]
 
   @@index([tenantId, validUntil])
   @@index([tenantId, catalogueId])
@@ -184,4 +188,26 @@ model AuditLog {
   actor  User?  @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
 
   @@index([tenantId, createdAt])
+}
+
+/// One row per email actually sent. Drives dedup (never re-send the same
+/// reminder) and is what "Alert history" on the obligation detail page reads.
+/// `validUntil` mirrors the obligation's validUntil at send time — dedup is
+/// scoped to (obligationId, type, validUntil), not just (obligationId, type),
+/// so renewing an obligation re-arms its reminders for the new cycle instead
+/// of the type-level history blocking them forever after the first cycle.
+model AlertLog {
+  id           String   @id @default(cuid())
+  obligationId String
+  obligation   Obligation @relation(fields: [obligationId], references: [id], onDelete: Cascade)
+  tenantId     String
+  tenant       Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  type         String // "reminder_60" | "reminder_30" | "reminder_7" | "overdue" | "overdue_repeat"
+  validUntil   DateTime // the obligation's validUntil this alert was sent for
+  sentTo       String
+  sentAt       DateTime @default(now())
+  messageId    String? // provider message id, for delivery tracking
+
+  @@index([obligationId, type])
+  @@index([tenantId, sentAt])
 }

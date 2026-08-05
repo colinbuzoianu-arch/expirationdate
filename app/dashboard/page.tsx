@@ -59,6 +59,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
 
   const totalObligations = counts.valid + counts.soon + counts.overdue;
   const canCreate = hasPermission(ctx, "obligation.create");
+  const canExportPdf = hasPermission(ctx, "audit.export");
   const added = param(searchParams, "added");
 
   return (
@@ -165,6 +166,16 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
                   className="field-input"
                 />
               </form>
+              <div style={{ display: "flex", gap: 10 }}>
+                <a href="/dashboard/export/csv" className="btn btn-ghost">
+                  {t("export.csv")}
+                </a>
+                {canExportPdf && (
+                  <a href="/dashboard/export/pdf" className="btn btn-ghost">
+                    {t("export.pdf")}
+                  </a>
+                )}
+              </div>
             </div>
 
             <div className="trow head">

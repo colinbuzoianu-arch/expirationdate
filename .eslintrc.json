@@ -21,6 +21,10 @@
       {
         "selector": "MemberExpression[object.type=\"MemberExpression\"][object.object.name=\"process\"][object.property.name=\"env\"][property.name=\"ANTHROPIC_API_KEY\"]",
         "message": "ANTHROPIC_API_KEY is only referenceable from lib/ocr/* — call extractCertificateFields() from lib/ocr/extract instead of reaching around it."
+      },
+      {
+        "selector": "MemberExpression[object.type=\"MemberExpression\"][object.object.name=\"process\"][object.property.name=\"env\"][property.name=\"SMTP_PASS\"]",
+        "message": "SMTP_PASS is only referenceable from lib/email/* and cron routes — it's the mail server credential. Use sendEmail() from lib/email/send instead of reaching around it."
       }
     ]
   },
@@ -39,6 +43,12 @@
     },
     {
       "files": ["lib/ocr/**/*.ts"],
+      "rules": {
+        "no-restricted-syntax": "off"
+      }
+    },
+    {
+      "files": ["lib/email/**/*.ts"],
       "rules": {
         "no-restricted-syntax": "off"
       }

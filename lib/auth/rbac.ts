@@ -9,16 +9,18 @@ export type Permission =
   | "obligation.delete"
   | "site.manage"
   | "member.manage"
-  | "tenant.settings";
+  | "tenant.settings"
+  | "audit.export";
 
 // | Action                       | ADMIN | MANAGER | VIEWER |
 // |-------------------------------|:-----:|:-------:|:------:|
-// | View obligations, export      |   ✓   |    ✓    |   ✓    |
+// | View obligations, export CSV  |   ✓   |    ✓    |   ✓    |
 // | Create / edit obligations     |   ✓   |    ✓    |   —    |
 // | Delete obligations            |   ✓   |    —    |   —    |
 // | Manage sites                  |   ✓   |    ✓    |   —    |
 // | Invite / manage members       |   ✓   |    —    |   —    |
 // | Tenant settings               |   ✓   |    —    |   —    |
+// | Export audit report (PDF)     |   ✓   |    ✓    |   —    |
 const MATRIX: Record<Role, ReadonlySet<Permission>> = {
   ADMIN: new Set([
     "obligation.view",
@@ -29,6 +31,7 @@ const MATRIX: Record<Role, ReadonlySet<Permission>> = {
     "site.manage",
     "member.manage",
     "tenant.settings",
+    "audit.export",
   ]),
   MANAGER: new Set([
     "obligation.view",
@@ -36,6 +39,7 @@ const MATRIX: Record<Role, ReadonlySet<Permission>> = {
     "obligation.create",
     "obligation.update",
     "site.manage",
+    "audit.export",
   ]),
   VIEWER: new Set(["obligation.view", "obligation.export"]),
 };
