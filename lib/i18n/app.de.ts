@@ -9,6 +9,7 @@ export const de: Record<I18nKey, string> = {
   "nav.back": "← Zurück zur Website",
   "nav.signOut": "Abmelden",
   "nav.newObligation": "Neue Pflicht",
+  "nav.setupDemo": "Einrichtung ansehen",
 
   "demo.title": "Demodaten.",
   "demo.body": "Sie sehen sich einen fiktiven Standort an. Die meisten Änderungen sind deaktiviert — außer dem Erstellen eines Dokumentenentwurfs, den können Sie wirklich ausprobieren.",

@@ -22,6 +22,11 @@ export default async function DashboardLayout({ children }: { children: ReactNod
             {t("nav.title")}
           </div>
           <div className="dash-actions">
+            {(canCreate || ctx.isDemo) && (
+              <Link href="/dashboard/setup" className="dash-back">
+                {ctx.isDemo ? t("nav.setupDemo") : t("setup.title")}
+              </Link>
+            )}
             {canCreate && (
               <Link href="/dashboard/new" className="dash-back">
                 {t("nav.newObligation")}

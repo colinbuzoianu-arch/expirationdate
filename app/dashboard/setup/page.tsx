@@ -17,10 +17,13 @@ export default async function SetupPage() {
   const t = createTranslator(ctx.locale);
 
   // Building the register writes obligations — same gate as any other
-  // write path. A VIEWER (including every demo visitor) never reaches this
-  // page at all, on top of the demo-specific read-only rendering below for
-  // the tenants that *can* reach it.
-  if (!hasPermission(ctx, "obligation.create")) {
+  // write path, except for the demo tenant: its membership is always
+  // VIEWER, but it must still reach this page for the read-only "how the
+  // register was built" view below. Demo writes are blocked separately —
+  // demoProposals is never editable, and the confirm action goes through
+  // mutate(), which rejects any write against a demo tenant regardless of
+  // role.
+  if (!hasPermission(ctx, "obligation.create") && !ctx.isDemo) {
     redirect("/dashboard");
   }
 

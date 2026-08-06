@@ -7,6 +7,7 @@ export const en = {
   "nav.back": "← Back to site",
   "nav.signOut": "Sign out",
   "nav.newObligation": "New obligation",
+  "nav.setupDemo": "See the set-up",
 
   "demo.title": "Demo data.",
   "demo.body": "You're looking at a fictional site. Most changes are disabled — except generating a draft document, so you can try that for real.",
