@@ -117,7 +117,7 @@ export default function LandingRO() {
           <div className="board reveal" aria-hidden="true">
             <div className="board-head">
               <span className="t">Radar de conformitate — Locația A</span>
-              <span className="c">42 elemente</span>
+              <span className="c">33 elemente</span>
             </div>
             <div className="chip">
               <span className="sdot s-valid"></span>
@@ -185,7 +185,6 @@ export default function LandingRO() {
         <div className="wrap">
           <div className="eyebrow-row reveal">
             <div className="sec-eyebrow">Configurare</div>
-            <span className="badge-soon">Acces anticipat</span>
           </div>
           <h2 className="reveal">Nu pornești de la un tabel gol.</h2>
           <p className="sec-sub reveal">
@@ -228,7 +227,7 @@ export default function LandingRO() {
             </div>
 
             <div className="gen">
-              <div className="gen-head">47 de obligații · generate în 4s</div>
+              <div className="gen-head">34 de obligații · generate în 4s</div>
               <div className="gen-row">
                 <span className="gn">Instruire periodică SSM — producție</span>
                 <span className="legalpill">HG 1425/2006</span>
@@ -249,7 +248,7 @@ export default function LandingRO() {
                 <span className="gn">Depozit solvenți — revizuire FDS</span>
                 <span className="legalpill">REACH art. 31</span>
               </div>
-              <div className="gen-more">+ încă 42 · derulează în aplicație</div>
+              <div className="gen-more">+ încă 29 · derulează în aplicație</div>
             </div>
           </div>
 
@@ -425,13 +424,14 @@ export default function LandingRO() {
                 <i className="k"></i>Import din Excel
               </div>
               <p>
-                Încarci lista pe care o ții deja. GED o citește și îți
-                construiește registrul live în câteva minute.
+                Încarci lista pe care o ții deja. GED citește coloanele, le
+                mapează și îți construiește registrul live.
               </p>
             </div>
             <div className="cap reveal">
               <div className="ch">
                 <i className="k"></i>Vizibilitate pe mai multe locații
+                <span className="badge-soon">Acces anticipat</span>
               </div>
               <p>
                 Administrezi mai multe locații, fiecare cu panoul și
@@ -545,7 +545,6 @@ export default function LandingRO() {
             <div className="step reveal">
               <div className="eyebrow-row">
                 <div className="n">PASUL 02</div>
-                <span className="badge-soon">Acces anticipat</span>
               </div>
               <h3>Încarcă-ți certificatele.</h3>
               <p>
@@ -579,7 +578,6 @@ export default function LandingRO() {
         <div className="wrap">
           <div className="eyebrow-row reveal">
             <div className="sec-eyebrow">Documente</div>
-            <span className="badge-soon">Acces anticipat</span>
           </div>
           <h2 className="reveal">
             Hârtiile se redactează singure — apoi se pun singure în calendar.
@@ -777,7 +775,7 @@ export default function LandingRO() {
         <div className="wrap">
           <h2>Nu mai afla vestea proastă chiar la control.</h2>
           <p>
-            Deschide registrul demo și vezi anul unui site real — 47 de
+            Deschide registrul demo și vezi anul unui site real — 34 de
             obligații, trei dintre ele deja pe roșu.
           </p>
           <div className="cta">

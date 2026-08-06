@@ -27,6 +27,11 @@ export default async function DashboardLayout({ children }: { children: ReactNod
                 {t("nav.newObligation")}
               </Link>
             )}
+            {canCreate && !ctx.isDemo && (
+              <Link href="/dashboard/import" className="dash-back">
+                {t("nav.import")}
+              </Link>
+            )}
             {canManageSettings && (
               <Link href="/dashboard/settings" className="dash-back">
                 {t("nav.settings")}

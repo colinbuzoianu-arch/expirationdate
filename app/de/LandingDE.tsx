@@ -117,7 +117,7 @@ export default function LandingDE() {
           <div className="board reveal" aria-hidden="true">
             <div className="board-head">
               <span className="t">Compliance-Radar — Standort A</span>
-              <span className="c">42 Einträge</span>
+              <span className="c">33 Einträge</span>
             </div>
             <div className="chip">
               <span className="sdot s-valid"></span>
@@ -185,7 +185,6 @@ export default function LandingDE() {
         <div className="wrap">
           <div className="eyebrow-row reveal">
             <div className="sec-eyebrow">Einrichtung</div>
-            <span className="badge-soon">Frühzugriff</span>
           </div>
           <h2 className="reveal">Sie beginnen nicht mit einer leeren Tabelle.</h2>
           <p className="sec-sub reveal">
@@ -229,7 +228,7 @@ export default function LandingDE() {
             </div>
 
             <div className="gen">
-              <div className="gen-head">47 Pflichten · in 4s erstellt</div>
+              <div className="gen-head">32 Pflichten · in 4s erstellt</div>
               <div className="gen-row">
                 <span className="gn">Unterweisung nach ArbSchG — Produktion</span>
                 <span className="legalpill">ArbSchG §12</span>
@@ -250,7 +249,7 @@ export default function LandingDE() {
                 <span className="gn">Gefahrstofflager — Unterweisung</span>
                 <span className="legalpill">GefStoffV §14</span>
               </div>
-              <div className="gen-more">+ 42 weitere · in der App scrollen</div>
+              <div className="gen-more">+ 27 weitere · in der App scrollen</div>
             </div>
           </div>
 
@@ -427,13 +426,14 @@ export default function LandingDE() {
                 <i className="k"></i>Excel-Import
               </div>
               <p>
-                Laden Sie Ihre bestehende Liste hoch. GED liest sie ein und
-                erstellt in wenigen Minuten Ihr Live-Register.
+                Laden Sie Ihre bestehende Liste hoch. GED liest die Spalten
+                ein, ordnet sie zu und erstellt Ihr Live-Register.
               </p>
             </div>
             <div className="cap reveal">
               <div className="ch">
                 <i className="k"></i>Mehrere Standorte im Überblick
+                <span className="badge-soon">Frühzugriff</span>
               </div>
               <p>
                 Verwalten Sie mehrere Standorte, jeder mit eigener Übersicht
@@ -549,7 +549,6 @@ export default function LandingDE() {
             <div className="step reveal">
               <div className="eyebrow-row">
                 <div className="n">SCHRITT 02</div>
-                <span className="badge-soon">Frühzugriff</span>
               </div>
               <h3>Zertifikate hochladen.</h3>
               <p>
@@ -583,7 +582,6 @@ export default function LandingDE() {
         <div className="wrap">
           <div className="eyebrow-row reveal">
             <div className="sec-eyebrow">Dokumente</div>
-            <span className="badge-soon">Frühzugriff</span>
           </div>
           <h2 className="reveal">
             Die Unterlagen entwerfen sich selbst — und tragen sich selbst in
@@ -785,7 +783,7 @@ export default function LandingDE() {
           <h2>Nicht erst bei der Kontrolle davon erfahren.</h2>
           <p>
             Öffnen Sie das Demo-Register und sehen Sie das Jahr eines echten
-            Standorts — 47 Pflichten, drei davon bereits rot.
+            Standorts — 32 Pflichten, drei davon bereits rot.
           </p>
           <div className="cta">
             <Link href="/demo-de" className="btn">Demo-Register ansehen</Link>

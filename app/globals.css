@@ -122,6 +122,19 @@ h2{font-size:clamp(28px,3.6vw,40px);font-weight:700;max-width:660px}
 .p-soon{background:rgba(227,163,23,.2);color:#8F6400}
 .p-over{background:rgba(206,67,49,.15);color:var(--overdue)}
 
+/* CSV/XLSX import (app/dashboard/import) — same visual language as .trow,
+   different column count so it can't just reuse that fixed grid. */
+.map-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.map-row:last-child{border-bottom:none}
+.map-row .mh{font-family:"IBM Plex Mono";font-size:12.5px}
+.map-row select{max-width:260px}
+.import-row{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr 1fr;gap:14px;align-items:start;padding:12px 6px;border-bottom:1px solid var(--line);font-size:13px}
+.import-row.head{font-family:"IBM Plex Mono";font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding-top:0}
+.import-row:last-child{border-bottom:none}
+.import-row.row-error{background:rgba(206,67,49,.06)}
+.import-cell-error{color:var(--overdue);font-size:11px;margin-top:3px}
+.import-cell-warn{color:#8F6400;font-size:11px;margin-top:3px}
+
 .caps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:22px}
 .cap{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:22px}
 .cap .ch{font-family:"Archivo";font-weight:700;font-size:16.5px;margin-bottom:9px;display:flex;align-items:center;gap:10px}

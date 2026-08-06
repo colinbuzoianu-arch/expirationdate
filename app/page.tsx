@@ -118,7 +118,7 @@ export default function LandingPage() {
           <div className="board reveal" aria-hidden="true">
             <div className="board-head">
               <span className="t">Compliance radar — Site A</span>
-              <span className="c">42 items</span>
+              <span className="c">33 items</span>
             </div>
             <div className="chip">
               <span className="sdot s-valid"></span>
@@ -186,7 +186,6 @@ export default function LandingPage() {
         <div className="wrap">
           <div className="eyebrow-row reveal">
             <div className="sec-eyebrow">Set-up</div>
-            <span className="badge-soon">Early access</span>
           </div>
           <h2 className="reveal">You don&apos;t start with an empty table.</h2>
           <p className="sec-sub reveal">
@@ -228,7 +227,7 @@ export default function LandingPage() {
             </div>
 
             <div className="gen">
-              <div className="gen-head">47 obligations · generated in 4s</div>
+              <div className="gen-head">34 obligations · generated in 4s</div>
               <div className="gen-row">
                 <span className="gn">Instruire periodică SSM — production</span>
                 <span className="legalpill">HG 1425/2006</span>
@@ -249,7 +248,7 @@ export default function LandingPage() {
                 <span className="gn">Solvent store — SDS review</span>
                 <span className="legalpill">REACH art. 31</span>
               </div>
-              <div className="gen-more">+ 42 more · scroll in the app</div>
+              <div className="gen-more">+ 29 more · scroll in the app</div>
             </div>
           </div>
 
@@ -421,13 +420,14 @@ export default function LandingPage() {
                 <i className="k"></i>Spreadsheet import
               </div>
               <p>
-                Upload the list you already keep. GED reads it and builds your live
-                register in minutes.
+                Upload the list you already keep. GED reads the columns, maps them,
+                and builds your live register.
               </p>
             </div>
             <div className="cap reveal">
               <div className="ch">
                 <i className="k"></i>Multi-site rollup
+                <span className="badge-soon">Early access</span>
               </div>
               <p>
                 Run several sites, each with its own board and owners, from a single
@@ -538,7 +538,6 @@ export default function LandingPage() {
             <div className="step reveal">
               <div className="eyebrow-row">
                 <div className="n">STEP 02</div>
-                <span className="badge-soon">Early access</span>
               </div>
               <h3>Drop in your certificates.</h3>
               <p>
@@ -570,7 +569,6 @@ export default function LandingPage() {
         <div className="wrap">
           <div className="eyebrow-row reveal">
             <div className="sec-eyebrow">Documents</div>
-            <span className="badge-soon">Early access</span>
           </div>
           <h2 className="reveal">
             The paperwork drafts itself — then puts itself on the calendar.
@@ -763,7 +761,7 @@ export default function LandingPage() {
         <div className="wrap">
           <h2>Stop finding out at the inspection.</h2>
           <p>
-            Open the demo register and see a real site&apos;s year — 47
+            Open the demo register and see a real site&apos;s year — 34
             obligations, three of them already red.
           </p>
           <div className="cta">

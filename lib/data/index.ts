@@ -44,6 +44,7 @@ export * from "./setup";
 export * from "./evidence";
 export * from "./alerts";
 export * from "./documents";
+export * from "./import";
 export { writeAudit, listAuditLog } from "./audit";
 
 /**
