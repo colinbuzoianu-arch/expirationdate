@@ -33,6 +33,11 @@ nav{position:sticky;top:0;z-index:50;background:rgba(236,239,233,.82);backdrop-f
 .hero{background:var(--ink);color:var(--on-ink);padding:88px 0 96px;position:relative;overflow:hidden}
 .hero::after{content:"";position:absolute;inset:0;background:radial-gradient(1100px 460px at 78% -8%,rgba(46,158,91,.14),transparent 60%);pointer-events:none}
 .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:60px;align-items:center;position:relative;z-index:1}
+/* Grid/flex items default to min-width:auto, which floors their size at their
+   content's min-content width and can silently blow out a narrow mobile
+   column. min-width:0 removes that floor; harmless at any width where
+   there's already room to spare. */
+.hero-grid>*,.docs-grid>*,.audit-grid>*,.build>*,.doc-h>*{min-width:0}
 .eyebrow{font-family:"IBM Plex Mono";font-size:12.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--signal-bright);display:flex;align-items:center;gap:10px;margin-bottom:22px}
 .eyebrow::before{content:"";width:26px;height:1px;background:var(--signal-bright)}
 h1{font-size:clamp(38px,5.2vw,60px);font-weight:800;color:#fff}
@@ -93,7 +98,7 @@ h2{font-size:clamp(28px,3.6vw,40px);font-weight:700;max-width:660px}
 .appbar{background:var(--ink);display:flex;align-items:center;gap:12px;padding:13px 18px}
 .appbar .dots{display:flex;gap:7px}
 .appbar .dots i{width:11px;height:11px;border-radius:50%;background:#39493F}
-.appbar .url{font-family:"IBM Plex Mono";font-size:12px;color:var(--on-ink-muted);margin-left:6px}
+.appbar .url{font-family:"IBM Plex Mono";font-size:12px;color:var(--on-ink-muted);margin-left:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .appbar .who{margin-left:auto;font-family:"IBM Plex Mono";font-size:11.5px;color:var(--on-ink-muted)}
 .appbody{padding:26px 26px 30px}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:24px}
@@ -144,8 +149,8 @@ h2{font-size:clamp(28px,3.6vw,40px);font-weight:700;max-width:660px}
 .expires{display:flex;flex-wrap:wrap;gap:11px;margin-top:40px}
 .ex{display:flex;align-items:center;gap:11px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 17px}
 .ex .ed{width:9px;height:9px;border-radius:50%;background:var(--signal-bright);flex:none}
-.ex .en{font-weight:600;font-size:15px}
-.ex .er{font-family:"IBM Plex Mono";font-size:11.5px;color:var(--muted)}
+.ex .en{font-weight:600;font-size:15px;overflow-wrap:break-word}
+.ex .er{font-family:"IBM Plex Mono";font-size:11.5px;color:var(--muted);overflow-wrap:break-word}
 
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:22px;margin-top:48px}
 .step{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:26px}
@@ -295,6 +300,22 @@ footer{background:var(--ink);color:var(--on-ink-muted);padding:52px 0 40px;font-
   .field-row{grid-template-columns:1fr}
   .dash-toolbar{flex-direction:column;align-items:stretch}
   .search-input{max-width:none}
+
+  /* Nav: secondary text links ("Log in" / "Demo") are reachable from the
+     hero itself on mobile — drop them so the primary CTA always has room.
+     flex-wrap is a safety net for whichever language's CTA text is longest
+     (RO/DE run noticeably longer than EN), never needed in the common case. */
+  .nav-in{flex-wrap:wrap;row-gap:10px}
+  .nav-right a:not(.btn){display:none}
+
+  /* The mock browser-chrome bar (Platform section) is decorative — truncate
+     the URL and drop the least-essential "who" label instead of overflowing. */
+  .appbar .who{display:none}
+
+  /* Icon + title + subtitle side by side gets tight with long words
+     (German compounds especially) — give the subtitle its own line. */
+  .ex{flex-wrap:wrap}
+  .ex .er{flex:1 0 100%;padding-left:20px}
 }
 @media (prefers-reduced-motion:reduce){
   *{animation:none!important;transition:none!important}
