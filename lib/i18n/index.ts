@@ -1,26 +1,29 @@
-// The locale-aware entry point. app.en.ts and app.de.ts hold the raw
-// key→string maps; everything else (which language a given tenant sees,
-// binding a t() to it) lives here, so adding a third language later is
+// The locale-aware entry point. app.en.ts, app.ro.ts and app.de.ts hold the
+// raw key→string maps; everything else (which language a given tenant sees,
+// binding a t() to it) lives here, so adding a fourth language later is
 // "translate the file + add one line to LOCALES", never a component change.
 
 import { en, type I18nKey } from "./app.en";
 import { de } from "./app.de";
+import { ro } from "./app.ro";
 
-export type Locale = "en" | "de";
+export type Locale = "en" | "ro" | "de";
 
-const LOCALES: Record<Locale, Record<I18nKey, string>> = { en, de };
+const LOCALES: Record<Locale, Record<I18nKey, string>> = { en, ro, de };
 
 /**
- * Maps a tenant's `market` field to a UI language. Only DE and AT render
- * German today — AT has no tenants yet, but the schema.prisma comment on
- * Tenant.market already calls out exactly this case (Austrian company,
- * German UI, different legal catalogue), so it costs nothing to honour it
- * here now. Everything else (RO, CH, unset) falls back to English until a
- * Romanian dashboard translation exists — CH is genuinely multilingual and
- * has no demo tenant yet, so it isn't defaulted to German.
+ * Maps a tenant's `market` field to a UI language. RO renders Romanian; DE
+ * and AT render German — AT has no tenants yet, but the schema.prisma
+ * comment on Tenant.market already calls out exactly this case (Austrian
+ * company, German UI, different legal catalogue), so it costs nothing to
+ * honour it here now. Everything else (CH, unset) falls back to English —
+ * CH is genuinely multilingual and has no demo tenant yet, so it isn't
+ * defaulted to either.
  */
 export function resolveLocale(market: string | null | undefined): Locale {
-  return market === "DE" || market === "AT" ? "de" : "en";
+  if (market === "DE" || market === "AT") return "de";
+  if (market === "RO") return "ro";
+  return "en";
 }
 
 /**
