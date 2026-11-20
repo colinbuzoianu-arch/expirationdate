@@ -66,7 +66,7 @@ export default function LandingRO() {
           <div className="nav-right">
             <LangSwitcher current="ro" />
             <Link href="/login">Autentificare</Link>
-            <Link href="/demo">Demo</Link>
+            <Link href="/sandbox">Sandbox</Link>
             <a className="btn" href="mailto:contact@verumsell.com">
               Solicită acces anticipat
             </a>
@@ -98,9 +98,10 @@ export default function LandingRO() {
               />
               <Link href="/demo" className="btn">Vezi registrul demo</Link>
             </div>
-            <a className="more-link" href="mailto:contact@verumsell.com">
-              sau solicită acces anticipat →
-            </a>
+            {/* Reachable on mobile too, where the nav drops its text links. */}
+            <Link className="more-link" href="/sandbox">
+              sau intră în sandbox și încearcă tu, fără cont →
+            </Link>
             <div className="reassure">
               <span>
                 <i className="dot"></i>Registru construit în zece întrebări

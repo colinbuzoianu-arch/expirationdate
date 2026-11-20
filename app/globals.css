@@ -216,7 +216,11 @@ footer{background:var(--ink);color:var(--on-ink-muted);padding:52px 0 40px;font-
 .dash-title{font-family:"Archivo";font-weight:800;font-size:26px;display:flex;align-items:center;gap:12px}
 .dash-back{font-size:14px;color:var(--muted);background:none;border:none;padding:0;cursor:pointer;font-family:inherit}
 .dash-back:hover{color:var(--ink)}
-.dash-actions{display:flex;align-items:center;gap:18px}
+/* wrap: the action row carries up to six links (register builder, new,
+   import, settings, back, sign out) and overflows a 390px viewport
+   otherwise. Wrapping only engages when it would overflow, so no layout
+   that already fits is affected. */
+.dash-actions{display:flex;align-items:center;gap:18px;flex-wrap:wrap;row-gap:10px}
 
 .demo-banner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--paper-2);border-left:4px solid var(--soon);border-radius:8px;padding:13px 18px;margin-bottom:22px;font-size:13.5px;color:var(--ink)}
 .demo-banner b{font-weight:700}
@@ -278,6 +282,56 @@ footer{background:var(--ink);color:var(--on-ink-muted);padding:52px 0 40px;font-
 .lifting-types{display:flex;flex-wrap:wrap;gap:10px}
 .lifting-types label{display:flex;align-items:center;gap:6px;font-weight:400;font-size:14px}
 
+/* --- /sandbox ------------------------------------------------------------
+   The logged-out walkthrough. Reuses the dashboard's own classes throughout;
+   everything below is either chrome the real app has no equivalent of (role
+   switcher, reset) or the printable audit report. No new colours — only the
+   tokens already defined at the top of this file. */
+.sandbox-booting{min-height:40vh}
+.sandbox-banner{border-left-color:var(--signal)}
+.sandbox-controls{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.sandbox-roles{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sandbox-roles .srl{font-family:"IBM Plex Mono";font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.sandbox-roles .srh{font-size:12.5px;color:var(--muted)}
+.sandbox-reset{text-decoration:underline}
+.sandbox-file-label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+.ocr-result{background:var(--paper-2);border:1px solid var(--line);border-radius:10px;padding:16px;margin:4px 0 14px}
+.doc-draft{background:var(--paper-2);border:1px solid var(--line);border-radius:10px;padding:16px;font-family:"IBM Plex Mono";font-size:11.5px;line-height:1.7;white-space:pre-wrap;overflow-wrap:break-word;max-height:420px;overflow-y:auto}
+
+/* Printable audit report — the browser-print counterpart of lib/export/pdf.tsx */
+.audit-report{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:30px}
+.ar-head{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:16px}
+.ar-head h1{font-family:"Archivo";font-size:22px;font-weight:800}
+.ar-sub{font-size:13.5px;color:var(--muted);margin-top:6px}
+.ar-sub2{font-size:11px;color:var(--muted)}
+.ar-meta{font-size:11px;color:var(--muted);text-align:right;line-height:1.8}
+.ar-summary{display:flex;gap:22px;flex-wrap:wrap;font-size:12.5px;padding:14px 0;border-bottom:1px solid var(--line)}
+.ar-section{font-family:"Archivo";font-size:15px;font-weight:700;margin:22px 0 10px}
+.ar-table-wrap{overflow-x:auto}
+.ar-table{width:100%;border-collapse:collapse;font-size:11.5px;min-width:720px}
+.ar-table th{text-align:left;font-family:"IBM Plex Mono";font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line);padding:6px 8px 6px 0;vertical-align:bottom}
+.ar-table td{padding:8px 8px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.ar-table .ar-ev{font-size:10px;color:var(--muted)}
+.ex-ok{color:var(--signal)}
+.ex-soon{color:#8F6400}
+.ex-over{color:var(--overdue)}
+.ar-audit-group{margin-bottom:14px;break-inside:avoid}
+.ar-audit-title{font-weight:600;font-size:12.5px;margin-bottom:4px}
+.ar-audit-row{font-size:10.5px;color:var(--muted);padding:2px 0}
+
+@media print{
+  /* Everything but the report itself is screen furniture. */
+  .no-print,.dash-head,.demo-banner,.sandbox-controls{display:none!important}
+  body,.dash,.sandbox{background:#fff}
+  .dash{padding:0}
+  .wrap{max-width:none;padding:0}
+  .audit-report{border:none;border-radius:0;padding:0}
+  .ar-table-wrap{overflow:visible}
+  .ar-table{font-size:9.5px;min-width:0}
+  .ar-table thead{display:table-header-group}
+  .ar-table tr{break-inside:avoid}
+}
+
 @media (max-width:900px){
   .hero-grid{grid-template-columns:1fr;gap:44px}
   .audit-grid{grid-template-columns:1fr;gap:40px}
@@ -316,6 +370,14 @@ footer{background:var(--ink);color:var(--on-ink-muted);padding:52px 0 40px;font-
      (German compounds especially) — give the subtitle its own line. */
   .ex{flex-wrap:wrap}
   .ex .er{flex:1 0 100%;padding-left:20px}
+
+  /* Sandbox: the role switcher and the report both need the narrow treatment. */
+  .sandbox-controls{flex-direction:column;align-items:stretch}
+  .sandbox-roles .srh{flex:1 0 100%}
+  .audit-report{padding:18px}
+  .import-row{grid-template-columns:1fr 1fr;gap:8px}
+  .review-row{grid-template-columns:auto 1fr;gap:10px}
+  .review-row .legalpill,.review-row>button{grid-column:2}
 }
 @media (prefers-reduced-motion:reduce){
   *{animation:none!important;transition:none!important}
