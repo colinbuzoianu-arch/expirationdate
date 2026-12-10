@@ -12,6 +12,43 @@ describe("detectColumns", () => {
     expect(result.recurrence).toBe("Recurrence");
   });
 
+  it("detects German headers, including the ones a DE register actually uses", () => {
+    const result = detectColumns([
+      "Bezeichnung",
+      "Typ",
+      "Gültig bis",
+      "Gültig ab",
+      "Bereich",
+      "Rechtsgrundlage",
+      "Turnus",
+      "Verantwortlich",
+    ]);
+    expect(result.title).toBe("Bezeichnung");
+    expect(result.type).toBe("Typ");
+    expect(result.validUntil).toBe("Gültig bis");
+    expect(result.validFrom).toBe("Gültig ab");
+    expect(result.area).toBe("Bereich");
+    expect(result.legalBasis).toBe("Rechtsgrundlage");
+    expect(result.recurrence).toBe("Turnus");
+    expect(result.ownerEmail).toBe("Verantwortlich");
+  });
+
+  it("detects the English headers the sample register uses", () => {
+    const result = detectColumns([
+      "Title",
+      "Type",
+      "Area",
+      "Valid until",
+      "Valid from",
+      "Frequency",
+      "Legal basis",
+      "Owner",
+    ]);
+    expect(result.validFrom).toBe("Valid from");
+    expect(result.recurrence).toBe("Frequency");
+    expect(result.ownerEmail).toBe("Owner");
+  });
+
   it("detects Romanian headers", () => {
     const result = detectColumns(["Denumire", "Tip", "Valabil", "Zona", "Temei legal", "Frecvență"]);
     expect(result.title).toBe("Denumire");
@@ -44,10 +81,12 @@ describe("detectColumns", () => {
     expect(result.type).toBeUndefined();
   });
 
-  it("never guesses subjectLabel, validFrom, or ownerEmail — no brief-specified aliases", () => {
-    const result = detectColumns(["Subject", "Valid from", "Owner", "Owner email", "Email"]);
+  it("leaves a header it does not know to the user", () => {
+    // Subject, validFrom and ownerEmail have aliases now (the DE/EN sample
+    // registers use them), but anything unlisted is still the user's to map.
+    const result = detectColumns(["Email", "Notes", "Cost centre", "Kostenstelle"]);
     expect(result.subjectLabel).toBeUndefined();
-    expect(result.validFrom).toBeUndefined();
     expect(result.ownerEmail).toBeUndefined();
+    expect(result.area).toBeUndefined();
   });
 });

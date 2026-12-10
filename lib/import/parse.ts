@@ -102,27 +102,42 @@ export function parseObligationType(value: string): ObligationType {
   return ObligationType.CUSTOM;
 }
 
+// Matched as substrings, longest-lived first: "halbjährlich" has to beat
+// "jährlich", and "alle 2 Jahre" has to beat "jahr". A German register writes
+// its periodicity as free text ("alle 2 Jahre", "halbjährlich", "vierteljährlich"),
+// an English one as "every 6 months" — both have to land on an ISO duration.
 const RECURRENCE_ALIASES: [string, string][] = [
   ["90d", "P90D"],
   ["90 day", "P90D"],
   ["90 zile", "P90D"],
+  ["90 tage", "P90D"],
+  ["quarterly", "P90D"],
+  ["vierteljähr", "P90D"],
   ["6mo", "P6M"],
   ["6 month", "P6M"],
   ["6 luni", "P6M"],
+  ["6 monate", "P6M"],
   ["halbjähr", "P6M"],
   ["2yr", "P2Y"],
   ["2 year", "P2Y"],
   ["2 ani", "P2Y"],
+  ["2 jahre", "P2Y"],
+  ["zweijähr", "P2Y"],
   ["3yr", "P3Y"],
   ["3 year", "P3Y"],
   ["3 ani", "P3Y"],
+  ["3 jahre", "P3Y"],
+  ["dreijähr", "P3Y"],
   ["annual", "P1Y"],
   ["anual", "P1Y"],
   ["yearly", "P1Y"],
   ["jährlich", "P1Y"],
+  ["jaehrlich", "P1Y"],
+  ["1 jahr", "P1Y"],
   ["1 year", "P1Y"],
   ["one-off", ""],
   ["one off", ""],
+  ["einmalig", ""],
   ["none", ""],
 ];
 

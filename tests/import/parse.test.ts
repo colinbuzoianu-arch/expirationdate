@@ -82,11 +82,30 @@ describe("parseRecurrence", () => {
     ["3yr", "P3Y"],
     ["6mo", "P6M"],
     ["90d", "P90D"],
+    // Free text as a German register writes it. "halbjährlich" must not be
+    // swallowed by the "jährlich" alias.
+    ["jährlich", "P1Y"],
+    ["Jährlich", "P1Y"],
+    ["jaehrlich", "P1Y"],
+    ["halbjährlich", "P6M"],
+    ["alle 6 Monate", "P6M"],
+    ["alle 2 Jahre", "P2Y"],
+    ["zweijährlich", "P2Y"],
+    ["alle 3 Jahre", "P3Y"],
+    ["vierteljährlich", "P90D"],
+    ["alle 90 Tage", "P90D"],
+    // And as an English one does.
+    ["annually", "P1Y"],
+    ["every 6 months", "P6M"],
+    ["every 2 years", "P2Y"],
+    ["every 3 years", "P3Y"],
+    ["quarterly", "P90D"],
   ])("maps %s to %s", (input, expected) => {
     expect(parseRecurrence(input)).toBe(expected);
   });
 
   it("returns null for one-off, none, blank, and unrecognized values", () => {
+    expect(parseRecurrence("einmalig")).toBeNull();
     expect(parseRecurrence("One-off")).toBeNull();
     expect(parseRecurrence("None")).toBeNull();
     expect(parseRecurrence("")).toBeNull();

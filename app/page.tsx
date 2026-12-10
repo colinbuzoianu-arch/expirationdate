@@ -69,6 +69,7 @@ export default function LandingPage() {
             <LangSwitcher current="en" />
             <Link href="/login">Log in</Link>
             <Link href="/demo">Demo</Link>
+            <Link href="/en/sandbox">Sandbox</Link>
             <a className="btn" href="mailto:contact@verumsell.com">
               Get early access
             </a>
@@ -99,9 +100,10 @@ export default function LandingPage() {
               />
               <Link href="/demo" className="btn">See the demo register</Link>
             </div>
-            <a className="more-link" href="mailto:contact@verumsell.com">
-              or get early access →
-            </a>
+            {/* Reachable on mobile too, where the nav drops its text links. */}
+            <Link className="more-link" href="/en/sandbox">
+              or try the sandbox yourself — no account →
+            </Link>
             <div className="reassure">
               <span>
                 <i className="dot"></i>Register built in ten questions

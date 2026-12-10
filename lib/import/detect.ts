@@ -27,8 +27,10 @@ export const IMPORT_FIELDS: ImportField[] = [
 
 export const REQUIRED_IMPORT_FIELDS: ImportField[] = ["title", "type", "validUntil"];
 
-// Fields with no entry here (subjectLabel, validFrom, ownerEmail) have no
-// brief-specified auto-detect names — left for the user to map by hand.
+// Matched whole, not as substrings, so "Valabil pana la" does not quietly
+// become "valabil". The Romanian list is deliberately unchanged: /sandbox is
+// a live outreach link and its walkthrough leaves the same columns to be
+// mapped by hand as it always has.
 const HEADER_ALIASES: Record<ImportField, string[]> = {
   title: ["title", "obligation", "name", "denumire", "bezeichnung"],
   type: ["type", "tip", "typ", "category", "categorie", "kategorie"],
@@ -36,17 +38,29 @@ const HEADER_ALIASES: Record<ImportField, string[]> = {
     "valid until",
     "expiry",
     "expires",
+    "expiry date",
     "valabil",
     "gültig bis",
     "gultig bis",
     "ablaufdatum",
+    "ablauf",
   ],
   area: ["area", "department", "zona", "bereich", "abteilung"],
   legalBasis: ["legal basis", "temei legal", "rechtsgrundlage"],
-  recurrence: ["recurrence", "cycle", "frecvență", "frecventa", "turnus"],
-  subjectLabel: [],
-  validFrom: [],
-  ownerEmail: [],
+  recurrence: [
+    "recurrence",
+    "cycle",
+    "frequency",
+    "frecvență",
+    "frecventa",
+    "turnus",
+    "frequenz",
+    "häufigkeit",
+    "intervall",
+  ],
+  subjectLabel: ["subject", "objekt"],
+  validFrom: ["valid from", "issued", "issued on", "gültig ab", "gultig ab", "ausgestellt am"],
+  ownerEmail: ["owner", "owner email", "responsible", "verantwortlich", "verantwortliche"],
 };
 
 /**

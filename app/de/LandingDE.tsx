@@ -67,6 +67,7 @@ export default function LandingDE() {
             <LangSwitcher current="de" />
             <Link href="/login">Anmelden</Link>
             <Link href="/demo-de">Demo</Link>
+            <Link href="/de/sandbox">Sandbox</Link>
             <a className="btn" href="mailto:contact@verumsell.com">
               Frühzugriff sichern
             </a>
@@ -98,9 +99,10 @@ export default function LandingDE() {
               />
               <Link href="/demo-de" className="btn">Demo-Register ansehen</Link>
             </div>
-            <a className="more-link" href="mailto:contact@verumsell.com">
-              oder Frühzugriff sichern →
-            </a>
+            {/* Auch mobil erreichbar, wo die Navigation ihre Textlinks ablegt. */}
+            <Link className="more-link" href="/de/sandbox">
+              oder direkt in der Sandbox ausprobieren, ohne Konto →
+            </Link>
             <div className="reassure">
               <span>
                 <i className="dot"></i>Register in zehn Fragen erstellt

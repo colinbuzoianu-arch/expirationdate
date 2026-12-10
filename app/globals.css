@@ -295,6 +295,12 @@ footer{background:var(--ink);color:var(--on-ink-muted);padding:52px 0 40px;font-
 .sandbox-roles .srh{font-size:12.5px;color:var(--muted)}
 .sandbox-reset{text-decoration:underline}
 .sandbox-file-label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+/* RO · DE · EN between the three sandboxes. Links, not the landing pages'
+   LangSwitcher buttons: each sandbox is its own seed, so switching is a
+   navigation, not a preference toggle. */
+.sandbox-langs a{color:var(--muted)}
+.sandbox-langs a:hover{color:var(--ink)}
+.sandbox-langs b{color:var(--ink);font-weight:600}
 .ocr-result{background:var(--paper-2);border:1px solid var(--line);border-radius:10px;padding:16px;margin:4px 0 14px}
 .doc-draft{background:var(--paper-2);border:1px solid var(--line);border-radius:10px;padding:16px;font-family:"IBM Plex Mono";font-size:11.5px;line-height:1.7;white-space:pre-wrap;overflow-wrap:break-word;max-height:420px;overflow-y:auto}
 
@@ -374,6 +380,9 @@ footer{background:var(--ink);color:var(--on-ink-muted);padding:52px 0 40px;font-
   /* Sandbox: the role switcher and the report both need the narrow treatment. */
   .sandbox-controls{flex-direction:column;align-items:stretch}
   .sandbox-roles .srh{flex:1 0 100%}
+  /* .langs is hidden on narrow screens on the landing pages, where the nav
+     collapses; in the sandbox chrome it is the only way between languages. */
+  .sandbox-langs{display:inline}
   .audit-report{padding:18px}
   .import-row{grid-template-columns:1fr 1fr;gap:8px}
   .review-row{grid-template-columns:auto 1fr;gap:10px}
