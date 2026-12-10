@@ -39,7 +39,7 @@ export function ObligationDetailView() {
     return (
       <div className="detail-card" style={{ marginTop: 16 }}>
         <p>{t("error.notFound")}</p>
-        <Link href={base} className="btn btn-ghost" style={{ marginTop: 16, display: "inline-block" }}>
+        <Link href={href("/register")} className="btn btn-ghost" style={{ marginTop: 16, display: "inline-block" }}>
           {t("detail.back")}
         </Link>
       </div>
@@ -115,7 +115,7 @@ export function ObligationDetailView() {
 
   return (
     <div>
-      <Link href={base} className="dash-back">
+      <Link href={href("/register")} className="dash-back">
         {t("detail.back")}
       </Link>
 
@@ -230,7 +230,7 @@ export function ObligationDetailView() {
 
       {/* --- evidence + certificate reader --- */}
       <div className="detail-card">
-        <div className="section-h">{t("detail.evidenceTitle")}</div>
+        <div className="section-h" id="evidence">{t("detail.evidenceTitle")}</div>
         {o.evidence.length === 0 ? (
           <p className="empty-filter" style={{ padding: 0 }}>
             {t("detail.evidenceEmpty")}

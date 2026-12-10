@@ -17,6 +17,8 @@ import {
   type ReactNode,
 } from "react";
 import { createTranslator, type I18nKey, type Locale } from "@/lib/i18n";
+import type { ActivityKind } from "@/lib/domain/activity";
+import type { ObligationRow } from "@/lib/domain/today";
 import { nextCycle as domainNextCycle } from "@/lib/domain/recurrence";
 import {
   daysUntil as domainDaysUntil,
@@ -125,6 +127,14 @@ interface SandboxApi {
   actorName: string;
   setRole: (role: SandboxRole) => void;
   statusOf: (o: SandboxObligation) => Status;
+  /**
+   * Every obligation in the row shape lib/domain/today.ts defines — the same
+   * shape /dashboard builds from Prisma, so components/app/* renders the
+   * sandbox without knowing it is one.
+   */
+  rows: ObligationRow[];
+  /** The audit trail and the sent alerts, merged newest-first, for the feed. */
+  activity: (take?: number) => SandboxActivity[];
   areas: string[];
   siteName: (id: string | null) => string | null;
   memberLabel: (id: string | null) => string | null;
@@ -147,6 +157,13 @@ interface SandboxApi {
   importObligations: (rows: ObligationInput[]) => number;
   confirmSetup: (rows: ObligationInput[], answers: Record<string, unknown>) => number;
   reset: () => void;
+}
+
+export interface SandboxActivity {
+  id: string;
+  kind: ActivityKind;
+  at: Date;
+  text: string;
 }
 
 const SandboxContext = createContext<SandboxApi | null>(null);
@@ -222,10 +239,17 @@ export function SandboxProvider({
       );
     }
 
-    function withAudit(o: SandboxObligation, summary: string): SandboxObligation {
+    function withAudit(
+      o: SandboxObligation,
+      summary: string,
+      kind: ActivityKind
+    ): SandboxObligation {
       return {
         ...o,
-        audit: [...o.audit, { id: newId("au"), createdAt: nowStamp(), actor: actorName, summary }],
+        audit: [
+          ...o.audit,
+          { id: newId("au"), createdAt: nowStamp(), actor: actorName, summary, kind },
+        ],
       };
     }
 
@@ -257,7 +281,9 @@ export function SandboxProvider({
         ...fromInput(input),
         evidence: [],
         documents: [],
-        audit: [{ id: newId("au"), createdAt: nowStamp(), actor: actorName, summary }],
+        audit: [
+          { id: newId("au"), createdAt: nowStamp(), actor: actorName, summary, kind: "created" },
+        ],
         alerts: [],
       };
     }
@@ -274,6 +300,49 @@ export function SandboxProvider({
       setRole: (role) => setState((prev) => (prev ? { ...prev, role } : prev)),
 
       statusOf: (o) => deriveStatus(o.validUntil, state.tenant.expiringSoonDays),
+
+      rows: state.obligations.map((o) => ({
+        id: o.id,
+        title: o.title,
+        type: o.type,
+        subjectLabel: o.subjectLabel,
+        area: o.area,
+        siteName: state.sites.find((site) => site.id === o.siteId)?.name ?? null,
+        ownerLabel: (() => {
+          const m = state.members.find((x) => x.id === o.ownerId);
+          return m ? m.name || m.email : null;
+        })(),
+        legalBasis: o.legalBasis,
+        validFrom: o.validFrom ? asDate(o.validFrom) : null,
+        validUntil: asDate(o.validUntil),
+        recurrence: o.recurrence,
+        evidenceCount: o.evidence.length,
+      })),
+
+      activity: (take = 5) => {
+        const entries: SandboxActivity[] = [];
+        for (const o of state.obligations) {
+          for (const a of o.audit) {
+            entries.push({
+              id: `au-${a.id}`,
+              kind: a.kind ?? "other",
+              // "YYYY-MM-DD HH:MM" — the sandbox stores minutes, and like
+              // every other date in it this is read as UTC.
+              at: new Date(`${a.createdAt.replace(" ", "T")}:00Z`),
+              text: a.summary,
+            });
+          }
+          for (const alert of o.alerts) {
+            entries.push({
+              id: `al-${alert.id}`,
+              kind: "alert",
+              at: new Date(`${alert.sentAt.replace(" ", "T")}:00Z`),
+              text: t("activity.alert", { title: o.title }),
+            });
+          }
+        }
+        return entries.sort((a, b) => b.at.getTime() - a.at.getTime()).slice(0, take);
+      },
 
       areas: Array.from(
         new Set(state.obligations.map((o) => o.area).filter((a): a is string => !!a))
@@ -295,7 +364,7 @@ export function SandboxProvider({
       },
 
       updateObligation: (id, input) => {
-        patchObligation(id, (o) => withAudit({ ...o, ...fromInput(input) }, s.audit.updated));
+        patchObligation(id, (o) => withAudit({ ...o, ...fromInput(input) }, s.audit.updated, "updated"));
       },
 
       renewObligation: (id, explicitValidUntil) => {
@@ -305,7 +374,8 @@ export function SandboxProvider({
             : explicitValidUntil ?? o.validUntil;
           return withAudit(
             { ...o, validFrom: o.validUntil, issuedOn: o.validUntil, validUntil: next },
-            fill(s.audit.renewed, { date: next })
+            fill(s.audit.renewed, { date: next }),
+            "renewed"
           );
         });
       },
@@ -333,7 +403,8 @@ export function SandboxProvider({
                 },
               ],
             },
-            fill(s.audit.evidenceAdded, { name: fileName })
+            fill(s.audit.evidenceAdded, { name: fileName }),
+            "evidence"
           )
         );
       },
@@ -350,7 +421,8 @@ export function SandboxProvider({
                   : e
               ),
             },
-            fill(s.audit.extractionApplied, { date: validUntil })
+            fill(s.audit.extractionApplied, { date: validUntil }),
+            "extracted"
           )
         );
       },
@@ -374,7 +446,8 @@ export function SandboxProvider({
             o.id === obligationId
               ? withAudit(
                   { ...o, documents: [...o.documents, saved] },
-                  fill(s.audit.documentGenerated, { title: doc.title })
+                  fill(s.audit.documentGenerated, { title: doc.title }),
+                  "document"
                 )
               : o
           );

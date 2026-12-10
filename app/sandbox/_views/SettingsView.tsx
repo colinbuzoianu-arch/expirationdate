@@ -21,7 +21,7 @@ export function SettingsView() {
     return (
       <div className="detail-card" style={{ marginTop: 16 }}>
         <p className="alert-error">{s.viewerBlocked}</p>
-        <Link href={base} className="btn btn-ghost">
+        <Link href={sb.href("/register")} className="btn btn-ghost">
           {t("detail.back")}
         </Link>
       </div>
@@ -30,7 +30,7 @@ export function SettingsView() {
 
   return (
     <div>
-      <Link href={base} className="dash-back">
+      <Link href={sb.href("/register")} className="dash-back">
         {t("detail.back")}
       </Link>
 

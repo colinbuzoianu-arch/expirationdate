@@ -11,6 +11,7 @@
 // both /de/sandbox and /en/sandbox — lives in seed.de.ts, which exports
 // plain data, so there is no import cycle back into here.
 
+import type { ActivityKind } from "@/lib/domain/activity";
 import type { Locale } from "@/lib/i18n";
 import { buildDeWorld } from "./seed.de";
 
@@ -78,6 +79,8 @@ export interface SandboxAuditEntry {
   createdAt: string; // ISO date-time, minutes precision
   actor: string;
   summary: string;
+  /** Which icon the activity feed shows. Absent on seeded rows → "other". */
+  kind?: ActivityKind;
 }
 
 export interface SandboxAlertEntry {
@@ -137,7 +140,7 @@ export interface SandboxState {
 
 /** Bumped whenever the seed shape changes, so a stale session reseeds.
  *  2: the seed became locale-aware (RO + DE/EN worlds). */
-export const SANDBOX_VERSION = 2;
+export const SANDBOX_VERSION = 3;
 
 // --- date helpers ----------------------------------------------------------
 

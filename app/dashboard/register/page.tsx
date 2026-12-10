@@ -112,9 +112,10 @@ export default async function RegisterPage({ searchParams }: { searchParams: Sea
       siteName: o.site?.name ?? null,
       ownerLabel: o.owner?.name ?? o.owner?.email ?? null,
       legalBasis: o.catalogueId ? findCatalogueEntry(o.catalogueId)?.legalBasis ?? null : null,
+      validFrom: o.validFrom,
       validUntil: o.validUntil,
+      recurrence: o.recurrence,
       evidenceCount: o._count.evidence,
-      recurring: !!o.recurrence,
     };
     return registerRowVM(row, now, ctx.expiringSoonDays, {
       locale: ctx.locale,

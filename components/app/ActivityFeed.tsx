@@ -16,17 +16,9 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-export type ActivityIcon =
-  | "renewed"
-  | "created"
-  | "updated"
-  | "deleted"
-  | "evidence"
-  | "extracted"
-  | "document"
-  | "alert"
-  | "settings"
-  | "other";
+import type { ActivityKind } from "@/lib/domain/activity";
+
+export type ActivityIcon = ActivityKind;
 
 const ICONS: Record<ActivityIcon, LucideIcon> = {
   renewed: RefreshCw,

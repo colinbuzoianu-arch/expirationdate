@@ -1,13 +1,20 @@
 "use client";
 
+// The sandbox wears the same shell as the product — it is the sales demo, so
+// a visitor should be looking at the real thing. Everything sandbox-specific
+// (the banner, the role switcher, the reset, the RO/DE/EN switch) hangs off
+// AppShell's slots rather than being a second layout.
+
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { TagGlyph } from "@/components/TagGlyph";
+import { useRouter } from "next/navigation";
 import type { Locale } from "@/lib/i18n";
+import { countStatuses } from "@/lib/domain/today";
+import { plural } from "@/lib/i18n/plural";
 import { SandboxProvider, useSandbox, can } from "@/lib/sandbox/store";
 import type { SandboxRole } from "@/lib/sandbox/seed";
 import { SANDBOX_BASE } from "@/lib/sandbox/t";
+import { AppShell, type NavItem } from "@/components/app/AppShell";
 
 const SANDBOX_LOCALES: Locale[] = ["ro", "de", "en"];
 const LOCALE_LABEL: Record<Locale, string> = { ro: "RO", de: "DE", en: "EN" };
@@ -35,13 +42,11 @@ function SandboxLangs({ current, label }: { current: Locale; label: string }) {
 const ROLES: SandboxRole[] = ["ADMIN", "MANAGER", "VIEWER"];
 
 function Chrome({ children }: { children: ReactNode }) {
-  const { state, setRole, reset, t, s, locale, base, href, homeHref } = useSandbox();
+  const { state, rows, setRole, reset, t, s, locale, base, href, homeHref } = useSandbox();
   const router = useRouter();
-  const pathname = usePathname();
   const role = state.role;
 
-  const canCreate = can(role, "obligation.create");
-  const canSettings = can(role, "tenant.settings");
+  const counts = countStatuses(rows, new Date(), state.tenant.expiringSoonDays);
 
   function onReset() {
     if (window.confirm(s.resetConfirm)) {
@@ -50,74 +55,76 @@ function Chrome({ children }: { children: ReactNode }) {
     }
   }
 
+  const nav: NavItem[] = [
+    {
+      href: base,
+      label: t("nav.today"),
+      icon: "today",
+      badge: counts.overdue || undefined,
+      badgeLabel: t("shell.overdueBadge", { count: counts.overdue }),
+    },
+    { href: href("/register"), label: t("nav.register"), icon: "register" },
+    ...(can(role, "audit.export")
+      ? [{ href: href("/export"), label: t("nav.auditReport"), icon: "report" as const }]
+      : []),
+    ...(can(role, "obligation.create")
+      ? [{ href: href("/import"), label: t("nav.import"), icon: "import" as const }]
+      : []),
+    ...(can(role, "tenant.settings")
+      ? [{ href: href("/settings"), label: t("nav.settings"), icon: "settings" as const }]
+      : []),
+  ];
+
   return (
-    <div className="dash sandbox">
-      <div className="wrap">
-        <div className="dash-head">
-          <Link href={href()} className="dash-title">
-            <TagGlyph />
-            {t("nav.title")}
-          </Link>
-          <div className="dash-actions">
-            {canCreate && (
-              <Link href={href("/setup")} className="btn">
-                {t("setup.title")}
-              </Link>
-            )}
-            {canCreate && (
-              <Link href={href("/new")} className="dash-back">
-                {t("nav.newObligation")}
-              </Link>
-            )}
-            {canCreate && (
-              <Link href={href("/import")} className="dash-back">
-                {t("nav.import")}
-              </Link>
-            )}
-            {canSettings && (
-              <Link href={href("/settings")} className="dash-back">
-                {t("nav.settings")}
-              </Link>
-            )}
-            <Link href={homeHref} className="dash-back">
-              {t("nav.back")}
-            </Link>
-            <SandboxLangs current={locale} label={s.langLabel} />
+    <AppShell
+      rootHref={base}
+      tenantName={state.tenant.name}
+      sitesLabel={plural(t, locale, "shell.sites", state.sites.length)}
+      userName={
+        state.members.find((m) => m.role === role)?.name ?? state.members[0]?.name ?? "—"
+      }
+      roleLabel={t(`role.${role}`)}
+      nav={nav}
+      navLabel={t("shell.navLabel")}
+      banner={
+        <>
+          <div className="demo-banner sandbox-banner">
+            <b>{s.bannerTitle}</b>
+            <span>{s.bannerBody}</span>
+            <a href="mailto:contact@verumsell.com">{s.bannerCta}</a>
           </div>
-        </div>
 
-        <div className="demo-banner sandbox-banner">
-          <b>{s.bannerTitle}</b>
-          <span>{s.bannerBody}</span>
-          <a href="mailto:contact@verumsell.com">{s.bannerCta}</a>
-        </div>
-
-        <div className="sandbox-controls">
-          <div className="sandbox-roles">
-            <span className="srl">{s.roleLabel}</span>
-            {ROLES.map((r) => (
-              <button
-                key={r}
-                type="button"
-                onClick={() => setRole(r)}
-                className={"tab" + (role === r ? " on" : "")}
-                aria-pressed={role === r}
-              >
-                {s.role[r]}
-              </button>
-            ))}
-            <span className="srh">{s.roleHint}</span>
+          <div className="sandbox-controls">
+            <div className="sandbox-roles">
+              <span className="srl">{s.roleLabel}</span>
+              {ROLES.map((r) => (
+                <button
+                  key={r}
+                  type="button"
+                  onClick={() => setRole(r)}
+                  className={"tab" + (role === r ? " on" : "")}
+                  aria-pressed={role === r}
+                >
+                  {t(`role.${r}`)}
+                </button>
+              ))}
+              <span className="srh">{s.roleHint}</span>
+            </div>
+            <button type="button" onClick={onReset} className="dash-back sandbox-reset">
+              {s.reset}
+            </button>
           </div>
-          <button type="button" onClick={onReset} className="dash-back sandbox-reset">
-            {s.reset}
-          </button>
-        </div>
-
-        {/* The export view keys off the pathname so the print stylesheet can
-            drop the chrome above without a second layout. */}
-        <div data-sandbox-view={pathname === href("/export") ? "export" : "app"}>{children}</div>
-      </div>
-    </div>
+        </>
+      }
+      footer={
+        <>
+          <Link href={homeHref}>{t("nav.back")}</Link>
+          <SandboxLangs current={locale} label={s.langLabel} />
+        </>
+      }
+    >
+      {children}
+    </AppShell>
   );
 }
 

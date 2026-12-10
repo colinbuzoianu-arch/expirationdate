@@ -174,7 +174,7 @@ export function ImportView() {
     return (
       <div className="detail-card" style={{ marginTop: 16 }}>
         <p className="alert-error">{s.viewerBlocked}</p>
-        <Link href={base} className="btn btn-ghost">
+        <Link href={sb.href("/register")} className="btn btn-ghost">
           {t("detail.back")}
         </Link>
       </div>
@@ -317,12 +317,12 @@ export function ImportView() {
       }))
     );
 
-    router.push(`${base}?added=${count}`);
+    router.push(`${base}/register?added=${count}`);
   }
 
   return (
     <div>
-      <Link href={base} className="dash-back">
+      <Link href={sb.href("/register")} className="dash-back">
         {t("detail.back")}
       </Link>
 

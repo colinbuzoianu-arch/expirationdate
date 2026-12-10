@@ -16,10 +16,12 @@ export interface ObligationRow {
   siteName: string | null;
   ownerLabel: string | null;
   legalBasis: string | null;
+  validFrom: Date | null;
   validUntil: Date;
+  /** ISO-8601 duration, or null for a one-off — a one-off can't be renewed
+   *  in one click, because there is no next date to compute. */
+  recurrence: string | null;
   evidenceCount: number;
-  /** Whether a one-click renew can compute the next date on its own. */
-  recurring: boolean;
 }
 
 export interface StatusCounts {

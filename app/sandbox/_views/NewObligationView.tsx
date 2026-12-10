@@ -14,7 +14,7 @@ export function NewObligationView() {
     return (
       <div className="detail-card" style={{ marginTop: 16 }}>
         <p className="alert-error">{s.viewerBlocked}</p>
-        <Link href={base} className="btn btn-ghost">
+        <Link href={href("/register")} className="btn btn-ghost">
           {t("detail.back")}
         </Link>
       </div>
@@ -23,13 +23,13 @@ export function NewObligationView() {
 
   return (
     <div>
-      <Link href={base} className="dash-back">
+      <Link href={href("/register")} className="dash-back">
         {t("detail.back")}
       </Link>
       <h2 style={{ fontSize: 23, margin: "16px 0" }}>{t("form.newTitle")}</h2>
       <ObligationForm
         submitLabel={t("form.submitCreate")}
-        cancelHref={base}
+        cancelHref={href("/register")}
         onSubmit={(input) => {
           const id = sb.createObligation(input);
           router.push(href(`/obligations/${id}`));

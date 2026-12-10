@@ -29,7 +29,7 @@ export function EditObligationView() {
     return (
       <div className="detail-card" style={{ marginTop: 16 }}>
         <p>{t("error.notFound")}</p>
-        <Link href={base} className="btn btn-ghost">
+        <Link href={href("/register")} className="btn btn-ghost">
           {t("detail.back")}
         </Link>
       </div>

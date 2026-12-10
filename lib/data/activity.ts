@@ -1,5 +1,6 @@
 import { db } from "@/lib/db";
 import type { Ctx } from "@/lib/auth/ctx";
+import { kindForAction, type ActivityKind } from "@/lib/domain/activity";
 
 /**
  * The dashboard's "recent activity" strip. Two tenant-scoped reads merged by
@@ -7,17 +8,7 @@ import type { Ctx } from "@/lib/auth/ctx";
  * sent). Neither is a new source of truth — this is a read-only view over
  * rows the mutations and the alert cron already write.
  */
-export type ActivityKind =
-  | "renewed"
-  | "created"
-  | "updated"
-  | "deleted"
-  | "evidence"
-  | "extracted"
-  | "document"
-  | "alert"
-  | "settings"
-  | "other";
+export type { ActivityKind };
 
 export interface ActivityEntry {
   id: string;
@@ -27,17 +18,6 @@ export interface ActivityEntry {
   subject: string | null;
   actorName: string | null;
 }
-
-const KIND_BY_ACTION: Record<string, ActivityKind> = {
-  "obligation.renewed": "renewed",
-  "obligation.created": "created",
-  "obligation.updated": "updated",
-  "obligation.deleted": "deleted",
-  "obligation.date_extracted": "extracted",
-  "evidence.uploaded": "evidence",
-  "document.generated": "document",
-  "tenant.settings_updated": "settings",
-};
 
 /** The title an audit row carries in its own payload, for rows since deleted. */
 function titleFromPayload(value: unknown): string | null {
@@ -82,7 +62,7 @@ export async function listRecentActivity(ctx: Ctx, take = 5): Promise<ActivityEn
   const entries: ActivityEntry[] = [
     ...audit.map((row) => ({
       id: `au-${row.id}`,
-      kind: KIND_BY_ACTION[row.action] ?? ("other" as ActivityKind),
+      kind: kindForAction(row.action),
       at: row.createdAt,
       subject:
         titles.get(row.entityId) ??

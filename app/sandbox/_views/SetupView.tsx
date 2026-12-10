@@ -129,7 +129,7 @@ export function SetupView() {
     return (
       <div className="detail-card" style={{ marginTop: 16 }}>
         <p className="alert-error">{t("setup.forbidden")}</p>
-        <Link href={base} className="btn btn-ghost">
+        <Link href={sb.href("/register")} className="btn btn-ghost">
           {t("setup.backToDashboard")}
         </Link>
       </div>
@@ -230,14 +230,14 @@ export function SetupView() {
       answers as unknown as Record<string, unknown>
     );
 
-    router.push(`${base}?added=${count}`);
+    router.push(`${base}/register?added=${count}`);
   }
 
   const comingSoon = answers.country === "AT" || answers.country === "CH";
 
   return (
     <div>
-      <Link href={base} className="dash-back">
+      <Link href={sb.href("/register")} className="dash-back">
         {t("setup.backToDashboard")}
       </Link>
 

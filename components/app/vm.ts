@@ -47,7 +47,7 @@ export function actionRowVM(item: ActionItem, options: VmOptions): ActionRowVM {
     type: row.type,
     status: item.status,
     days: item.days,
-    recurring: row.recurring,
+    recurring: !!row.recurrence,
   };
 }
 

@@ -26,11 +26,6 @@ const ro = {
 
   roleLabel: "Rol",
   roleHint: "Schimbă rolul ca să vezi ce permite fiecare.",
-  role: {
-    ADMIN: "Administrator",
-    MANAGER: "Manager",
-    VIEWER: "Vizualizare",
-  },
 
   reset: "Resetează sandboxul",
   resetConfirm: "Resetezi sandboxul la datele inițiale?",
@@ -140,11 +135,6 @@ const de: SandboxStrings = {
 
   roleLabel: "Rolle",
   roleHint: "Wechseln Sie die Rolle, um zu sehen, was jede erlaubt.",
-  role: {
-    ADMIN: "Administrator",
-    MANAGER: "Manager",
-    VIEWER: "Leseansicht",
-  },
 
   reset: "Sandbox zurücksetzen",
   resetConfirm: "Sandbox auf die Ausgangsdaten zurücksetzen?",
@@ -244,11 +234,6 @@ const en: SandboxStrings = {
 
   roleLabel: "Role",
   roleHint: "Switch role to see what each one allows.",
-  role: {
-    ADMIN: "Administrator",
-    MANAGER: "Manager",
-    VIEWER: "Viewer",
-  },
 
   reset: "Reset the sandbox",
   resetConfirm: "Reset the sandbox to its starting data?",

@@ -37,7 +37,7 @@ export function ExportView() {
     return (
       <div className="detail-card" style={{ marginTop: 16 }}>
         <p className="alert-error">{s.viewerBlocked}</p>
-        <Link href={base} className="btn btn-ghost">
+        <Link href={sb.href("/register")} className="btn btn-ghost">
           {s.exportBackToRegister}
         </Link>
       </div>
@@ -50,7 +50,7 @@ export function ExportView() {
   return (
     <div>
       <div className="no-print">
-        <Link href={base} className="dash-back">
+        <Link href={sb.href("/register")} className="dash-back">
           {s.exportBackToRegister}
         </Link>
         <div className="detail-card" style={{ marginTop: 16 }}>
