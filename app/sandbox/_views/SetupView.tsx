@@ -59,11 +59,11 @@ type IntakeProposalSubjectType = Parameters<
 /** The intake, pre-answered to describe the sandbox's own fictional company —
  *  so the first run proposes a register that fits what's already on screen.
  *  The country follows the tenant, never a hardcoded "RO". */
-function defaultAnswers(country: IntakeAnswers["country"], headcount: number): IntakeAnswers {
+function defaultAnswers(country: IntakeAnswers["country"]): IntakeAnswers {
   return {
     country,
     industry: "manufacturing_metal",
-    headcount,
+    headcount: 43,
     sites: 2,
     has_lifting_equipment: true,
     lifting_types: ["overhead_crane", "forklift"],
@@ -114,8 +114,7 @@ export function SetupView() {
 
   const [step, setStep] = useState<Step>("intake");
   const [answers, setAnswers] = useState<IntakeAnswers>(
-    (sb.state.intakeAnswers as IntakeAnswers | null) ??
-      defaultAnswers(sb.state.tenant.country, sb.state.obligations.length > 0 ? 43 : 20)
+    (sb.state.intakeAnswers as IntakeAnswers | null) ?? defaultAnswers(sb.state.tenant.country)
   );
   const [selections, setSelections] = useState<ReviewRow[]>([]);
   const [alreadyPresentCount, setAlreadyPresentCount] = useState(0);
