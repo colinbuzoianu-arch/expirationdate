@@ -596,3 +596,6 @@ footer{background:var(--ink);color:var(--on-ink-muted);padding:52px 0 40px;font-
   .chip-f{min-height:44px}
   .pg-search{min-width:0;flex:1 0 100%}
 }
+
+.app-tenant .tn,.app-user .uf{display:flex;flex-direction:column;min-width:0}
+.reg-cards .dt{font-family:"IBM Plex Mono";font-size:12.5px;white-space:nowrap}
