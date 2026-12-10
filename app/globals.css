@@ -249,7 +249,7 @@ footer{background:var(--ink);color:var(--on-ink-muted);padding:52px 0 40px;font-
 
 .detail-card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:26px;margin-bottom:20px}
 .detail-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:22px;flex-wrap:wrap}
-.detail-head h1{font-family:"Archivo";font-size:23px;font-weight:800}
+.detail-head h1{font-family:"Archivo";font-size:23px;font-weight:800;color:var(--ink)}
 .detail-head .sub{font-size:13.5px;color:var(--muted);margin-top:5px}
 .detail-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start}
 .detail-fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:20px}
@@ -312,7 +312,7 @@ footer{background:var(--ink);color:var(--on-ink-muted);padding:52px 0 40px;font-
 /* Printable audit report — the browser-print counterpart of lib/export/pdf.tsx */
 .audit-report{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:30px}
 .ar-head{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:16px}
-.ar-head h1{font-family:"Archivo";font-size:22px;font-weight:800}
+.ar-head h1{font-family:"Archivo";font-size:22px;font-weight:800;color:var(--ink)}
 .ar-sub{font-size:13.5px;color:var(--muted);margin-top:6px}
 .ar-sub2{font-size:11px;color:var(--muted)}
 .ar-meta{font-size:11px;color:var(--muted);text-align:right;line-height:1.8}
@@ -413,6 +413,11 @@ footer{background:var(--ink);color:var(--on-ink-muted);padding:52px 0 40px;font-
 .app-tenant .ini{flex:none;width:30px;height:30px;border-radius:8px;background:var(--signal);color:#fff;display:grid;place-items:center;font-family:"Archivo";font-weight:700;font-size:12px}
 .app-tenant .nm{font-size:13.5px;font-weight:600;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .app-tenant .sub{font-family:"IBM Plex Mono";font-size:11px;color:var(--on-ink-muted)}
+.app-tenant .tn,.app-user .uf{display:flex;flex-direction:column;min-width:0}
+/* Both app navs are <nav> elements, and the landing page styles bare nav as
+   a sticky translucent bar — reset that here rather than narrowing the
+   landing selector, which the marketing pages depend on. */
+.app-nav,.app-tabs{position:static;background:none;border-bottom:none;backdrop-filter:none;top:auto}
 .app-nav{display:flex;flex-direction:column;gap:2px;margin-top:4px}
 .app-nav a{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:10px;font-size:14px;font-weight:500;color:var(--on-ink-muted);min-height:40px}
 .app-nav a:hover{background:var(--ink-soft);color:#fff}
@@ -426,6 +431,8 @@ footer{background:var(--ink);color:var(--on-ink-muted);padding:52px 0 40px;font-
 .app-user .nm{font-size:13px;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .app-user .rl{font-family:"IBM Plex Mono";font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--on-ink-muted)}
 .app-side-links{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--on-ink-muted)}
+.app-side-links .sandbox-langs a{color:var(--on-ink-muted)}
+.app-side-links .sandbox-langs a:hover,.app-side-links .sandbox-langs b{color:#fff}
 .app-side-links a:hover,.app-side-links button:hover{color:#fff}
 .app-side-links button{font:inherit;background:none;border:none;padding:0;color:inherit;cursor:pointer}
 
@@ -439,15 +446,16 @@ footer{background:var(--ink);color:var(--on-ink-muted);padding:52px 0 40px;font-
 .app-top{display:none;align-items:center;gap:12px;background:var(--ink);color:#fff;padding:16px 18px;position:sticky;top:0;z-index:40}
 .app-top .nm{font-family:"Archivo";font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .app-top .app-brand{font-size:16px;padding:0}
-.app-tabs{display:none;position:fixed;left:0;right:0;bottom:0;height:76px;background:#fff;border-top:1px solid var(--line);grid-auto-flow:column;grid-auto-columns:1fr;padding-bottom:10px;z-index:45}
+.app-tabs{display:none;position:fixed;left:0;right:0;top:auto;bottom:0;height:76px;background:#fff;border-top:1px solid var(--line);grid-auto-flow:column;grid-auto-columns:1fr;padding-bottom:10px;z-index:45}
 .app-tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:44px;font-size:11px;font-weight:600;color:var(--muted);position:relative}
 .app-tabs a.on{color:var(--signal)}
 .app-tabs .badge{position:absolute;top:8px;left:50%;margin-left:6px}
 
 /* ===== Page header ===================================================== */
 .pg-head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.pg-head>*{min-width:0}
 .pg-date{font-family:"IBM Plex Mono";font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-.pg-head h1{font-family:"Archivo";font-size:clamp(23px,3vw,30px);font-weight:700;margin-top:6px}
+.pg-head h1{font-family:"Archivo";font-size:clamp(23px,3vw,30px);font-weight:700;margin-top:6px;color:var(--ink)}
 .pg-head-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .pg-search{position:relative;min-width:240px;flex:1}
 .pg-search .ic{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
@@ -456,6 +464,7 @@ footer{background:var(--ink);color:var(--on-ink-muted);padding:52px 0 40px;font-
 /* ===== Status band ===================================================== */
 .band{background:var(--ink);color:var(--on-ink);border-radius:18px;padding:clamp(18px,2.4vw,28px);display:flex;align-items:center;gap:clamp(18px,2.4vw,28px);flex-wrap:wrap}
 .band-ring{flex:none;position:relative;width:128px;height:128px}
+.band-ring svg{display:block;width:100%;height:100%}
 .band-ring .val{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .band-ring .val b{font-family:"Archivo";font-size:32px;font-weight:800;color:#fff;line-height:1}
 .band-ring .val small{font-size:11.5px;color:var(--on-ink-muted);margin-top:3px;max-width:96px}
@@ -552,6 +561,7 @@ footer{background:var(--ink);color:var(--on-ink-muted);padding:52px 0 40px;font-
 .reg-card:last-child{border-bottom:none}
 .reg-card.over{box-shadow:inset 4px 0 0 var(--overdue)}
 .reg-card .when{display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.reg-cards .dt{font-family:"IBM Plex Mono";font-size:12.5px;white-space:nowrap}
 
 /* --- 760–1100px: icon rail -------------------------------------------- */
 @media (max-width:1099px){
@@ -573,6 +583,9 @@ footer{background:var(--ink);color:var(--on-ink-muted);padding:52px 0 40px;font-
 
 /* --- under 760px: top bar + bottom tabs ------------------------------- */
 @media (max-width:759px){
+  /* The top bar is a flex child of .app, and a sticky element is still in
+     flow — side by side with main it would steal the page width. Stack. */
+  .app{flex-direction:column}
   .app-side{display:none}
   .app-top{display:flex}
   .app-tabs{display:grid}
@@ -586,16 +599,22 @@ footer{background:var(--ink);color:var(--on-ink-muted);padding:52px 0 40px;font-
   .band-count{flex:1;min-width:0;padding:10px 12px}
   .band-count .n{font-size:21px}
   .card{border-radius:14px}
-  .act-row{grid-template-columns:40px minmax(0,1fr) auto;row-gap:10px;padding:14px 16px}
+  /* Two columns on a phone: the tile, then everything else stacked under
+     the title. A third column would push the date and chip off the card. */
+  .act-row{grid-template-columns:40px minmax(0,1fr);row-gap:10px;padding:14px 16px}
   .act-row.over{background:none;box-shadow:inset 4px 0 0 var(--overdue)}
-  .act-actions{grid-column:2/4;justify-content:flex-start}
-  .act-actions .btn-sm,.act-actions .btn-icon{min-height:44px;height:44px}
-  .btn-icon{width:44px}
+  .act-when{grid-column:2;flex-direction:row;align-items:center;gap:10px}
+  .act-actions{grid-column:2;justify-content:flex-start}
+  .btn-sm{min-height:44px;height:auto}
+  .btn-icon{width:44px;height:44px}
+  .reg-card{grid-template-columns:40px minmax(0,1fr);row-gap:8px}
+  .reg-card .when{grid-column:2;flex-direction:row;align-items:center;gap:10px}
+  .pg-head{flex-direction:column;align-items:stretch;gap:12px}
+  .pg-head-right{width:100%}
+  .pg-head-right .btn{flex:1 1 auto;justify-content:center;white-space:normal}
   .reg-wrap{display:none}
   .reg-cards{display:flex}
   .chip-f{min-height:44px}
   .pg-search{min-width:0;flex:1 0 100%}
 }
 
-.app-tenant .tn,.app-user .uf{display:flex;flex-direction:column;min-width:0}
-.reg-cards .dt{font-family:"IBM Plex Mono";font-size:12.5px;white-space:nowrap}

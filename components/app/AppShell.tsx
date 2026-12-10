@@ -93,7 +93,8 @@ export function AppShell({
     <div className="app">
       <aside className="app-side">
         <Link href={rootHref} className="app-brand">
-          <TagGlyph />
+          {/* The tag body defaults to --ink, which is this shell's own background. */}
+          <TagGlyph color="var(--on-ink)" />
           GED
         </Link>
 
@@ -150,7 +151,8 @@ export function AppShell({
 
       <header className="app-top">
         <Link href={rootHref} className="app-brand">
-          <TagGlyph />
+          {/* The tag body defaults to --ink, which is this shell's own background. */}
+          <TagGlyph color="var(--on-ink)" />
         </Link>
         <span className="nm">{tenantName}</span>
       </header>
