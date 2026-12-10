@@ -216,7 +216,7 @@ export function ImportClient({ locale }: { locale: Locale }) {
       setError(result.error);
       return;
     }
-    router.push(`/dashboard?added=${result.count}`);
+    router.push(`/dashboard/register?added=${result.count}`);
   }
 
   return (

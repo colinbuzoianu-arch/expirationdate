@@ -3,7 +3,12 @@ import { db } from "@/lib/db";
 import { NotFoundError } from "@/lib/errors";
 import type { Ctx } from "@/lib/auth/ctx";
 import { deriveStatus, statusDateRange, type Status } from "@/lib/domain/status";
-import { typesForCategory, type Category } from "@/lib/domain/categories";
+import {
+  CATEGORIES,
+  categoryForType,
+  typesForCategory,
+  type Category,
+} from "@/lib/domain/categories";
 import { nextCycle } from "@/lib/domain/recurrence";
 import { mutate } from "./index";
 
@@ -13,6 +18,12 @@ export interface ObligationFilter {
   category?: Category;
   area?: string;
   status?: Status;
+  /**
+   * Overdue and expiring-soon together — what the dashboards "see all N"
+   * link opens. Not a fourth Status: it is the union of two of them, and
+   * it stays one indexed range read (everything before the soon threshold).
+   */
+  needsAction?: boolean;
   q?: string;
 }
 
@@ -45,6 +56,9 @@ function buildWhere(ctx: Ctx, filter: ObligationFilter, now: Date) {
     ...(filter.area ? { area: filter.area } : {}),
     ...(filter.status
       ? { validUntil: statusDateRange(filter.status, now, ctx.expiringSoonDays) }
+      : {}),
+    ...(filter.needsAction
+      ? { validUntil: { lt: statusDateRange("soon", now, ctx.expiringSoonDays).lt } }
       : {}),
     ...(filter.q
       ? {
@@ -87,7 +101,7 @@ export async function listObligationsPage(ctx: Ctx, filter: ObligationPageFilter
     db.obligation.findMany({
       where,
       orderBy: { validUntil: "asc" },
-      include: { site: true, owner: true },
+      include: { site: true, owner: true, _count: { select: { evidence: true } } },
       skip: (page - 1) * PAGE_SIZE,
       take: PAGE_SIZE,
     }),
@@ -124,6 +138,65 @@ export async function countByStatus(ctx: Ctx) {
     }),
   ]);
   return { valid, soon, overdue };
+}
+
+/**
+ * The "needs action" queue on the dashboard home: everything overdue or
+ * expiring soon in one indexed range read — both statuses are simply
+ * "validUntil before the soon threshold" — soonest first, so the longest
+ * lapse leads. The total comes from countByStatus (overdue + soon); this
+ * only fetches the handful of rows actually rendered.
+ */
+export async function listNeedsAction(ctx: Ctx, take = 5) {
+  const now = new Date();
+  const soonRange = statusDateRange("soon", now, ctx.expiringSoonDays);
+
+  const rows = await db.obligation.findMany({
+    where: { tenantId: ctx.tenantId, validUntil: { lt: soonRange.lt } },
+    orderBy: { validUntil: "asc" },
+    include: { site: true, owner: true, _count: { select: { evidence: true } } },
+    take,
+  });
+
+  return rows.map((row) => withStatus(ctx, row, now));
+}
+
+/**
+ * Just the dates inside the 90-day strip. Selecting one column keeps this
+ * cheap on a register of any size — the strip only ever counts rows per
+ * week, it never shows them.
+ */
+export async function listHorizonDates(
+  ctx: Ctx,
+  weeks: number
+): Promise<{ validUntil: Date }[]> {
+  const now = new Date();
+  const horizonEnd = new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()) + weeks * 7 * 86_400_000
+  );
+
+  return db.obligation.findMany({
+    where: { tenantId: ctx.tenantId, validUntil: { lt: horizonEnd } },
+    select: { validUntil: true },
+  });
+}
+
+/**
+ * Counts per category for the register filter chips. One grouped read over
+ * the (tenantId) index, mapped through lib/domain/categories.ts — a chip
+ * never gets its own query, and a new obligation type lands in the right
+ * chip the moment the category table says so.
+ */
+export async function countByCategory(ctx: Ctx): Promise<Record<Category, number>> {
+  const rows = await db.obligation.groupBy({
+    by: ["type"],
+    where: { tenantId: ctx.tenantId },
+    _count: { _all: true },
+  });
+
+  const counts = Object.fromEntries(CATEGORIES.map((c) => [c, 0])) as Record<Category, number>;
+  for (const row of rows) counts[categoryForType(row.type)] += row._count._all;
+  return counts;
 }
 
 /** Populates the second tab row — areas actually in use, not a fixed list. */

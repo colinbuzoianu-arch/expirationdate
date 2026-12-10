@@ -11,6 +11,10 @@ export interface MembershipSummary {
   isDemo: boolean;
   expiringSoonDays: number;
   market: string;
+  alertsEnabled: boolean;
+  /** The signed-in user, for the shell footer — null when they never set a name. */
+  userName: string | null;
+  userEmail: string;
 }
 
 /**
@@ -26,7 +30,7 @@ export async function listMembershipsForUser(
 ): Promise<MembershipSummary[]> {
   const memberships = await db.membership.findMany({
     where: { userId },
-    include: { tenant: true },
+    include: { tenant: true, user: true },
     orderBy: { id: "asc" },
   });
 
@@ -37,6 +41,9 @@ export async function listMembershipsForUser(
     isDemo: m.tenant.isDemo,
     expiringSoonDays: m.tenant.expiringSoonDays,
     market: m.tenant.market,
+    alertsEnabled: m.tenant.alertsEnabled,
+    userName: m.user.name,
+    userEmail: m.user.email,
   }));
 }
 

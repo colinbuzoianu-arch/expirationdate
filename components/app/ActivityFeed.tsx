@@ -9,6 +9,7 @@ import {
   Pencil,
   Plus,
   RefreshCw,
+  Settings,
   ScanLine,
   Trash2,
   Upload,
@@ -24,6 +25,7 @@ export type ActivityIcon =
   | "extracted"
   | "document"
   | "alert"
+  | "settings"
   | "other";
 
 const ICONS: Record<ActivityIcon, LucideIcon> = {
@@ -35,6 +37,7 @@ const ICONS: Record<ActivityIcon, LucideIcon> = {
   extracted: ScanLine,
   document: FileText,
   alert: Mail,
+  settings: Settings,
   other: Check,
 };
 
@@ -47,6 +50,7 @@ const TONE: Record<ActivityIcon, string> = {
   extracted: "t-neutral",
   document: "t-neutral",
   alert: "t-soon",
+  settings: "t-neutral",
   other: "t-neutral",
 };
 

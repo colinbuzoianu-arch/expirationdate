@@ -24,7 +24,7 @@ export default async function SettingsPage({
 
   return (
     <div>
-      <Link href="/dashboard" className="dash-back">
+      <Link href="/dashboard/register" className="dash-back">
         {t("detail.back")}
       </Link>
 

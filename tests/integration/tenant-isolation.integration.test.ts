@@ -67,7 +67,7 @@ describe.skipIf(!hasDb)("tenant isolation — integration (real Postgres)", () =
     obligationAId = obA.id;
     obligationBId = obB.id;
 
-    ctxA = { userId: userAId, tenantId: tenantAId, role: "ADMIN", isDemo: false, expiringSoonDays: 60, locale: "en" };
+    ctxA = { userId: userAId, tenantId: tenantAId, role: "ADMIN", isDemo: false, expiringSoonDays: 60, locale: "en", tenantName: "A Co", alertsEnabled: true, userName: null, userEmail: "a@example.com" };
   });
 
   afterAll(async () => {

@@ -29,7 +29,7 @@ export default async function NewObligationPage({
         members={members}
         errorMessage={searchParams.error}
         submitLabel={t("form.submitCreate")}
-        cancelHref="/dashboard"
+        cancelHref="/dashboard/register"
         locale={ctx.locale}
       />
     </div>

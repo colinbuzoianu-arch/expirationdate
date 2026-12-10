@@ -156,7 +156,7 @@ function RegisterBuilder({
       setError(result.error);
       return;
     }
-    router.push(`/dashboard?added=${result.count}`);
+    router.push(`/dashboard/register?added=${result.count}`);
   }
 
   const comingSoon = answers.country === "AT" || answers.country === "CH";

@@ -25,6 +25,9 @@ export interface ActionRowVM {
   type: ObligationType;
   status: Exclude<Status, "valid">;
   days: number;
+  /** Without a recurrence the next date has to be picked by hand, on the
+   *  detail page — so the row offers a link there instead of a renew button. */
+  recurring: boolean;
 }
 
 export function NeedsAction({

@@ -38,7 +38,7 @@ export default async function SetupPage() {
 
   return (
     <div>
-      <Link href="/dashboard" className="dash-back">
+      <Link href="/dashboard/register" className="dash-back">
         {t("setup.backToDashboard")}
       </Link>
       <div style={{ marginTop: 16 }}>

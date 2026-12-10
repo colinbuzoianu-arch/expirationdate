@@ -1,68 +1,75 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { TagGlyph } from "@/components/TagGlyph";
 import { requireCtx } from "@/lib/auth/session";
 import { hasPermission } from "@/lib/auth/rbac";
+import { countByStatus } from "@/lib/data/obligations";
+import { listSites } from "@/lib/data/sites";
 import { createTranslator } from "@/lib/i18n";
+import { plural } from "@/lib/i18n/plural";
+import { AppShell, type NavItem } from "@/components/app/AppShell";
 
 export const dynamic = "force-dynamic";
 
 export default async function DashboardLayout({ children }: { children: ReactNode }) {
   const ctx = await requireCtx();
   const t = createTranslator(ctx.locale);
+
+  const [sites, counts] = await Promise.all([listSites(ctx), countByStatus(ctx)]);
+
   const canCreate = hasPermission(ctx, "obligation.create");
+  const canExportAudit = hasPermission(ctx, "audit.export");
   const canManageSettings = hasPermission(ctx, "tenant.settings");
 
-  return (
-    <div className="dash">
-      <div className="wrap">
-        <div className="dash-head">
-          <div className="dash-title">
-            <TagGlyph />
-            {t("nav.title")}
-          </div>
-          <div className="dash-actions">
-            {(canCreate || ctx.isDemo) && (
-              <Link href="/dashboard/setup" className="btn">
-                {ctx.isDemo ? t("nav.setupDemo") : t("setup.title")}
-              </Link>
-            )}
-            {canCreate && (
-              <Link href="/dashboard/new" className="dash-back">
-                {t("nav.newObligation")}
-              </Link>
-            )}
-            {canCreate && !ctx.isDemo && (
-              <Link href="/dashboard/import" className="dash-back">
-                {t("nav.import")}
-              </Link>
-            )}
-            {canManageSettings && (
-              <Link href="/dashboard/settings" className="dash-back">
-                {t("nav.settings")}
-              </Link>
-            )}
-            <Link href="/" className="dash-back">
-              {t("nav.back")}
-            </Link>
-            <form action="/auth/signout" method="post">
-              <button type="submit" className="dash-back">
-                {t("nav.signOut")}
-              </button>
-            </form>
-          </div>
-        </div>
+  // Only what exists gets a nav item, and only what this role may open —
+  // which is also what caps the phone's bottom tab bar at four.
+  const nav: NavItem[] = [
+    {
+      href: "/dashboard",
+      label: t("nav.today"),
+      icon: "today",
+      badge: counts.overdue || undefined,
+      badgeLabel: t("shell.overdueBadge", { count: counts.overdue }),
+    },
+    { href: "/dashboard/register", label: t("nav.register"), icon: "register" },
+    ...(canExportAudit
+      ? [{ href: "/dashboard/export/pdf", label: t("nav.auditReport"), icon: "report" as const }]
+      : []),
+    ...(canCreate && !ctx.isDemo
+      ? [{ href: "/dashboard/import", label: t("nav.import"), icon: "import" as const }]
+      : []),
+    ...(canManageSettings
+      ? [{ href: "/dashboard/settings", label: t("nav.settings"), icon: "settings" as const }]
+      : []),
+  ];
 
-        {ctx.isDemo && (
+  return (
+    <AppShell
+      rootHref="/dashboard"
+      tenantName={ctx.tenantName}
+      sitesLabel={plural(t, ctx.locale, "shell.sites", sites.length)}
+      userName={ctx.userName ?? ctx.userEmail}
+      roleLabel={t(`role.${ctx.role}`)}
+      nav={nav}
+      navLabel={t("shell.navLabel")}
+      banner={
+        ctx.isDemo ? (
           <div className="demo-banner">
             <b>{t("demo.title")}</b>
             <span>{t("demo.body")}</span>
             <a href="mailto:contact@verumsell.com">{t("demo.cta")}</a>
           </div>
-        )}
-
-        {children}
-      </div>
-    </div>
+        ) : null
+      }
+      footer={
+        <>
+          <Link href="/">{t("nav.back")}</Link>
+          <form action="/auth/signout" method="post">
+            <button type="submit">{t("nav.signOut")}</button>
+          </form>
+        </>
+      }
+    >
+      {children}
+    </AppShell>
   );
 }

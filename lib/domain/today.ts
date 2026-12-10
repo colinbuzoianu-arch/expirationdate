@@ -18,6 +18,8 @@ export interface ObligationRow {
   legalBasis: string | null;
   validUntil: Date;
   evidenceCount: number;
+  /** Whether a one-click renew can compute the next date on its own. */
+  recurring: boolean;
 }
 
 export interface StatusCounts {

@@ -63,7 +63,7 @@ export default async function ObligationDetailPage({
 
   return (
     <div>
-      <Link href="/dashboard" className="dash-back">
+      <Link href="/dashboard/register" className="dash-back">
         {t("detail.back")}
       </Link>
 
@@ -167,7 +167,7 @@ export default async function ObligationDetailPage({
       </div>
 
       <div className="detail-card">
-        <div className="section-h">{t("detail.evidenceTitle")}</div>
+        <div className="section-h" id="evidence">{t("detail.evidenceTitle")}</div>
         {obligation.evidence.length === 0 ? (
           <p className="empty-filter" style={{ padding: 0 }}>
             {t("detail.evidenceEmpty")}

@@ -9,6 +9,15 @@ export type Ctx = {
   isDemo: boolean;
   expiringSoonDays: number;
   locale: Locale;
+  // Display-only, for the app shell: the sidebar names the tenant and the
+  // person signed in, and the dashboard tells them when the next reminder
+  // email goes out. Carried on Ctx because resolveTenant already has the
+  // membership and the tenant row in hand — a second query per request to
+  // re-read the company name would be pure waste.
+  tenantName: string;
+  alertsEnabled: boolean;
+  userName: string | null;
+  userEmail: string;
 };
 
 export const TENANT_COOKIE = "ged_tenant";
@@ -41,6 +50,10 @@ export async function resolveTenant(
     isDemo: match.isDemo,
     expiringSoonDays: match.expiringSoonDays,
     locale: resolveLocale(match.market),
+    tenantName: match.tenantName,
+    alertsEnabled: match.alertsEnabled,
+    userName: match.userName,
+    userEmail: match.userEmail,
   };
 
   return { ctx, tenantId: match.tenantId, changed: match.tenantId !== cookieTenantId };

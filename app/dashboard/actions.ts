@@ -83,6 +83,7 @@ export async function createObligationAction(formData: FormData) {
   }
 
   revalidatePath("/dashboard");
+  revalidatePath("/dashboard/register");
   redirect(`/dashboard/obligations/${created.id}`);
 }
 
@@ -97,13 +98,25 @@ export async function updateObligationAction(id: string, formData: FormData) {
   }
 
   revalidatePath("/dashboard");
+  revalidatePath("/dashboard/register");
   revalidatePath(`/dashboard/obligations/${id}`);
   redirect(`/dashboard/obligations/${id}`);
+}
+
+/**
+ * Renewing from the "needs action" list should leave you on the list, not
+ * on the obligation you just dealt with. returnTo says where; it is only
+ * honoured for paths inside /dashboard, so a crafted form cannot turn this
+ * into an open redirect.
+ */
+function safeReturnTo(value: string): string | null {
+  return value.startsWith("/dashboard") && !value.startsWith("//") ? value : null;
 }
 
 export async function renewObligationAction(id: string, formData: FormData) {
   const ctx = await requireCtx();
   const explicit = field(formData, "explicitValidUntil");
+  const returnTo = safeReturnTo(field(formData, "returnTo"));
 
   try {
     await renewObligation(ctx, id, explicit ? new Date(explicit) : undefined);
@@ -112,6 +125,7 @@ export async function renewObligationAction(id: string, formData: FormData) {
   }
 
   revalidatePath("/dashboard");
+  revalidatePath("/dashboard/register");
   revalidatePath(`/dashboard/obligations/${id}`);
-  redirect(`/dashboard/obligations/${id}`);
+  redirect(returnTo ?? `/dashboard/obligations/${id}`);
 }

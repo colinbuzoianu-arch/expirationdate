@@ -21,10 +21,10 @@ import { mutate } from "@/lib/data";
 const fake = createFakeDb();
 Object.assign(db, fake.client);
 
-const ctxA: Ctx = { userId: "userA", tenantId: "tenantA", role: "ADMIN", isDemo: false, expiringSoonDays: 60, locale: "en" };
+const ctxA: Ctx = { userId: "userA", tenantId: "tenantA", role: "ADMIN", isDemo: false, expiringSoonDays: 60, locale: "en", tenantName: "A Co", alertsEnabled: true, userName: null, userEmail: "a@example.com" };
 const ctxAViewer: Ctx = { ...ctxA, role: "VIEWER" };
 const ctxADemo: Ctx = { ...ctxA, isDemo: true };
-const ctxB: Ctx = { userId: "userB", tenantId: "tenantB", role: "ADMIN", isDemo: false, expiringSoonDays: 60, locale: "en" };
+const ctxB: Ctx = { userId: "userB", tenantId: "tenantB", role: "ADMIN", isDemo: false, expiringSoonDays: 60, locale: "en", tenantName: "B Co", alertsEnabled: true, userName: null, userEmail: "a@example.com" };
 
 function seed() {
   for (const key of Object.keys(fake.store) as (keyof typeof fake.store)[]) {

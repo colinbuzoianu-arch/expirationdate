@@ -117,6 +117,7 @@ export function AppShell({
               <Link
                 key={item.href}
                 href={item.href}
+                prefetch={false}
                 className={on ? "on" : undefined}
                 aria-current={on ? "page" : undefined}
                 title={item.label}
@@ -169,6 +170,7 @@ export function AppShell({
             <Link
               key={item.href}
               href={item.href}
+              prefetch={false}
               className={on ? "on" : undefined}
               aria-current={on ? "page" : undefined}
             >
