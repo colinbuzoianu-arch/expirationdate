@@ -16,6 +16,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { createTranslator, type I18nKey, type Locale } from "@/lib/i18n";
 import { nextCycle as domainNextCycle } from "@/lib/domain/recurrence";
 import {
   daysUntil as domainDaysUntil,
@@ -31,8 +32,19 @@ import {
   type SandboxRole,
   type SandboxState,
 } from "./seed";
+import { fill, sandboxStrings, SANDBOX_BASE, SANDBOX_HOME, type SandboxStrings } from "./t";
 
-const STORAGE_KEY = "ged_sandbox_v1";
+/**
+ * One key per sandbox. The three sandboxes run in the same tab's storage, and
+ * a Romanian register under a German UI would be nonsense — so the language
+ * is part of the key, and the stored state carries its own locale as a second
+ * guard. The pre-locale key ("ged_sandbox_v1") is not read any more: a visitor
+ * still holding one simply gets a fresh seed, which the version bump would
+ * have forced anyway.
+ */
+function storageKey(locale: Locale): string {
+  return `ged_sandbox_v1_${locale}`;
+}
 
 // --- status ----------------------------------------------------------------
 //
@@ -97,6 +109,18 @@ export interface ObligationInput {
 
 interface SandboxApi {
   state: SandboxState;
+  /** Which sandbox this is — the only place the language is decided. */
+  locale: Locale;
+  /** The product's own translator, bound to this sandbox's language. */
+  t: (key: I18nKey | (string & {}), vars?: Record<string, string | number>) => string;
+  /** The sandbox's own copy (banner, roles, export preview, audit phrases). */
+  s: SandboxStrings;
+  /** This sandbox's route prefix: "/sandbox", "/de/sandbox" or "/en/sandbox". */
+  base: string;
+  /** A link inside this sandbox: href("/new") → "/de/sandbox/new". */
+  href: (path?: string) => string;
+  /** The landing page the chrome's "back to site" link returns to. */
+  homeHref: string;
   /** The member whose name mutations are attributed to, from the active role. */
   actorName: string;
   setRole: (role: SandboxRole) => void;
@@ -127,13 +151,21 @@ interface SandboxApi {
 
 const SandboxContext = createContext<SandboxApi | null>(null);
 
-const ACTOR_BY_ROLE: Record<SandboxRole, string> = {
-  ADMIN: "Andrei Pop",
-  MANAGER: "Elena Munteanu",
-  VIEWER: "Ioana Radu",
-};
+export function SandboxProvider({
+  locale,
+  children,
+}: {
+  locale: Locale;
+  children: ReactNode;
+}) {
+  // Bound per render from the prop, never read off a module-level singleton:
+  // Next serves /sandbox, /de/sandbox and /en/sandbox concurrently in one
+  // process (see the note in lib/i18n/index.ts).
+  const t = useMemo(() => createTranslator(locale), [locale]);
+  const s = useMemo(() => sandboxStrings(locale), [locale]);
+  const base = SANDBOX_BASE[locale];
+  const href = useCallback((path = "") => `${base}${path}`, [base]);
 
-export function SandboxProvider({ children }: { children: ReactNode }) {
   // Seeded in an effect, never in the initial render: the seed is relative to
   // "today" and sessionStorage is client-only, so doing it during render would
   // guarantee a hydration mismatch. `null` until mounted.
@@ -142,34 +174,42 @@ export function SandboxProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let loaded: SandboxState | null = null;
     try {
-      const raw = sessionStorage.getItem(STORAGE_KEY);
+      const raw = sessionStorage.getItem(storageKey(locale));
       if (raw) {
         const parsed = JSON.parse(raw) as SandboxState;
         // A seed written on a previous day has stale traffic-light offsets,
-        // and an older version has a different shape — reseed either way.
-        if (parsed.version === SANDBOX_VERSION && parsed.seededOn === new Date().toISOString().slice(0, 10)) {
+        // an older version has a different shape, and a state from another
+        // language must never be shown here — reseed in all three cases.
+        if (
+          parsed.version === SANDBOX_VERSION &&
+          parsed.locale === locale &&
+          parsed.seededOn === new Date().toISOString().slice(0, 10)
+        ) {
           loaded = parsed;
         }
       }
     } catch {
       // Private mode, blocked storage, corrupt JSON — fall through to a fresh seed.
     }
-    setState(loaded ?? buildSeed());
-  }, []);
+    setState(loaded ?? buildSeed(locale));
+  }, [locale]);
 
   useEffect(() => {
     if (!state) return;
     try {
-      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      sessionStorage.setItem(storageKey(locale), JSON.stringify(state));
     } catch {
       // Over quota or blocked: the sandbox still works for this page view.
     }
-  }, [state]);
+  }, [state, locale]);
 
   const api = useMemo<SandboxApi | null>(() => {
     if (!state) return null;
 
-    const actorName = ACTOR_BY_ROLE[state.role];
+    // Whoever the seed gives that role — so a German sandbox attributes its
+    // audit entries to Katrin Brandt, not to a name from the RO company.
+    const actorName =
+      state.members.find((m) => m.role === state.role)?.name ?? state.members[0]?.name ?? "—";
 
     function patchObligation(
       id: string,
@@ -224,6 +264,12 @@ export function SandboxProvider({ children }: { children: ReactNode }) {
 
     return {
       state,
+      locale,
+      t,
+      s,
+      base,
+      href,
+      homeHref: SANDBOX_HOME[locale],
       actorName,
       setRole: (role) => setState((prev) => (prev ? { ...prev, role } : prev)),
 
@@ -231,7 +277,7 @@ export function SandboxProvider({ children }: { children: ReactNode }) {
 
       areas: Array.from(
         new Set(state.obligations.map((o) => o.area).filter((a): a is string => !!a))
-      ).sort((a, b) => a.localeCompare(b, "ro")),
+      ).sort((a, b) => a.localeCompare(b, locale)),
 
       siteName: (id) => state.sites.find((s) => s.id === id)?.name ?? null,
 
@@ -243,13 +289,13 @@ export function SandboxProvider({ children }: { children: ReactNode }) {
       obligation: (id) => state.obligations.find((o) => o.id === id),
 
       createObligation: (input) => {
-        const created = makeObligation(input, "a creat obligația");
+        const created = makeObligation(input, s.audit.created);
         setState((prev) => (prev ? { ...prev, obligations: [created, ...prev.obligations] } : prev));
         return created.id;
       },
 
       updateObligation: (id, input) => {
-        patchObligation(id, (o) => withAudit({ ...o, ...fromInput(input) }, "a modificat obligația"));
+        patchObligation(id, (o) => withAudit({ ...o, ...fromInput(input) }, s.audit.updated));
       },
 
       renewObligation: (id, explicitValidUntil) => {
@@ -259,7 +305,7 @@ export function SandboxProvider({ children }: { children: ReactNode }) {
             : explicitValidUntil ?? o.validUntil;
           return withAudit(
             { ...o, validFrom: o.validUntil, issuedOn: o.validUntil, validUntil: next },
-            `a reînnoit obligația până la ${next}`
+            fill(s.audit.renewed, { date: next })
           );
         });
       },
@@ -287,7 +333,7 @@ export function SandboxProvider({ children }: { children: ReactNode }) {
                 },
               ],
             },
-            `a încărcat dovada „${fileName}”`
+            fill(s.audit.evidenceAdded, { name: fileName })
           )
         );
       },
@@ -304,7 +350,7 @@ export function SandboxProvider({ children }: { children: ReactNode }) {
                   : e
               ),
             },
-            `a actualizat valabilitatea din certificat (${validUntil})`
+            fill(s.audit.extractionApplied, { date: validUntil })
           )
         );
       },
@@ -318,7 +364,7 @@ export function SandboxProvider({ children }: { children: ReactNode }) {
           legalBasis: doc.legalBasis,
           createdAt,
           body: doc.body,
-          reviewTitle: reviewDue ? `Revizuire — ${doc.title}` : undefined,
+          reviewTitle: reviewDue ? fill(s.documentReviewTitle, { title: doc.title }) : undefined,
           reviewDue,
         };
 
@@ -326,22 +372,25 @@ export function SandboxProvider({ children }: { children: ReactNode }) {
           if (!prev) return prev;
           const obligations = prev.obligations.map((o) =>
             o.id === obligationId
-              ? withAudit({ ...o, documents: [...o.documents, saved] }, `a generat documentul „${doc.title}”`)
+              ? withAudit(
+                  { ...o, documents: [...o.documents, saved] },
+                  fill(s.audit.documentGenerated, { title: doc.title })
+                )
               : o
           );
 
           // The real generator spawns a review obligation that tracks the
-          // document's own next review date — that's the point of "salvează
-          // și urmărește revizuirea", so the sandbox does it too.
+          // document's own next review date — that's the point of the
+          // "save & track the review" button, so the sandbox does it too.
           if (reviewDue) {
             obligations.unshift(
               makeObligation(
                 {
                   type: "CUSTOM",
                   subjectType: "DOCUMENT",
-                  title: `Revizuire — ${doc.title}`,
+                  title: fill(s.documentReviewTitle, { title: doc.title }),
                   subjectLabel: doc.title,
-                  area: "SSM",
+                  area: s.safetyArea,
                   siteId: prev.sites[0]?.id ?? null,
                   ownerId: prev.members[0]?.id ?? null,
                   validFrom: createdAt,
@@ -349,7 +398,7 @@ export function SandboxProvider({ children }: { children: ReactNode }) {
                   recurrence: reviewRecurrence,
                   legalBasis: doc.legalBasis,
                 },
-                "a creat obligația de revizuire a documentului"
+                s.audit.reviewCreated
               )
             );
           }
@@ -363,13 +412,13 @@ export function SandboxProvider({ children }: { children: ReactNode }) {
       },
 
       importObligations: (rows) => {
-        const created = rows.map((r) => makeObligation(r, "a importat obligația dintr-un fișier"));
+        const created = rows.map((r) => makeObligation(r, s.audit.imported));
         setState((prev) => (prev ? { ...prev, obligations: [...created, ...prev.obligations] } : prev));
         return created.length;
       },
 
       confirmSetup: (rows, answers) => {
-        const created = rows.map((r) => makeObligation(r, "a adăugat obligația din catalogul legal"));
+        const created = rows.map((r) => makeObligation(r, s.audit.fromCatalogue));
         setState((prev) =>
           prev
             ? { ...prev, intakeAnswers: answers, obligations: [...created, ...prev.obligations] }
@@ -380,14 +429,14 @@ export function SandboxProvider({ children }: { children: ReactNode }) {
 
       reset: () => {
         try {
-          sessionStorage.removeItem(STORAGE_KEY);
+          sessionStorage.removeItem(storageKey(locale));
         } catch {
           // Nothing to clear — the fresh seed below is what matters.
         }
-        setState(buildSeed());
+        setState(buildSeed(locale));
       },
     };
-  }, [state]);
+  }, [state, locale, t, s, base, href]);
 
   if (!api) {
     // One paint before the seed lands. Deliberately plain: the chrome around

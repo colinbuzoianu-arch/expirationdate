@@ -5,6 +5,14 @@
 // closely enough that the sandbox pages read like the real ones, but with
 // plain string dates — this whole tree round-trips through sessionStorage,
 // and a Date would come back as a string anyway.
+//
+// This file holds the shared shapes, the date helpers, the Romanian world
+// (Metalica Vest SRL) and the generic builder. The German world — used by
+// both /de/sandbox and /en/sandbox — lives in seed.de.ts, which exports
+// plain data, so there is no import cycle back into here.
+
+import type { Locale } from "@/lib/i18n";
+import { buildDeWorld } from "./seed.de";
 
 export type SandboxRole = "ADMIN" | "MANAGER" | "VIEWER";
 
@@ -104,7 +112,8 @@ export interface SandboxObligation {
 
 export interface SandboxTenant {
   name: string;
-  country: "RO";
+  /** Drives the document templates and the register builder's catalogue. */
+  country: "RO" | "DE";
   expiringSoonDays: number;
   alertsEnabled: boolean;
   alertRecipient: string;
@@ -114,6 +123,9 @@ export interface SandboxState {
   /** Bumped whenever the seed shape changes, so a stale session reseeds. */
   version: number;
   seededOn: string;
+  /** Which sandbox wrote this state — a stored RO state must never be handed
+   *  to /de/sandbox, even if the storage key somehow matched. */
+  locale: Locale;
   tenant: SandboxTenant;
   role: SandboxRole;
   sites: SandboxSite[];
@@ -123,7 +135,9 @@ export interface SandboxState {
   intakeAnswers: Record<string, unknown> | null;
 }
 
-export const SANDBOX_VERSION = 1;
+/** Bumped whenever the seed shape changes, so a stale session reseeds.
+ *  2: the seed became locale-aware (RO + DE/EN worlds). */
+export const SANDBOX_VERSION = 2;
 
 // --- date helpers ----------------------------------------------------------
 
@@ -144,23 +158,23 @@ function stamp(days: number, hhmm: string, from?: Date): string {
 
 // --- the fictional company -------------------------------------------------
 
-const SITES: SandboxSite[] = [
+const RO_SITES: SandboxSite[] = [
   { id: "site-tm", name: "Hala Timișoara" },
   { id: "site-ar", name: "Depozit Arad" },
 ];
 
-const MEMBERS: SandboxMember[] = [
+const RO_MEMBERS: SandboxMember[] = [
   { id: "m-pop", name: "Andrei Pop", email: "andrei.pop@metalicavest.ro", role: "ADMIN" },
   { id: "m-mun", name: "Elena Munteanu", email: "elena.munteanu@metalicavest.ro", role: "MANAGER" },
   { id: "m-san", name: "Victor Sandu", email: "victor.sandu@metalicavest.ro", role: "MANAGER" },
   { id: "m-rad", name: "Ioana Radu", email: "ioana.radu@metalicavest.ro", role: "VIEWER" },
 ];
 
-// Each row: offset of validUntil from today. Negative = restant, 0..60 =
-// expiră curând (tenant threshold is 60), above = valabil. The spread is
+// Each row: offset of validUntil from today. Negative = overdue, 0..60 =
+// expiring soon (tenant threshold is 60), above = valid. The spread is
 // deliberate: a visitor should land on a register that has something red,
 // a healthy amber band, and a long green tail.
-interface SeedRow {
+export interface SeedRow {
   id: string;
   type: SandboxObligationType;
   subjectType: SandboxSubjectType;
@@ -176,7 +190,7 @@ interface SeedRow {
   window?: number;
 }
 
-const ROWS: SeedRow[] = [
+const RO_ROWS: SeedRow[] = [
   // --- restante (roșu) ---
   {
     id: "ob-01",
@@ -579,15 +593,25 @@ const ROWS: SeedRow[] = [
 // A handful of rows carry evidence, generated documents, audit trail and
 // alert history, so those sections aren't all empty on first look. Keyed by
 // obligation id; everything else gets an empty array.
-const EXTRAS: Record<
-  string,
-  {
-    evidence?: { fileName: string; uploadedDaysAgo: number; sha256: string }[];
-    documents?: { title: string; legalBasis: string; createdDaysAgo: number; body: string }[];
-    audit?: { daysAgo: number; hhmm: string; actor: string; summary: string }[];
-    alerts?: { daysAgo: number; hhmm: string; type: SandboxAlertEntry["type"]; sentTo: string }[];
-  }
-> = {
+export interface SeedExtras {
+  evidence?: { fileName: string; uploadedDaysAgo: number; sha256: string }[];
+  documents?: { title: string; legalBasis: string; createdDaysAgo: number; body: string }[];
+  audit?: { daysAgo: number; hhmm: string; actor: string; summary: string }[];
+  alerts?: { daysAgo: number; hhmm: string; type: SandboxAlertEntry["type"]; sentTo: string }[];
+}
+
+/** One fictional company, ready for buildWorld(). */
+export interface SandboxWorld {
+  /** Which sandbox this world is the seed for. */
+  locale: Locale;
+  tenant: SandboxTenant;
+  sites: SandboxSite[];
+  members: SandboxMember[];
+  rows: SeedRow[];
+  extras: Record<string, SeedExtras>;
+}
+
+const RO_EXTRAS: Record<string, SeedExtras> = {
   "ob-01": {
     evidence: [
       { fileName: "fisa-instruire-sudura-2025-05.pdf", uploadedDaysAgo: 205, sha256: "9f2c41ab77e0d3b5c1a8" },
@@ -739,9 +763,25 @@ oricărei deteriorări.
   },
 };
 
-export function buildSeed(now: Date = new Date()): SandboxState {
-  const obligations: SandboxObligation[] = ROWS.map((r) => {
-    const extras = EXTRAS[r.id] ?? {};
+export const RO_WORLD: SandboxWorld = {
+  locale: "ro",
+  tenant: {
+    name: "Metalica Vest SRL",
+    country: "RO",
+    expiringSoonDays: 60,
+    alertsEnabled: true,
+    alertRecipient: "ssm@metalicavest.ro",
+  },
+  sites: RO_SITES,
+  members: RO_MEMBERS,
+  rows: RO_ROWS,
+  extras: RO_EXTRAS,
+};
+
+/** Turns one world's rows into live state, with every date relative to `now`. */
+export function buildWorld(world: SandboxWorld, now: Date = new Date()): SandboxState {
+  const obligations: SandboxObligation[] = world.rows.map((r) => {
+    const extras = world.extras[r.id] ?? {};
     const validUntil = dayOffset(r.until, now);
     const validFrom = r.window ? dayOffset(r.until - r.window, now) : null;
 
@@ -760,8 +800,10 @@ export function buildSeed(now: Date = new Date()): SandboxState {
       recurrence: r.recurrence,
       legalBasis: r.legalBasis,
       // The seeded register is hand-written, not catalogue-derived, so the
-      // builder's first run proposes a full register and the visitor sees
-      // the whole feature rather than an "already covered" dead end.
+      // builder's first run proposes a full register and the visitor sees the
+      // whole feature rather than an "already covered" dead end. That holds
+      // for the German world too, even though its titles and legal bases are
+      // aligned with lib/catalogue/obligations-de.ts.
       catalogueId: null,
       evidence: (extras.evidence ?? []).map((e, i) => ({
         id: `${r.id}-ev-${i + 1}`,
@@ -794,19 +836,24 @@ export function buildSeed(now: Date = new Date()): SandboxState {
   return {
     version: SANDBOX_VERSION,
     seededOn: isoDay(now),
-    tenant: {
-      name: "Metalica Vest SRL",
-      country: "RO",
-      expiringSoonDays: 60,
-      alertsEnabled: true,
-      alertRecipient: "ssm@metalicavest.ro",
-    },
+    locale: world.locale,
+    tenant: world.tenant,
     role: "ADMIN",
-    sites: SITES,
-    members: MEMBERS,
+    sites: world.sites,
+    members: world.members,
     obligations,
-    // Null, not pre-answered: the register builder is one of the things
-    // worth trying, and it only shows its ten questions on a first run.
+    // Null, not pre-answered: the register builder is one of the things worth
+    // trying, and it only shows its ten questions on a first run.
     intakeAnswers: null,
   };
+}
+
+/**
+ * The seed for one sandbox. RO gets the Romanian company; DE and EN share the
+ * same German company — GED has no US/UK legal catalogue, and an English
+ * sandbox built on invented American law would be a lie — with only the
+ * human-readable text translated.
+ */
+export function buildSeed(locale: Locale, now: Date = new Date()): SandboxState {
+  return buildWorld(locale === "ro" ? RO_WORLD : buildDeWorld(locale), now);
 }

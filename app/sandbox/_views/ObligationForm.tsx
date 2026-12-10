@@ -11,7 +11,6 @@ import Link from "next/link";
 import { RECURRENCE_OPTIONS } from "@/lib/domain/recurrence";
 import { OBLIGATION_TYPES, SUBJECT_TYPES } from "@/lib/sandbox/seed";
 import { useSandbox, type ObligationInput } from "@/lib/sandbox/store";
-import { t } from "@/lib/sandbox/t";
 
 export interface FormDefaults {
   type?: ObligationInput["type"];
@@ -27,7 +26,7 @@ export interface FormDefaults {
   legalBasis?: string;
 }
 
-export function ObligationFormClient({
+export function ObligationForm({
   defaults = {},
   submitLabel,
   cancelHref,
@@ -38,7 +37,7 @@ export function ObligationFormClient({
   cancelHref: string;
   onSubmit: (input: ObligationInput) => void;
 }) {
-  const { state } = useSandbox();
+  const { state, t } = useSandbox();
 
   const [type, setType] = useState<ObligationInput["type"]>(defaults.type ?? "TRAINING");
   const [subjectType, setSubjectType] = useState<ObligationInput["subjectType"]>(
@@ -214,7 +213,7 @@ export function ObligationFormClient({
           value={legalBasis}
           onChange={(e) => setLegalBasis(e.target.value)}
           className="field-input"
-          placeholder="HG 1425/2006 art. 95–100"
+          placeholder={state.tenant.country === "DE" ? "ArbSchG § 12 Abs. 1" : "HG 1425/2006 art. 95–100"}
         />
       </div>
 
