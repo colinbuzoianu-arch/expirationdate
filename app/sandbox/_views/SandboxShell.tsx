@@ -15,6 +15,7 @@ import { SandboxProvider, useSandbox, can } from "@/lib/sandbox/store";
 import type { SandboxRole } from "@/lib/sandbox/seed";
 import { SANDBOX_BASE } from "@/lib/sandbox/t";
 import { AppShell, type NavItem } from "@/components/app/AppShell";
+import { unreadCount } from "@/lib/domain/notifications";
 
 const SANDBOX_LOCALES: Locale[] = ["ro", "de", "en"];
 const LOCALE_LABEL: Record<Locale, string> = { ro: "RO", de: "DE", en: "EN" };
@@ -42,11 +43,13 @@ function SandboxLangs({ current, label }: { current: Locale; label: string }) {
 const ROLES: SandboxRole[] = ["ADMIN", "MANAGER", "VIEWER"];
 
 function Chrome({ children }: { children: ReactNode }) {
-  const { state, rows, setRole, reset, t, s, locale, base, href, homeHref } = useSandbox();
+  const sb = useSandbox();
+  const { state, rows, setRole, reset, t, s, locale, base, href, homeHref } = sb;
   const router = useRouter();
   const role = state.role;
 
   const counts = countStatuses(rows, new Date(), state.tenant.expiringSoonDays);
+  const unread = unreadCount(sb.notifications());
 
   function onReset() {
     if (window.confirm(s.resetConfirm)) {
@@ -64,11 +67,19 @@ function Chrome({ children }: { children: ReactNode }) {
       badgeLabel: t("shell.overdueBadge", { count: counts.overdue }),
     },
     { href: href("/register"), label: t("nav.register"), icon: "register" },
+    ...(can(role, "obligation.update")
+      ? [{ href: href("/scan"), label: t("nav.scan"), icon: "scan" as const }]
+      : []),
+    { href: href("/subjects"), label: t("nav.subjects"), icon: "subjects" },
+    { href: href("/calendar"), label: t("nav.calendar"), icon: "calendar" },
     ...(can(role, "audit.export")
       ? [{ href: href("/export"), label: t("nav.auditReport"), icon: "report" as const }]
       : []),
     ...(can(role, "obligation.create")
       ? [{ href: href("/import"), label: t("nav.import"), icon: "import" as const }]
+      : []),
+    ...(can(role, "member.manage")
+      ? [{ href: href("/team"), label: t("nav.team"), icon: "team" as const }]
       : []),
     ...(can(role, "tenant.settings")
       ? [{ href: href("/settings"), label: t("nav.settings"), icon: "settings" as const }]
@@ -87,6 +98,12 @@ function Chrome({ children }: { children: ReactNode }) {
       nav={nav}
       navLabel={t("shell.navLabel")}
       moreLabel={t("shell.more")}
+      bell={{
+        href: href("/notifications"),
+        label: t("nav.notifications"),
+        count: unread,
+        countLabel: t("notif.badge", { count: unread }),
+      }}
       banner={
         <>
           <div className="demo-banner sandbox-banner">

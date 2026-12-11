@@ -23,13 +23,15 @@ import { CategoryChips, type CategoryChip } from "@/components/app/CategoryChips
 import { PageHeader } from "@/components/app/PageHeader";
 import { RegisterRows } from "@/components/app/RegisterRows";
 import { registerRowVM } from "@/components/app/vm";
+import { BulkBar } from "@/components/app/BulkBar";
 
 const PAGE_SIZE = 50;
 const STATUS_VALUES: readonly string[] = ["valid", "soon", "overdue", "action"];
 
 export function RegisterView() {
   const sp = useSearchParams();
-  const { state, rows, areas, t, s, locale, href } = useSandbox();
+  const sb = useSandbox();
+  const { state, rows, areas, t, s, locale, href } = sb;
   const now = new Date();
   const expiringSoonDays = state.tenant.expiringSoonDays;
 
@@ -40,9 +42,22 @@ export function RegisterView() {
   const q = sp.get("q") || undefined;
   const page = Number(sp.get("page") ?? "1") || 1;
   const added = sp.get("added");
+  const mine = sp.get("mine") === "1";
+  const subjectType = sp.get("subjectType") || undefined;
+  const subject = subjectType ? sp.get("subject") || undefined : undefined;
+  const myId = sb.me?.id;
+  const ownerOf = useMemo(
+    () => new Map(state.obligations.map((o) => [o.id, o.ownerId])),
+    [state.obligations]
+  );
+  const subjectTypeOf = useMemo(
+    () => new Map(state.obligations.map((o) => [o.id, o.subjectType as string])),
+    [state.obligations]
+  );
 
   const canCreate = can(state.role, "obligation.create");
   const canExportPdf = can(state.role, "audit.export");
+  const canBulk = can(state.role, "obligation.update");
 
   const registerBase = href("/register");
 
@@ -60,6 +75,8 @@ export function RegisterView() {
           return false;
         }
         if (area && row.area !== area) return false;
+        if (mine && ownerOf.get(row.id) !== myId) return false;
+        if (subject && (row.subjectLabel !== subject || subjectTypeOf.get(row.id) !== subjectType)) return false;
         if (status) {
           const rowStatus = statusFor(row.validUntil, now, expiringSoonDays);
           if (status === "action" ? rowStatus === "valid" : rowStatus !== status) return false;
@@ -73,14 +90,14 @@ export function RegisterView() {
     // `now` is a fresh Date each render; the dependency that matters is the
     // day it falls on, and the rows themselves.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rows, category, area, status, q, expiringSoonDays]);
+  }, [rows, category, area, status, q, expiringSoonDays, mine, myId, subject, subjectType, ownerOf, subjectTypeOf]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const pageRows = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
   function buildHref(updates: Record<string, string | undefined>): string {
     const params = new URLSearchParams();
-    for (const key of ["category", "area", "status", "q", "page"]) {
+    for (const key of ["category", "area", "status", "q", "page", "mine", "subjectType", "subject"]) {
       const v = sp.get(key);
       if (v) params.set(key, v);
     }
@@ -183,6 +200,9 @@ export function RegisterView() {
         searchValue={q}
         actions={
           <>
+            <Link href={href("/calendar")} className="btn btn-sm btn-ghost">
+              {t("nav.calendar")}
+            </Link>
             <button type="button" onClick={downloadCsv} className="btn btn-sm btn-ghost">
               {t("export.csv")}
             </button>
@@ -199,6 +219,32 @@ export function RegisterView() {
           </>
         }
       />
+
+      {subject && (
+        <div className="subj-banner">
+          <span>{t("register.subjectFilter", { subject })}</span>
+          <Link href={buildHref({ subjectType: undefined, subject: undefined, page: undefined })}>
+            {t("register.clearSubject")}
+          </Link>
+        </div>
+      )}
+
+      <div className="tabrow" role="group" aria-label={t("register.scopeLabel")}>
+        <Link
+          href={buildHref({ mine: undefined, page: undefined })}
+          className={"tab" + (!mine ? " on" : "")}
+          aria-current={!mine ? "true" : undefined}
+        >
+          {t("register.scope.all")}
+        </Link>
+        <Link
+          href={buildHref({ mine: "1", page: undefined })}
+          className={"tab" + (mine ? " on" : "")}
+          aria-current={mine ? "true" : undefined}
+        >
+          {t("register.scope.mine")}
+        </Link>
+      </div>
 
       <CategoryChips chips={chips} label={t("register.filterByCategory")} />
 
@@ -230,10 +276,43 @@ export function RegisterView() {
           )}
         </div>
 
+        {vmRows.length > 0 && canBulk && (
+          <BulkBar
+            group="sandbox-register"
+            locale={locale}
+            tenantId="sandbox"
+            members={state.members.map((m) => ({ id: m.id, label: m.name || m.email }))}
+            actions={{
+              renew: async (ids) => {
+                const { renewed, skippedNoRecurrence } = sb.renewMany(ids);
+                const parts = [plural(t, locale, "bulk.done.renewed", renewed)];
+                if (skippedNoRecurrence > 0) {
+                  parts.push(plural(t, locale, "bulk.done.skippedNoRecurrence", skippedNoRecurrence));
+                }
+                return { ok: true, message: parts.join(" ") };
+              },
+              reassign: async (ids, ownerId) => ({
+                ok: true,
+                message: plural(t, locale, "bulk.done.reassigned", sb.reassignMany(ids, ownerId)),
+              }),
+              attach: async () => ({ ok: false, error: t("error.generic") }),
+            }}
+            attachFile={async (ids, file) => ({
+              ok: true,
+              message: `${plural(t, locale, "bulk.done.attached", sb.attachToMany(ids, file.name))} ${s.evidenceSandboxNote}`,
+            })}
+          />
+        )}
+
         {vmRows.length === 0 ? (
           <p className="empty-filter">{t("emptyFilter.message")}</p>
         ) : (
-          <RegisterRows rows={vmRows} locale={locale} t={t} />
+          <RegisterRows
+            rows={vmRows}
+            locale={locale}
+            t={t}
+            selectGroup={canBulk ? "sandbox-register" : undefined}
+          />
         )}
       </section>
 
