@@ -65,6 +65,8 @@ export function ScanFlow({
   tenantId,
   candidates,
   actions,
+  uploadFile,
+  obligationHref = (id) => `/dashboard/obligations/${id}`,
 }: {
   locale: Locale;
   tenantId: string;
@@ -78,6 +80,15 @@ export function ScanFlow({
     apply: (evidenceId: string, fields: ExtractedFields) => Promise<Result<object>>;
     dismiss: (evidenceId: string, fields: ExtractedFields) => Promise<Result<object>>;
   };
+  /**
+   * Stands in for the storage upload — the sandbox, which keeps only the
+   * file's name. Returns what the attach step needs, or null on failure.
+   */
+  uploadFile?: (
+    obligationId: string,
+    file: File
+  ) => Promise<{ fileName: string; storagePath: string; sha256: string } | null>;
+  obligationHref?: (id: string) => string;
 }) {
   const t = createTranslator(locale);
   const [file, setFile] = useState<File | null>(null);
@@ -130,19 +141,25 @@ export function ScanFlow({
     setError(null);
     setStage({ name: "working", label: t("scan.uploading") });
 
-    const fileName = fileNameFor(file);
-    const storagePath = evidencePath(tenantId, chosen, crypto.randomUUID(), fileName);
-    const sha256 = await sha256Hex(file);
-    const { error: uploadError } = await createClient()
-      .storage.from(EVIDENCE_BUCKET)
-      .upload(storagePath, file, { contentType: file.type || undefined });
-    if (uploadError) {
+    let uploaded: { fileName: string; storagePath: string; sha256: string } | null;
+    if (uploadFile) {
+      uploaded = await uploadFile(chosen, file);
+    } else {
+      const fileName = fileNameFor(file);
+      const storagePath = evidencePath(tenantId, chosen, crypto.randomUUID(), fileName);
+      const sha256 = await sha256Hex(file);
+      const { error: uploadError } = await createClient()
+        .storage.from(EVIDENCE_BUCKET)
+        .upload(storagePath, file, { contentType: file.type || undefined });
+      uploaded = uploadError ? null : { fileName, storagePath, sha256 };
+    }
+    if (!uploaded) {
       setStage({ name: "pick" });
       setError(t("detail.evidenceUploadFailed"));
       return;
     }
 
-    const attached = await actions.attach(chosen, { fileName, storagePath, sha256 });
+    const attached = await actions.attach(chosen, uploaded);
     if (!attached.ok) {
       setStage({ name: "pick" });
       setError(attached.error);
@@ -176,7 +193,7 @@ export function ScanFlow({
     setStage({ name: "done", message: apply ? t("ocr.applySuccess") : t("scan.keptDate") });
   }
 
-  const obligationHref = chosen ? `/dashboard/obligations/${chosen}` : "#";
+  const chosenHref = chosen ? obligationHref(chosen) : "#";
   const fmt = (iso: string | null) => (iso ? formatDataDate(new Date(`${iso}T00:00:00Z`), locale) : "—");
 
   if (stage.name === "done" || stage.name === "attachedOnly") {
@@ -188,7 +205,7 @@ export function ScanFlow({
           </span>
           <p role="status">{stage.message}</p>
           <div className="scan-actions">
-            <Link href={obligationHref} className="btn btn-sm btn-ghost">
+            <Link href={chosenHref} className="btn btn-sm btn-ghost">
               {t("scan.openObligation")}
             </Link>
             <button type="button" className="btn btn-sm" onClick={reset}>

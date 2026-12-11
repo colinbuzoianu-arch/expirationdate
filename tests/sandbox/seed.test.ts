@@ -142,3 +142,20 @@ describe("the English sandbox specifically", () => {
     expect(en.tenant.name).toBe(de.tenant.name);
   });
 });
+
+describe("the seed for today's features", () => {
+  for (const locale of ["ro", "de", "en"] as const) {
+    it(`gives the first manager a recent hand-over from the admin (${locale})`, () => {
+      const state = buildSeed(locale);
+      const admin = state.members.find((m) => m.role === "ADMIN")!;
+      const manager = state.members.find((m) => m.role === "MANAGER")!;
+      const handOvers = state.obligations.flatMap((o) =>
+        o.audit.filter((a) => a.assignedTo === manager.id).map((a) => ({ o, a }))
+      );
+      expect(handOvers).toHaveLength(1);
+      expect(handOvers[0].a.actor).toBe(admin.name);
+      expect(handOvers[0].o.ownerId).toBe(manager.id);
+      expect(state.notifSeenAt).toBeNull();
+    });
+  }
+});

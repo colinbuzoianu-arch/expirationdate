@@ -26,8 +26,14 @@ import {
   type Status,
 } from "@/lib/domain/status";
 import {
+  buildNotifications,
+  lastSeenOrDefault,
+  type Notification,
+} from "@/lib/domain/notifications";
+import {
   buildSeed,
   SANDBOX_VERSION,
+  type SandboxMember,
   type SandboxAlertEntry,
   type SandboxDocument,
   type SandboxObligation,
@@ -154,6 +160,23 @@ interface SandboxApi {
   ) => void;
 
   updateSettings: (patch: { alertsEnabled?: boolean; alertRecipient?: string }) => void;
+
+  /** The member the visitor is "signed in" as: the first one with the active role. */
+  me: SandboxMember | undefined;
+
+  /** Team — the same rules as lib/data/members.ts: no self-edits, removal unassigns. */
+  inviteMember: (email: string, role: SandboxRole) => { ok: true } | { ok: false; error: string };
+  changeMemberRole: (memberId: string, role: SandboxRole) => void;
+  removeMember: (memberId: string) => number;
+
+  /** Bulk actions — the same results lib/data/bulk.ts returns. */
+  renewMany: (ids: string[]) => { renewed: number; skippedNoRecurrence: number };
+  reassignMany: (ids: string[], ownerId: string | null) => number;
+  attachToMany: (ids: string[], fileName: string) => number;
+
+  /** The bell, built by the same pure function the product uses. */
+  notifications: () => Notification[];
+  markNotificationsSeen: () => void;
   importObligations: (rows: ObligationInput[]) => number;
   confirmSetup: (rows: ObligationInput[], answers: Record<string, unknown>) => number;
   reset: () => void;
@@ -225,8 +248,12 @@ export function SandboxProvider({
 
     // Whoever the seed gives that role — so a German sandbox attributes its
     // audit entries to Katrin Brandt, not to a name from the RO company.
-    const actorName =
-      state.members.find((m) => m.role === state.role)?.name ?? state.members[0]?.name ?? "—";
+    const me = state.members.find((m) => m.role === state.role) ?? state.members[0];
+    const actorName = me?.name || me?.email || "—";
+    const nameOf = (id: string | null) => {
+      const m = state.members.find((x) => x.id === id);
+      return m ? m.name || m.email : "";
+    };
 
     function patchObligation(
       id: string,
@@ -364,7 +391,14 @@ export function SandboxProvider({
       },
 
       updateObligation: (id, input) => {
-        patchObligation(id, (o) => withAudit({ ...o, ...fromInput(input) }, s.audit.updated, "updated"));
+        patchObligation(id, (o) => {
+          const updated = withAudit({ ...o, ...fromInput(input) }, s.audit.updated, "updated");
+          // A new owner is also a hand-over — the bell tells the new owner.
+          if (input.ownerId && input.ownerId !== o.ownerId) {
+            updated.audit[updated.audit.length - 1].assignedTo = input.ownerId;
+          }
+          return updated;
+        });
       },
 
       renewObligation: (id, explicitValidUntil) => {
@@ -500,6 +534,162 @@ export function SandboxProvider({
         return created.length;
       },
 
+      me,
+
+      inviteMember: (rawEmail, role) => {
+        const email = rawEmail.trim().toLowerCase();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, error: t("team.error.email") };
+        if (state.members.some((m) => m.email.toLowerCase() === email)) {
+          return { ok: false, error: t("team.error.alreadyMember", { email }) };
+        }
+        setState((prev) =>
+          prev
+            ? { ...prev, members: [...prev.members, { id: newId("m"), name: "", email, role, pending: true }] }
+            : prev
+        );
+        return { ok: true };
+      },
+
+      changeMemberRole: (memberId, role) => {
+        if (memberId === me?.id) return;
+        setState((prev) =>
+          prev ? { ...prev, members: prev.members.map((m) => (m.id === memberId ? { ...m, role } : m)) } : prev
+        );
+      },
+
+      removeMember: (memberId) => {
+        if (memberId === me?.id) return 0;
+        const owned = state.obligations.filter((o) => o.ownerId === memberId).length;
+        setState((prev) =>
+          prev
+            ? {
+                ...prev,
+                members: prev.members.filter((m) => m.id !== memberId),
+                obligations: prev.obligations.map((o) =>
+                  o.ownerId === memberId ? withAudit({ ...o, ownerId: null }, s.audit.unassigned, "updated") : o
+                ),
+              }
+            : prev
+        );
+        return owned;
+      },
+
+      renewMany: (ids) => {
+        const chosen = state.obligations.filter((o) => ids.includes(o.id));
+        const renewable = new Set(chosen.filter((o) => o.recurrence).map((o) => o.id));
+        setState((prev) =>
+          prev
+            ? {
+                ...prev,
+                obligations: prev.obligations.map((o) => {
+                  if (!renewable.has(o.id) || !o.recurrence) return o;
+                  const next = nextCycle(o.validUntil, o.recurrence);
+                  return withAudit(
+                    { ...o, validFrom: o.validUntil, issuedOn: o.validUntil, validUntil: next },
+                    fill(s.audit.renewed, { date: next }),
+                    "renewed"
+                  );
+                }),
+              }
+            : prev
+        );
+        return { renewed: renewable.size, skippedNoRecurrence: chosen.length - renewable.size };
+      },
+
+      reassignMany: (ids, ownerId) => {
+        const changing = new Set(
+          state.obligations.filter((o) => ids.includes(o.id) && o.ownerId !== ownerId).map((o) => o.id)
+        );
+        setState((prev) =>
+          prev
+            ? {
+                ...prev,
+                obligations: prev.obligations.map((o) => {
+                  if (!changing.has(o.id)) return o;
+                  const next = withAudit(
+                    { ...o, ownerId },
+                    ownerId ? fill(s.audit.assigned, { name: nameOf(ownerId) }) : s.audit.unassigned,
+                    "updated"
+                  );
+                  if (ownerId) next.audit[next.audit.length - 1].assignedTo = ownerId;
+                  return next;
+                }),
+              }
+            : prev
+        );
+        return changing.size;
+      },
+
+      attachToMany: (ids, fileName) => {
+        const targets = new Set(state.obligations.filter((o) => ids.includes(o.id)).map((o) => o.id));
+        const uploadedAt = new Date().toISOString().slice(0, 10);
+        setState((prev) =>
+          prev
+            ? {
+                ...prev,
+                obligations: prev.obligations.map((o) =>
+                  targets.has(o.id)
+                    ? withAudit(
+                        {
+                          ...o,
+                          evidence: [
+                            ...o.evidence,
+                            {
+                              id: newId("ev"),
+                              fileName,
+                              uploadedAt,
+                              sha256: Math.random().toString(16).slice(2, 10) + Math.random().toString(16).slice(2, 14),
+                            },
+                          ],
+                        },
+                        fill(s.audit.evidenceAdded, { name: fileName }),
+                        "evidence"
+                      )
+                    : o
+                ),
+              }
+            : prev
+        );
+        return targets.size;
+      },
+
+      notifications: () => {
+        const now = new Date();
+        const pick = (o: SandboxObligation) => ({
+          id: o.id,
+          title: o.title,
+          type: o.type,
+          validUntil: asDate(o.validUntil),
+        });
+        const cutoff = now.getTime() - 14 * 86_400_000;
+        return buildNotifications({
+          mine: state.obligations.filter((o) => me && o.ownerId === me.id).map(pick),
+          unassigned: state.obligations.filter((o) => o.ownerId === null).map(pick),
+          isAdmin: state.role === "ADMIN",
+          lastSeen: lastSeenOrDefault(state.notifSeenAt ?? undefined, now),
+          now,
+          assignedToMe: state.obligations.flatMap((o) =>
+            me && o.ownerId === me.id
+              ? o.audit
+                  .filter((a) => a.assignedTo === me.id && a.actor !== actorName)
+                  .map((a) => ({
+                    obligationId: o.id,
+                    title: o.title,
+                    type: o.type,
+                    validUntil: asDate(o.validUntil),
+                    at: new Date(`${a.createdAt.replace(" ", "T")}:00Z`),
+                    actorName: a.actor,
+                  }))
+                  .filter((a) => a.at.getTime() >= cutoff)
+              : []
+          ),
+        });
+      },
+
+      markNotificationsSeen: () => {
+        setState((prev) => (prev ? { ...prev, notifSeenAt: new Date().toISOString() } : prev));
+      },
+
       reset: () => {
         try {
           sessionStorage.removeItem(storageKey(locale));
@@ -534,6 +724,7 @@ export type Permission =
   | "obligation.update"
   | "obligation.delete"
   | "tenant.settings"
+  | "member.manage"
   | "audit.export";
 
 const MATRIX: Record<SandboxRole, Permission[]> = {
@@ -544,6 +735,7 @@ const MATRIX: Record<SandboxRole, Permission[]> = {
     "obligation.update",
     "obligation.delete",
     "tenant.settings",
+    "member.manage",
     "audit.export",
   ],
   MANAGER: ["obligation.view", "obligation.export", "obligation.create", "obligation.update", "audit.export"],

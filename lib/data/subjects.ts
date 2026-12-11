@@ -19,13 +19,8 @@ export interface SubjectSummary {
   days: number;
 }
 
-export const SUBJECT_TYPE_ORDER: readonly SubjectType[] = [
-  "PERSON",
-  "ASSET",
-  "SITE",
-  "CHEMICAL",
-  "DOCUMENT",
-];
+export { SUBJECT_TYPE_ORDER } from "./subjects.constants";
+import { SUBJECT_TYPE_ORDER } from "./subjects.constants";
 
 /**
  * One grouped query, tenant-scoped. Sorted worst-first inside each type, so

@@ -92,6 +92,8 @@ const ro = {
     reviewCreated: "a creat obligația de revizuire a documentului",
     imported: "a importat obligația dintr-un fișier",
     fromCatalogue: "a adăugat obligația din catalogul legal",
+    assigned: "i-a atribuit obligația lui {name}",
+    unassigned: "a lăsat obligația fără responsabil",
   },
   documentReviewTitle: "Revizuire — {title}",
   /** The area a document's review obligation is filed under. */
@@ -101,6 +103,13 @@ const ro = {
   // (lib/catalogue/intake.ts) — fine for the EN sandbox, not for the other
   // two. Translated here only; the catalogue's own legal strings are never
   // touched. An empty table falls back to the option's own English label.
+  teamSandboxNote: "În sandbox nu se trimite niciun email — invitația apare doar în listă.",
+  calendarSandboxNote: "Cu un cont, aici primești două linkuri personale — obligațiile tale și tot registrul — pe care le adaugi cu un clic în Outlook, Google Calendar sau pe iPhone. În sandbox nu se generează linkuri.",
+  digestPreviewTitle: "Rezumatul de luni",
+  digestPreviewIntro: "Fiecare responsabil primește luni dimineața un singur email cu ce are de rezolvat. Alege o persoană ca să vezi emailul ei:",
+  digestPreviewFor: "Previzualizare pentru",
+  digestPreviewNone: "{name} nu are nimic de rezolvat — nu primește email luni.",
+
   countryLabels: {
     RO: "România",
     DE: "Germania",
@@ -199,9 +208,18 @@ const de: SandboxStrings = {
     reviewCreated: "hat die Überprüfungspflicht für das Dokument angelegt",
     imported: "hat die Pflicht aus einer Datei importiert",
     fromCatalogue: "hat die Pflicht aus dem Rechtskatalog hinzugefügt",
+    assigned: "hat die Pflicht {name} zugewiesen",
+    unassigned: "hat die verantwortliche Person entfernt",
   },
   documentReviewTitle: "Überprüfung — {title}",
   safetyArea: "Arbeitssicherheit",
+
+  teamSandboxNote: "In der Sandbox wird keine E-Mail verschickt – die Einladung erscheint nur in der Liste.",
+  calendarSandboxNote: "Mit einem Konto erhalten Sie hier zwei persönliche Links – Ihre Pflichten und das gesamte Register –, die Sie mit einem Klick in Outlook, Google Kalender oder auf dem iPhone abonnieren. In der Sandbox werden keine Links erzeugt.",
+  digestPreviewTitle: "Montagsübersicht",
+  digestPreviewIntro: "Jede verantwortliche Person erhält montagmorgens eine einzige E-Mail mit dem, was ansteht. Wählen Sie eine Person, um ihre E-Mail zu sehen:",
+  digestPreviewFor: "Vorschau für",
+  digestPreviewNone: "Für {name} steht nichts an – am Montag kommt keine E-Mail.",
 
   countryLabels: {
     RO: "Rumänien",
@@ -298,12 +316,21 @@ const en: SandboxStrings = {
     reviewCreated: "created the document's review obligation",
     imported: "imported the obligation from a file",
     fromCatalogue: "added the obligation from the legal catalogue",
+    assigned: "assigned the obligation to {name}",
+    unassigned: "removed the owner",
   },
   documentReviewTitle: "Review — {title}",
   safetyArea: "Safety",
 
   // Empty on purpose: lib/catalogue/intake.ts already carries English
   // labels, and the UI falls back to the option's own label.
+  teamSandboxNote: "No email is sent in the sandbox — the invitation only appears in the list.",
+  calendarSandboxNote: "With an account you get two personal links here — your obligations and the whole register — that you add to Outlook, Google Calendar or an iPhone in one click. The sandbox doesn't create links.",
+  digestPreviewTitle: "Monday summary",
+  digestPreviewIntro: "Every owner gets one email on Monday morning with what needs them. Pick a person to see theirs:",
+  digestPreviewFor: "Preview for",
+  digestPreviewNone: "{name} has nothing due — no email on Monday.",
+
   countryLabels: {},
   industryLabels: {},
 };

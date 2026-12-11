@@ -12,6 +12,7 @@
 // plain data, so there is no import cycle back into here.
 
 import type { ActivityKind } from "@/lib/domain/activity";
+import { fill, sandboxStrings } from "./t";
 import type { Locale } from "@/lib/i18n";
 import { buildDeWorld } from "./seed.de";
 
@@ -46,6 +47,8 @@ export interface SandboxMember {
   name: string;
   email: string;
   role: SandboxRole;
+  /** Invited in this session, not signed in yet — the team page's badge. */
+  pending?: boolean;
 }
 
 export interface SandboxEvidence {
@@ -81,6 +84,8 @@ export interface SandboxAuditEntry {
   summary: string;
   /** Which icon the activity feed shows. Absent on seeded rows → "other". */
   kind?: ActivityKind;
+  /** Set when this entry handed the obligation to someone: the bell's "assigned to you". */
+  assignedTo?: string;
 }
 
 export interface SandboxAlertEntry {
@@ -136,11 +141,14 @@ export interface SandboxState {
   obligations: SandboxObligation[];
   /** Answers from the register builder, once it has been run. */
   intakeAnswers: Record<string, unknown> | null;
+  /** When the notifications list was last opened in this session (ISO). */
+  notifSeenAt: string | null;
 }
 
 /** Bumped whenever the seed shape changes, so a stale session reseeds.
- *  2: the seed became locale-aware (RO + DE/EN worlds). */
-export const SANDBOX_VERSION = 3;
+ *  2: the seed became locale-aware (RO + DE/EN worlds).
+ *  4: team invites, the bell (assignments + seen time). */
+export const SANDBOX_VERSION = 4;
 
 // --- date helpers ----------------------------------------------------------
 
@@ -836,6 +844,25 @@ export function buildWorld(world: SandboxWorld, now: Date = new Date()): Sandbox
     };
   });
 
+  // One recent hand-over, so the bell has an "assigned to you" to show when
+  // the visitor switches to the manager role: the admin gave the first
+  // manager something two days ago.
+  const admin = world.members.find((m) => m.role === "ADMIN");
+  const manager = world.members.find((m) => m.role === "MANAGER");
+  const handedOver = manager
+    ? obligations.find((o) => o.ownerId === manager.id && o.validUntil > dayOffset(0, now))
+    : undefined;
+  if (admin && manager && handedOver) {
+    handedOver.audit.push({
+      id: `${handedOver.id}-au-assigned`,
+      createdAt: stamp(-2, "10:24", now),
+      actor: admin.name,
+      summary: fill(sandboxStrings(world.locale).audit.assigned, { name: manager.name }),
+      kind: "updated",
+      assignedTo: manager.id,
+    });
+  }
+
   return {
     version: SANDBOX_VERSION,
     seededOn: isoDay(now),
@@ -848,6 +875,7 @@ export function buildWorld(world: SandboxWorld, now: Date = new Date()): Sandbox
     // Null, not pre-answered: the register builder is one of the things worth
     // trying, and it only shows its ten questions on a first run.
     intakeAnswers: null,
+    notifSeenAt: null,
   };
 }
 

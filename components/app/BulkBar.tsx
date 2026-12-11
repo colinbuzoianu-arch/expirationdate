@@ -39,6 +39,7 @@ export function BulkBar({
   tenantId,
   members,
   actions,
+  attachFile,
 }: {
   group: string;
   locale: Locale;
@@ -52,6 +53,11 @@ export function BulkBar({
       input: { fileName: string; storagePath: string; sha256: string }
     ) => Promise<BulkResult>;
   };
+  /**
+   * Replaces the upload-then-attach path entirely — the sandbox, which has no
+   * storage and records only the file's name. The product never passes it.
+   */
+  attachFile?: (ids: string[], file: File) => Promise<BulkResult>;
 }) {
   const t = createTranslator(locale);
   const router = useRouter();
@@ -119,6 +125,12 @@ export function BulkBar({
     }
     if (file.size > MAX_SIZE_BYTES) {
       setMessage({ kind: "error", text: t("detail.evidenceTooLarge") });
+      return;
+    }
+
+    if (attachFile) {
+      const ids = selected;
+      run(() => attachFile(ids, file));
       return;
     }
 
