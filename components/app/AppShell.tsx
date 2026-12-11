@@ -15,12 +15,14 @@ import { useEffect, useRef, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  Bell,
   Boxes,
   CalendarDays,
   CircleDot,
   Ellipsis,
   Download,
   List,
+  ScanLine,
   Settings,
   Upload,
   Users,
@@ -31,6 +33,7 @@ import { TagGlyph } from "@/components/TagGlyph";
 export type NavIconKey =
   | "today"
   | "register"
+  | "scan"
   | "subjects"
   | "calendar"
   | "report"
@@ -41,6 +44,7 @@ export type NavIconKey =
 const NAV_ICONS: Record<NavIconKey, LucideIcon> = {
   today: CircleDot,
   register: List,
+  scan: ScanLine,
   subjects: Boxes,
   calendar: CalendarDays,
   report: Download,
@@ -82,6 +86,7 @@ export function AppShell({
   nav,
   navLabel,
   moreLabel,
+  bell,
   banner,
   footer,
   children,
@@ -96,6 +101,8 @@ export function AppShell({
   navLabel: string;
   /** The phone's overflow tab, shown when there are more than four items. */
   moreLabel: string;
+  /** Notifications: a row above the nav on a desk, an icon in the phone's top bar. */
+  bell?: { href: string; label: string; count: number; countLabel: string };
   /** Demo / sandbox banner and the role switcher, above the page content. */
   banner?: ReactNode;
   /** Back-to-site, sign-out, language switcher — the bottom of the sidebar. */
@@ -140,6 +147,23 @@ export function AppShell({
         </div>
 
         <nav className="app-nav" aria-label={navLabel}>
+          {bell && (
+            <Link
+              href={bell.href}
+              prefetch={false}
+              className={`app-bell-row${isActive(pathname, bell.href, rootHref) ? " on" : ""}`}
+              aria-current={isActive(pathname, bell.href, rootHref) ? "page" : undefined}
+              title={bell.label}
+            >
+              <Bell size={17} strokeWidth={1.8} aria-hidden="true" />
+              <span className="nl">{bell.label}</span>
+              {bell.count > 0 ? (
+                <span className="badge" aria-label={bell.countLabel}>
+                  {bell.count}
+                </span>
+              ) : null}
+            </Link>
+          )}
           {nav.map((item) => {
             const Icon = NAV_ICONS[item.icon];
             const on = isActive(pathname, item.href, rootHref);
@@ -184,6 +208,12 @@ export function AppShell({
           <TagGlyph color="var(--on-ink)" />
         </Link>
         <span className="nm">{tenantName}</span>
+        {bell && (
+          <Link href={bell.href} prefetch={false} className="app-top-bell" aria-label={bell.count > 0 ? `${bell.label} · ${bell.countLabel}` : bell.label}>
+            <Bell size={20} strokeWidth={1.8} aria-hidden="true" />
+            {bell.count > 0 ? <span className="dot" aria-hidden="true" /> : null}
+          </Link>
+        )}
       </header>
 
       <main className="app-main">

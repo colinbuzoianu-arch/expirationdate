@@ -7,6 +7,10 @@ import { listSites } from "@/lib/data/sites";
 import { createTranslator } from "@/lib/i18n";
 import { plural } from "@/lib/i18n/plural";
 import { AppShell, type NavItem } from "@/components/app/AppShell";
+import { cookies } from "next/headers";
+import { listNotifications } from "@/lib/data/notifications";
+import { lastSeenOrDefault, unreadCount } from "@/lib/domain/notifications";
+import { NOTIF_SEEN_COOKIE } from "@/lib/notifications/cookie";
 
 export const dynamic = "force-dynamic";
 
@@ -14,7 +18,19 @@ export default async function DashboardLayout({ children }: { children: ReactNod
   const ctx = await requireCtx();
   const t = createTranslator(ctx.locale);
 
-  const [sites, counts] = await Promise.all([listSites(ctx), countByStatus(ctx)]);
+  const now = new Date();
+  const lastSeen = lastSeenOrDefault(cookies().get(NOTIF_SEEN_COOKIE)?.value, now);
+  const [sites, counts, unread] = await Promise.all([
+    listSites(ctx),
+    countByStatus(ctx),
+    // The bell must never take the whole app down with it.
+    listNotifications(ctx, lastSeen, now)
+      .then(unreadCount)
+      .catch((err) => {
+        console.error("Notification count failed:", err);
+        return 0;
+      }),
+  ]);
 
   const canCreate = hasPermission(ctx, "obligation.create");
   const canExportAudit = hasPermission(ctx, "audit.export");
@@ -32,6 +48,10 @@ export default async function DashboardLayout({ children }: { children: ReactNod
       badgeLabel: t("shell.overdueBadge", { count: counts.overdue }),
     },
     { href: "/dashboard/register", label: t("nav.register"), icon: "register" },
+    // Third, so it is one of the phone's own tabs: it is the field task.
+    ...(hasPermission(ctx, "obligation.update") && !ctx.isDemo
+      ? [{ href: "/dashboard/scan", label: t("nav.scan"), icon: "scan" as const }]
+      : []),
     { href: "/dashboard/subjects", label: t("nav.subjects"), icon: "subjects" },
     { href: "/dashboard/calendar", label: t("nav.calendar"), icon: "calendar" },
     ...(canExportAudit
@@ -58,6 +78,12 @@ export default async function DashboardLayout({ children }: { children: ReactNod
       nav={nav}
       navLabel={t("shell.navLabel")}
       moreLabel={t("shell.more")}
+      bell={{
+        href: "/dashboard/notifications",
+        label: t("nav.notifications"),
+        count: unread,
+        countLabel: t("notif.badge", { count: unread }),
+      }}
       banner={
         ctx.isDemo ? (
           <div className="demo-banner">

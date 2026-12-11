@@ -744,3 +744,94 @@ footer{background:var(--ink);color:var(--on-ink-muted);padding:52px 0 40px;font-
 /* The tab bar (and its "More" sheet) above the bulk tray: they never overlap
    except while "More" is open, and then the menu must win. */
 .app-tabs{z-index:65}
+
+/* ===== Compliance trend in the status band ============================= */
+.band-trend{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;margin-top:8px}
+.band-trend.tr-up{color:#7FD6A1}
+.band-trend.tr-down{color:#F3A496}
+.band-trend.tr-same{color:var(--on-ink-muted)}
+
+/* ===== Notifications ==================================================== */
+.app-nav .app-bell-row{margin-bottom:8px;border-bottom:1px solid var(--line-ink);border-radius:10px 10px 0 0}
+.app-top-bell{margin-left:auto;position:relative;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;color:var(--on-ink)}
+.app-top-bell .dot{position:absolute;top:10px;right:11px;width:9px;height:9px;border-radius:50%;background:var(--overdue);box-shadow:0 0 0 2px var(--ink)}
+.app-top{padding-top:8px;padding-bottom:8px}
+.notif-list{list-style:none}
+.notif-row{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:center;padding:13px 20px;border-bottom:1px solid var(--line);color:inherit}
+.notif-list li:last-child .notif-row{border-bottom:none}
+.notif-row:hover{background:var(--row-hover)}
+.notif-row.new{background:#F4F8F3;box-shadow:inset 3px 0 0 var(--signal)}
+.notif-body{display:flex;flex-direction:column;gap:3px;min-width:0}
+.notif-tx{font-size:14px;font-weight:600;overflow-wrap:anywhere}
+.notif-at{font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--muted);display:flex;gap:8px;align-items:center}
+.notif-new{font-family:"IBM Plex Sans",sans-serif;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--signal)}
+@media (max-width:759px){
+  .notif-row{grid-template-columns:34px minmax(0,1fr);padding:13px 16px}
+  .notif-row .chip-st{grid-column:2;justify-self:start}
+}
+
+/* ===== Month calendar =================================================== */
+.sec-title{font-family:"Archivo";font-size:20px;font-weight:700;margin-top:10px}
+.month-h{align-items:center}
+.month-nav{display:flex;align-items:center;gap:8px}
+.month-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.month-wd{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:9px 10px;background:var(--row-hover);border-bottom:1px solid var(--line)}
+.month-day{min-height:104px;padding:7px 7px 9px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:4px;min-width:0}
+.month-day:nth-child(7n){border-right:none}
+.month-day.out{background:#F7F8F5}
+.month-day.out .month-num{color:#A3ABA5}
+.month-num{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--muted);align-self:flex-end;width:24px;height:24px;display:grid;place-items:center;border-radius:50%}
+.month-day.today .month-num{background:var(--signal);color:#fff;font-weight:600}
+.month-ev{display:block;font-size:11.5px;font-weight:600;line-height:1.25;padding:3px 6px;border-radius:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ev-overdue{background:var(--overdue-bg);color:var(--overdue-ink)}
+.ev-soon{background:var(--soon-bg);color:var(--soon-ink)}
+.ev-valid{background:var(--valid-bg);color:var(--valid-ink)}
+.month-more{font-size:11px;color:var(--muted);padding-left:6px}
+.month-agenda{display:none}
+.month-empty-desk{border-top:1px solid var(--line)}
+@media (max-width:759px){
+  .month-grid,.month-empty-desk{display:none}
+  .month-agenda{display:flex;flex-direction:column}
+  .agenda-day{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+  .agenda-day:last-child{border-bottom:none}
+  .agenda-day.today .agenda-date{color:var(--signal)}
+  .agenda-date{font-size:13px;font-weight:700}
+  .agenda-day .month-ev{font-size:13.5px;padding:8px 10px;white-space:normal;min-height:36px;display:flex;align-items:center}
+}
+
+/* ===== Scan ============================================================== */
+.scan-photo{display:flex;flex-direction:column;align-items:flex-start;gap:14px}
+.scan-camera{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 20px;cursor:pointer}
+.scan-preview{max-width:100%;max-height:260px;border-radius:12px;border:1px solid var(--line);object-fit:contain;background:var(--paper-2)}
+.scan-file{font-family:"IBM Plex Mono",monospace;font-size:13px}
+.scan-search{display:flex;align-items:center;gap:8px;padding:12px 20px;border-bottom:1px solid var(--line);color:var(--muted)}
+.scan-list{list-style:none;max-height:420px;overflow-y:auto}
+.scan-opt{display:grid;grid-template-columns:22px minmax(0,1fr) 10px;gap:12px;align-items:center;padding:12px 20px;border-bottom:1px solid var(--line);cursor:pointer;min-height:56px}
+.scan-list li:last-child .scan-opt{border-bottom:none}
+.scan-opt.on{background:#F4F8F3;box-shadow:inset 3px 0 0 var(--signal)}
+.scan-opt input{width:18px;height:18px;accent-color:var(--signal)}
+.scan-opt-body{display:flex;flex-direction:column;min-width:0}
+.scan-opt-nm{font-weight:600;font-size:14px;overflow-wrap:anywhere}
+.scan-opt-sub{font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}
+.scan-dot{width:10px;height:10px;border-radius:50%}
+.scan-dot.d-overdue{background:var(--overdue)}
+.scan-dot.d-soon{background:var(--soon)}
+.scan-dot.d-valid{background:var(--signal-bright)}
+.scan-go{display:flex;justify-content:flex-end}
+.scan-go .btn{min-height:48px;padding:0 24px}
+.scan-go .btn:disabled{opacity:.5;cursor:default}
+.scan-review{display:flex;flex-direction:column;gap:14px}
+.scan-fields{display:grid;grid-template-columns:auto 1fr;gap:8px 18px;align-items:baseline}
+.scan-fields dt{font-size:13px;color:var(--muted)}
+.scan-fields dd.big{font-size:22px;font-weight:600}
+.scan-conf{font-size:13px;color:var(--muted)}
+.scan-actions{display:flex;flex-wrap:wrap;gap:8px}
+.scan-done{display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;padding:32px 20px}
+.scan-done-ic{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--valid-bg);color:var(--valid-ink)}
+.scan-done-ic.warn{background:var(--soon-bg);color:var(--soon-ink)}
+@media (max-width:759px){
+  .scan-camera{width:100%;justify-content:center}
+  .scan-go .btn{width:100%}
+  .scan-actions .btn-sm{flex:1 0 100%;justify-content:center}
+  .scan-opt{padding:12px 16px}
+}
