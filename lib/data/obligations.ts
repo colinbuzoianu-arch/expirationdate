@@ -353,3 +353,25 @@ export async function removeObligation(ctx: Ctx, id: string) {
     })
   );
 }
+
+/**
+ * Everything expiring in [from, to) — the in-app month calendar. Tenant-
+ * scoped, optionally only one owner's ("Ale mele"), on the same
+ * (tenantId, validUntil) index as the register.
+ */
+export async function listObligationsInRange(
+  ctx: Ctx,
+  from: Date,
+  to: Date,
+  ownerId?: string
+) {
+  return db.obligation.findMany({
+    where: {
+      tenantId: ctx.tenantId,
+      validUntil: { gte: from, lt: to },
+      ...(ownerId ? { ownerId } : {}),
+    },
+    select: { id: true, title: true, type: true, validUntil: true },
+    orderBy: [{ validUntil: "asc" }, { title: "asc" }],
+  });
+}

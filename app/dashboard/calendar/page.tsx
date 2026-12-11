@@ -12,6 +12,13 @@ import { createTranslator } from "@/lib/i18n";
 import { PageHeader } from "@/components/app/PageHeader";
 import { CopyField } from "@/components/app/CopyField";
 import { resetCalendarLinksAction } from "./actions";
+import Link from "next/link";
+import { listObligationsInRange } from "@/lib/data/obligations";
+import { dayKey, gridDays, monthKey, monthOf, monthRange, parseMonth, shiftMonth, type MonthRef } from "@/lib/domain/month";
+import { deriveStatus } from "@/lib/domain/status";
+import { snapshotDay } from "@/lib/domain/trend";
+import { LOCALE_TAG } from "@/lib/i18n/plural";
+import { MonthCalendar, type CalendarDayVM } from "@/components/app/MonthCalendar";
 
 export const dynamic = "force-dynamic";
 
@@ -30,11 +37,59 @@ function links(httpsUrl: string, name: string) {
 export default async function CalendarPage({
   searchParams,
 }: {
-  searchParams: { notice?: string; error?: string };
+  searchParams: { notice?: string; error?: string; month?: string; mine?: string };
 }) {
   const ctx = await requireCtx();
   const t = createTranslator(ctx.locale);
   const secret = process.env.CRON_SECRET;
+  const now = new Date();
+
+  // --- The month view ---------------------------------------------------
+  const todayKey = snapshotDay(now); // the Romanian calendar date
+  const thisMonth: MonthRef = parseMonth(todayKey.slice(0, 7)) ?? monthOf(now);
+  const month = parseMonth(searchParams.month) ?? thisMonth;
+  const mine = searchParams.mine === "1";
+  const { from, to } = monthRange(month);
+  const grid = gridDays(month);
+  const rows = await listObligationsInRange(
+    ctx,
+    grid[0],
+    new Date(grid[grid.length - 1].getTime() + 86_400_000),
+    mine ? ctx.userId : undefined
+  );
+
+  const tag = LOCALE_TAG[ctx.locale];
+  const cap = (x: string) => x.charAt(0).toLocaleUpperCase(tag) + x.slice(1);
+  const fmt = (opts: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(tag, { timeZone: "UTC", ...opts });
+  const weekdayFmt = fmt({ weekday: "short" });
+  const longFmt = fmt({ weekday: "long", day: "numeric", month: "long" });
+  const monday = Date.UTC(2026, 0, 5); // any Monday
+  const weekdays = Array.from({ length: 7 }, (_, i) => cap(weekdayFmt.format(new Date(monday + i * 86_400_000))));
+
+  const byDay = new Map<string, typeof rows>();
+  for (const r of rows) {
+    const k = dayKey(r.validUntil);
+    byDay.set(k, [...(byDay.get(k) ?? []), r]);
+  }
+  const days: CalendarDayVM[] = grid.map((d) => ({
+    key: dayKey(d),
+    dayNumber: d.getUTCDate(),
+    longLabel: cap(longFmt.format(d)),
+    inMonth: d >= from && d < to,
+    isToday: dayKey(d) === todayKey,
+    entries: (byDay.get(dayKey(d)) ?? []).map((r) => ({
+      id: r.id,
+      href: `/dashboard/obligations/${r.id}`,
+      title: r.title,
+      status: deriveStatus(r.validUntil, now, ctx.expiringSoonDays),
+    })),
+  }));
+
+  const hrefFor = (m: MonthRef, isMine = mine) => {
+    const p = new URLSearchParams({ month: monthKey(m) });
+    if (isMine) p.set("mine", "1");
+    return `/dashboard/calendar?${p.toString()}`;
+  };
 
   let nonce: string | null = null;
   if (secret) {
@@ -65,10 +120,32 @@ export default async function CalendarPage({
   return (
     <>
       <PageHeader title={t("calendar.title")} searchPlaceholder="" />
-      <p className="pg-intro">{t("calendar.intro")}</p>
 
       {searchParams.error && <p className="alert-error">{searchParams.error}</p>}
       {searchParams.notice && <p className="alert-info">{searchParams.notice}</p>}
+
+      <div className="tabrow" role="group" aria-label={t("register.scopeLabel")}>
+        <Link href={hrefFor(month, false)} className={"tab" + (!mine ? " on" : "")} aria-current={!mine ? "true" : undefined}>
+          {t("register.scope.all")}
+        </Link>
+        <Link href={hrefFor(month, true)} className={"tab" + (mine ? " on" : "")} aria-current={mine ? "true" : undefined}>
+          {t("register.scope.mine")}
+        </Link>
+      </div>
+
+      <MonthCalendar
+        title={cap(fmt({ month: "long", year: "numeric" }).format(from))}
+        weekdays={weekdays}
+        days={days}
+        prev={{ href: hrefFor(shiftMonth(month, -1)), label: t("calendar.month.prev") }}
+        next={{ href: hrefFor(shiftMonth(month, 1)), label: t("calendar.month.next") }}
+        today={monthKey(month) === monthKey(thisMonth) ? null : { href: hrefFor(thisMonth), label: t("nav.today") }}
+        moreLabel={(count) => t("calendar.month.more", { count })}
+        emptyLabel={t("calendar.month.empty")}
+      />
+
+      <h2 className="sec-title">{t("calendar.subscribeTitle")}</h2>
+      <p className="pg-intro">{t("calendar.intro")}</p>
 
       {!feeds ? (
         <section className="card">
