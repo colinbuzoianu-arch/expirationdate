@@ -13,6 +13,8 @@ import {
   ScanLine,
   Trash2,
   Upload,
+  Users,
+  CalendarCheck,
   type LucideIcon,
 } from "lucide-react";
 
@@ -30,6 +32,8 @@ const ICONS: Record<ActivityIcon, LucideIcon> = {
   document: FileText,
   alert: Mail,
   settings: Settings,
+  team: Users,
+  digest: CalendarCheck,
   other: Check,
 };
 
@@ -43,6 +47,8 @@ const TONE: Record<ActivityIcon, string> = {
   document: "t-neutral",
   alert: "t-soon",
   settings: "t-neutral",
+  team: "t-neutral",
+  digest: "t-neutral",
   other: "t-neutral",
 };
 

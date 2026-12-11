@@ -19,6 +19,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
   const canCreate = hasPermission(ctx, "obligation.create");
   const canExportAudit = hasPermission(ctx, "audit.export");
   const canManageSettings = hasPermission(ctx, "tenant.settings");
+  const canManageTeam = hasPermission(ctx, "member.manage");
 
   // Only what exists gets a nav item, and only what this role may open —
   // which is also what caps the phone's bottom tab bar at four.
@@ -31,11 +32,15 @@ export default async function DashboardLayout({ children }: { children: ReactNod
       badgeLabel: t("shell.overdueBadge", { count: counts.overdue }),
     },
     { href: "/dashboard/register", label: t("nav.register"), icon: "register" },
+    { href: "/dashboard/subjects", label: t("nav.subjects"), icon: "subjects" },
     ...(canExportAudit
       ? [{ href: "/dashboard/export/pdf", label: t("nav.auditReport"), icon: "report" as const }]
       : []),
     ...(canCreate && !ctx.isDemo
       ? [{ href: "/dashboard/import", label: t("nav.import"), icon: "import" as const }]
+      : []),
+    ...(canManageTeam
+      ? [{ href: "/dashboard/team", label: t("nav.team"), icon: "team" as const }]
       : []),
     ...(canManageSettings
       ? [{ href: "/dashboard/settings", label: t("nav.settings"), icon: "settings" as const }]

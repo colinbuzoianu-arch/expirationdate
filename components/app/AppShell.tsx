@@ -15,22 +15,33 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  Boxes,
   CircleDot,
   Download,
   List,
   Settings,
   Upload,
+  Users,
   type LucideIcon,
 } from "lucide-react";
 import { TagGlyph } from "@/components/TagGlyph";
 
-export type NavIconKey = "today" | "register" | "report" | "import" | "settings";
+export type NavIconKey =
+  | "today"
+  | "register"
+  | "subjects"
+  | "report"
+  | "import"
+  | "team"
+  | "settings";
 
 const NAV_ICONS: Record<NavIconKey, LucideIcon> = {
   today: CircleDot,
   register: List,
+  subjects: Boxes,
   report: Download,
   import: Upload,
+  team: Users,
   settings: Settings,
 };
 

@@ -13,6 +13,8 @@ export type ActivityKind =
   | "document"
   | "alert"
   | "settings"
+  | "team"
+  | "digest"
   | "other";
 
 /** AuditLog.action → kind. Anything unmapped is "other". */
@@ -25,6 +27,10 @@ export const KIND_BY_ACTION: Record<string, ActivityKind> = {
   "evidence.uploaded": "evidence",
   "document.generated": "document",
   "tenant.settings_updated": "settings",
+  "member.invited": "team",
+  "member.role_changed": "team",
+  "member.removed": "team",
+  "digest.sent": "digest",
 };
 
 export function kindForAction(action: string): ActivityKind {
