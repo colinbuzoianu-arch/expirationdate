@@ -24,6 +24,9 @@ import { CategoryChips, type CategoryChip } from "@/components/app/CategoryChips
 import { PageHeader } from "@/components/app/PageHeader";
 import { RegisterRows } from "@/components/app/RegisterRows";
 import { registerRowVM } from "@/components/app/vm";
+import { BulkBar } from "@/components/app/BulkBar";
+import { listMembers } from "@/lib/data/tenants";
+import { bulkEvidenceAction, bulkReassignAction, bulkRenewAction } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -91,6 +94,9 @@ export default async function RegisterPage({ searchParams }: { searchParams: Sea
 
   const total = counts.valid + counts.soon + counts.overdue;
   const canCreate = hasPermission(ctx, "obligation.create");
+  // Bulk actions are edits: editors only, and never on the read-only demo.
+  const canBulk = hasPermission(ctx, "obligation.update") && !ctx.isDemo;
+  const members = canBulk ? await listMembers(ctx) : [];
   const canExportPdf = hasPermission(ctx, "audit.export");
   const added = param(searchParams, "added");
 
@@ -174,6 +180,9 @@ export default async function RegisterPage({ searchParams }: { searchParams: Sea
         searchValue={q}
         actions={
           <>
+            <Link href="/dashboard/calendar" className="btn btn-sm btn-ghost">
+              {t("nav.calendar")}
+            </Link>
             <a href="/dashboard/export/csv" className="btn btn-sm btn-ghost">
               {t("export.csv")}
             </a>
@@ -249,10 +258,25 @@ export default async function RegisterPage({ searchParams }: { searchParams: Sea
           )}
         </div>
 
+        {rows.length > 0 && canBulk && (
+          <BulkBar
+            group="register"
+            locale={ctx.locale}
+            tenantId={ctx.tenantId}
+            members={members.map((m) => ({ id: m.id, label: m.name ?? m.email }))}
+            actions={{ renew: bulkRenewAction, reassign: bulkReassignAction, attach: bulkEvidenceAction }}
+          />
+        )}
+
         {rows.length === 0 ? (
           <p className="empty-filter">{t("emptyFilter.message")}</p>
         ) : (
-          <RegisterRows rows={rows} locale={ctx.locale} t={t} />
+          <RegisterRows
+            rows={rows}
+            locale={ctx.locale}
+            t={t}
+            selectGroup={canBulk ? "register" : undefined}
+          />
         )}
       </section>
 

@@ -24,14 +24,33 @@ export interface RegisterRowVM {
   evidenceCount: number;
 }
 
+/**
+ * The selection checkbox for bulk actions. Plain markup — BulkBar, a client
+ * component, finds these by their data-bulk group and does the rest.
+ */
+function SelectBox({ group, row, t }: { group: string; row: RegisterRowVM; t: Translate }) {
+  return (
+    <input
+      type="checkbox"
+      className="sel-box"
+      data-bulk={group}
+      value={row.id}
+      aria-label={t("bulk.selectRow", { title: row.title })}
+    />
+  );
+}
+
 export function RegisterRows({
   rows,
   locale,
   t,
+  selectGroup,
 }: {
   rows: RegisterRowVM[];
   locale: Locale;
   t: Translate;
+  /** When set, every row gets a checkbox for the bulk actions (editors only). */
+  selectGroup?: string;
 }) {
   return (
     <>
@@ -39,6 +58,11 @@ export function RegisterRows({
         <table className="reg">
           <thead>
             <tr>
+              {selectGroup && (
+                <th className="sel-col">
+                  <span className="sr-only">{t("bulk.label")}</span>
+                </th>
+              )}
               <th>{t("table.obligation")}</th>
               <th>{t("table.site")}</th>
               <th>{t("table.owner")}</th>
@@ -50,6 +74,11 @@ export function RegisterRows({
           <tbody>
             {rows.map((row) => (
               <tr key={row.id}>
+                {selectGroup && (
+                  <td className="sel-col">
+                    <SelectBox group={selectGroup} row={row} t={t} />
+                  </td>
+                )}
                 <td>
                   <Link href={row.href} className="reg-ob">
                     <ObligationTile type={row.type} status={row.status} size="sm" />
@@ -80,7 +109,8 @@ export function RegisterRows({
       </div>
 
       <div className="reg-cards">
-        {rows.map((row) => (
+        {rows.map((row) => {
+          const card = (
           <Link
             href={row.href}
             key={row.id}
@@ -99,7 +129,17 @@ export function RegisterRows({
               <StatusChip status={row.status} days={row.days} locale={locale} t={t} />
             </span>
           </Link>
-        ))}
+          );
+          if (!selectGroup) return card;
+          return (
+            <div key={row.id} className="reg-card-sel">
+              <label className="sel-cell">
+                <SelectBox group={selectGroup} row={row} t={t} />
+              </label>
+              {card}
+            </div>
+          );
+        })}
       </div>
     </>
   );

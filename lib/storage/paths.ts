@@ -16,3 +16,14 @@ export function evidencePath(
   const safe = filename.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 100);
   return `tenants/${tenantId}/obligations/${obligationId}/${fileId}-${safe}`;
 }
+
+/**
+ * One file shared by several obligations — the bulk "attach to all" in the
+ * register: tenants/{tenantId}/shared/{fileId}-{filename}. Still inside the
+ * tenant's folder, so the storage policies (keyed on the second path
+ * segment) treat it exactly like any other evidence file of this tenant.
+ */
+export function sharedEvidencePath(tenantId: string, fileId: string, filename: string): string {
+  const safe = filename.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 100);
+  return `tenants/${tenantId}/shared/${fileId}-${safe}`;
+}
