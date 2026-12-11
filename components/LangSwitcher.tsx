@@ -17,7 +17,14 @@ function pathForLocale(pathname: string, target: Locale): string {
   return "/" + next.join("/");
 }
 
-export function LangSwitcher({ current }: { current: Locale }) {
+export function LangSwitcher({
+  current,
+  variant = "light",
+}: {
+  current: Locale;
+  /** "dark" for the footer, which sits on --ink. */
+  variant?: "light" | "dark";
+}) {
   const pathname = usePathname();
   const router = useRouter();
 
@@ -28,10 +35,10 @@ export function LangSwitcher({ current }: { current: Locale }) {
   }
 
   return (
-    <span className="langs" role="group" aria-label="Language">
+    <span className={variant === "dark" ? "langs langs-dark" : "langs"} role="group" aria-label="Language">
       {LOCALES.map((l, i) => (
-        <span key={l}>
-          {i > 0 && " · "}
+        <span key={l} className="lang-item">
+          {i > 0 && <span aria-hidden="true">·</span>}
           <button
             type="button"
             onClick={() => switchTo(l)}

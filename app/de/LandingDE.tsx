@@ -847,6 +847,7 @@ export default function LandingDE() {
           <div className="foot-bottom">
             <span>© 2026 Verumsell SRL · Timișoara, Rumänien</span>
             <span className="mono">getexpirationdate.com</span>
+            <LangSwitcher current="de" variant="dark" />
           </div>
         </div>
       </footer>

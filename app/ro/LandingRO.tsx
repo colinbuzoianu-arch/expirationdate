@@ -840,6 +840,7 @@ export default function LandingRO() {
           <div className="foot-bottom">
             <span>© 2026 Verumsell SRL · Timișoara, România</span>
             <span className="mono">getexpirationdate.com</span>
+            <LangSwitcher current="ro" variant="dark" />
           </div>
         </div>
       </footer>
