@@ -1,0 +1,46 @@
+// Which language a first-time visitor to "/" should land on. Pure functions so
+// the rule can be unit-tested without a request object; middleware.ts only
+// pulls the two inputs (cookie, IP country) out of the request.
+//
+// The rule, in order:
+//   1. An explicit choice (the NEXT_LOCALE cookie the language switcher sets)
+//      always wins, in both directions — a Romanian visitor who picked English
+//      keeps English.
+//   2. Otherwise the IP country: Romania → ro; DACH (DE, AT, CH, LI) → de.
+//   3. Everyone else — and unknown country — gets English. The browser's
+//      Accept-Language is deliberately NOT consulted: a visitor in the US with a
+//      German phone should still see the English site.
+//
+// Kept free of the translation tables (lib/i18n/index.ts) because middleware
+// runs on the edge and shouldn't bundle every string in three languages.
+
+export type SiteLocale = "en" | "ro" | "de";
+
+export const SITE_LOCALES = ["en", "ro", "de"] as const satisfies readonly SiteLocale[];
+export const DEFAULT_SITE_LOCALE: SiteLocale = "en";
+export const LOCALE_COOKIE = "NEXT_LOCALE";
+
+export const COUNTRY_TO_LOCALE: Readonly<Record<string, SiteLocale>> = {
+  RO: "ro",
+  DE: "de",
+  AT: "de",
+  CH: "de",
+  LI: "de",
+};
+
+export function isSiteLocale(v: string | null | undefined): v is SiteLocale {
+  return !!v && (SITE_LOCALES as readonly string[]).includes(v);
+}
+
+export function localeForCountry(country: string | null | undefined): SiteLocale {
+  if (!country) return DEFAULT_SITE_LOCALE;
+  return COUNTRY_TO_LOCALE[country.trim().toUpperCase()] ?? DEFAULT_SITE_LOCALE;
+}
+
+export function detectSiteLocale(input: {
+  cookie?: string | null;
+  country?: string | null;
+}): SiteLocale {
+  if (isSiteLocale(input.cookie)) return input.cookie;
+  return localeForCountry(input.country);
+}
