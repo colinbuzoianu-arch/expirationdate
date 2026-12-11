@@ -11,12 +11,14 @@
 // itself from usePathname rather than being told which item is active —
 // that's the one thing a server layout genuinely can't know.
 
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Boxes,
+  CalendarDays,
   CircleDot,
+  Ellipsis,
   Download,
   List,
   Settings,
@@ -30,6 +32,7 @@ export type NavIconKey =
   | "today"
   | "register"
   | "subjects"
+  | "calendar"
   | "report"
   | "import"
   | "team"
@@ -39,6 +42,7 @@ const NAV_ICONS: Record<NavIconKey, LucideIcon> = {
   today: CircleDot,
   register: List,
   subjects: Boxes,
+  calendar: CalendarDays,
   report: Download,
   import: Upload,
   team: Users,
@@ -77,6 +81,7 @@ export function AppShell({
   roleLabel,
   nav,
   navLabel,
+  moreLabel,
   banner,
   footer,
   children,
@@ -89,6 +94,8 @@ export function AppShell({
   roleLabel: string;
   nav: NavItem[];
   navLabel: string;
+  /** The phone's overflow tab, shown when there are more than four items. */
+  moreLabel: string;
   /** Demo / sandbox banner and the role switcher, above the page content. */
   banner?: ReactNode;
   /** Back-to-site, sign-out, language switcher — the bottom of the sidebar. */
@@ -96,9 +103,20 @@ export function AppShell({
   children: ReactNode;
 }) {
   const pathname = usePathname() ?? rootHref;
-  // Four tabs is what fits a phone's thumb reach; the nav is already
-  // filtered by role, so a Viewer simply gets fewer.
-  const tabs = nav.slice(0, 4);
+  // Four tabs is what fits a phone's thumb reach. With more items than that,
+  // the fourth tab becomes "More" and opens the rest — otherwise everything
+  // past the fourth (team, settings, import…) would be unreachable on a phone.
+  const overflow = nav.length > 4;
+  const tabs = overflow ? nav.slice(0, 3) : nav;
+  const rest = overflow ? nav.slice(3) : [];
+  const restActive = rest.some((item) => isActive(pathname, item.href, rootHref));
+
+  // The shell survives client-side navigation, so the "More" sheet would stay
+  // open over the next page; close it whenever the route changes.
+  const moreRef = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    moreRef.current?.removeAttribute("open");
+  }, [pathname]);
 
   return (
     <div className="app">
@@ -197,6 +215,32 @@ export function AppShell({
             </Link>
           );
         })}
+        {overflow && (
+          <details ref={moreRef} className={`app-more${restActive ? " on" : ""}`}>
+            <summary>
+              <Ellipsis size={20} strokeWidth={1.8} aria-hidden="true" />
+              {moreLabel}
+            </summary>
+            <div className="app-more-menu">
+              {rest.map((item) => {
+                const Icon = NAV_ICONS[item.icon];
+                const on = isActive(pathname, item.href, rootHref);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    prefetch={false}
+                    className={on ? "on" : undefined}
+                    aria-current={on ? "page" : undefined}
+                  >
+                    <Icon size={18} strokeWidth={1.8} aria-hidden="true" />
+                    {item.label}
+                  </Link>
+                );
+              })}
+            </div>
+          </details>
+        )}
       </nav>
     </div>
   );

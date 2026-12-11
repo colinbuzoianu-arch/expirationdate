@@ -690,3 +690,57 @@ footer{background:var(--ink);color:var(--on-ink-muted);padding:52px 0 40px;font-
   .team-invite .btn-sm{height:44px;flex:1 0 100%}
   .subj-row{padding:12px 16px}
 }
+
+/* ===== Calendar page, phone "More" tab ================================= */
+.cal-body{display:flex;flex-direction:column;gap:14px}
+.cal-help{font-size:14px;color:var(--muted);max-width:640px}
+.cal-buttons{display:flex;flex-wrap:wrap;gap:8px}
+.cal-private{font-size:13px;color:var(--muted)}
+.copy-field{display:flex;gap:8px;align-items:center}
+.copy-field input{flex:1;min-width:0;font-family:"IBM Plex Mono",monospace;font-size:12px;height:40px}
+
+.app-more{position:relative;display:flex}
+.app-more summary{list-style:none;display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:44px;font-size:11px;font-weight:600;color:var(--muted);cursor:pointer}
+.app-more summary::-webkit-details-marker{display:none}
+.app-more.on summary,.app-more[open] summary{color:var(--signal)}
+.app-more-menu{position:absolute;right:8px;bottom:72px;min-width:220px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgba(22,33,28,.16);padding:6px;display:flex;flex-direction:column}
+.app-tabs .app-more-menu a{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;min-height:44px;padding:0 12px;border-radius:10px;font-size:14px;font-weight:500;color:var(--ink)}
+.app-tabs .app-more-menu a.on{color:var(--signal);background:var(--row-hover)}
+.app-tabs .app-more-menu a:hover{background:var(--row-hover)}
+@media (max-width:759px){
+  .copy-field{flex-direction:column;align-items:stretch}
+  .cal-buttons .btn-sm{flex:1 0 100%;justify-content:center}
+}
+
+/* ===== Bulk actions ===================================================== */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.sel-col{width:44px;padding-right:0!important}
+.sel-box{width:18px;height:18px;accent-color:var(--signal);cursor:pointer;margin:0}
+.bulk-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 20px;border-bottom:1px solid var(--line);background:var(--row-hover)}
+.bulk-all{display:inline-flex;align-items:center;gap:10px;font-size:13.5px;font-weight:600;min-height:36px;cursor:pointer}
+.bulk-all input{width:18px;height:18px;accent-color:var(--signal)}
+.bulk-msg{font-size:13px;font-weight:600}
+.bulk-msg.ok{color:var(--valid-ink)}
+.bulk-msg.err{color:var(--overdue-ink)}
+.bulk-tray{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;z-index:60;display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--ink);color:#fff;border-radius:14px;padding:10px 12px 10px 16px;box-shadow:0 14px 40px rgba(22,33,28,.28);max-width:calc(100vw - 32px)}
+.bulk-count{font-family:"IBM Plex Mono",monospace;font-size:12.5px;margin-right:4px;white-space:nowrap}
+.bulk-tray .btn-ghost{background:#fff;color:var(--ink);border-color:#fff}
+.bulk-tray .btn-icon{background:transparent;color:var(--on-ink-muted);border-color:var(--line-ink)}
+.bulk-assign{display:inline-flex;gap:6px;align-items:center}
+.bulk-assign select{width:auto;max-width:190px;height:36px;padding:0 8px}
+.bulk-file{cursor:pointer}
+.bulk-file.off{opacity:.6;pointer-events:none}
+.btn-sm:disabled{opacity:.6;cursor:default}
+.reg-card-sel{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;border-bottom:1px solid var(--line)}
+.reg-card-sel:last-child{border-bottom:none}
+.reg-card-sel .reg-card{border-bottom:none;padding-left:4px}
+.sel-cell{display:grid;place-items:center;min-height:44px;cursor:pointer}
+@media (max-width:759px){
+  .bulk-tray{left:12px;right:12px;transform:none;max-width:none;bottom:88px}
+  .bulk-assign{flex:1 0 100%}
+  .bulk-assign select{flex:1;max-width:none;height:44px}
+  .bulk-top{padding:10px 16px}
+}
+/* The tab bar (and its "More" sheet) above the bulk tray: they never overlap
+   except while "More" is open, and then the menu must win. */
+.app-tabs{z-index:65}

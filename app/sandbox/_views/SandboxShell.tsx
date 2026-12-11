@@ -86,6 +86,7 @@ function Chrome({ children }: { children: ReactNode }) {
       roleLabel={t(`role.${role}`)}
       nav={nav}
       navLabel={t("shell.navLabel")}
+      moreLabel={t("shell.more")}
       banner={
         <>
           <div className="demo-banner sandbox-banner">

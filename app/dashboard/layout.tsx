@@ -33,6 +33,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
     },
     { href: "/dashboard/register", label: t("nav.register"), icon: "register" },
     { href: "/dashboard/subjects", label: t("nav.subjects"), icon: "subjects" },
+    { href: "/dashboard/calendar", label: t("nav.calendar"), icon: "calendar" },
     ...(canExportAudit
       ? [{ href: "/dashboard/export/pdf", label: t("nav.auditReport"), icon: "report" as const }]
       : []),
@@ -56,6 +57,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
       roleLabel={t(`role.${ctx.role}`)}
       nav={nav}
       navLabel={t("shell.navLabel")}
+      moreLabel={t("shell.more")}
       banner={
         ctx.isDemo ? (
           <div className="demo-banner">
