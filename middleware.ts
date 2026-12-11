@@ -5,6 +5,7 @@ import {
   DEFAULT_SITE_LOCALE,
   LOCALE_COOKIE,
   detectSiteLocale,
+  sandboxLocaleOf,
 } from "@/lib/i18n/detect";
 
 // English has no path prefix (it lives at "/"); only "ro" and "de" are
@@ -46,6 +47,25 @@ export async function middleware(req: NextRequest) {
   // respected as-is (no redirect, cookie untouched). Every other route
   // (e.g. /dashboard) has no localized variant, so it's left alone too —
   // redirecting it to /ro/dashboard or /de/dashboard would 404.
+  // Opening a sandbox is choosing its language: remember it as the site's
+  // language too, exactly as the landing pages' switcher would. Switching
+  // RO · DE · EN inside the sandbox is just a link to another sandbox, so it
+  // updates the choice the same way. "Back to site" and the next visit to "/"
+  // then land on the language the visitor was just using. The sandbox needs
+  // no session, so this returns before the Supabase refresh below.
+  const sandboxLocale = sandboxLocaleOf(pathname);
+  if (sandboxLocale) {
+    const res = NextResponse.next();
+    if (req.cookies.get(LOCALE_COOKIE)?.value !== sandboxLocale) {
+      res.cookies.set(LOCALE_COOKIE, sandboxLocale, {
+        path: "/",
+        maxAge: 60 * 60 * 24 * 365,
+        sameSite: "lax",
+      });
+    }
+    return res;
+  }
+
   if (pathname === "/") {
     const locale = detectSiteLocale({
       cookie: req.cookies.get(LOCALE_COOKIE)?.value,
@@ -87,5 +107,17 @@ export async function middleware(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/", "/dashboard/:path*", "/onboarding", "/login", "/auth/:path*"],
+  matcher: [
+    "/",
+    "/dashboard/:path*",
+    "/onboarding",
+    "/login",
+    "/auth/:path*",
+    "/sandbox",
+    "/sandbox/:path*",
+    "/de/sandbox",
+    "/de/sandbox/:path*",
+    "/en/sandbox",
+    "/en/sandbox/:path*",
+  ],
 };

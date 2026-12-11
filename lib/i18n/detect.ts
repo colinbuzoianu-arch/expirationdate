@@ -44,3 +44,17 @@ export function detectSiteLocale(input: {
   if (isSiteLocale(input.cookie)) return input.cookie;
   return localeForCountry(input.country);
 }
+
+/**
+ * Which sandbox a path belongs to: /sandbox… is Romanian (live outreach links
+ * point there), /de/sandbox… German, /en/sandbox… English; anything else null.
+ * Used by the middleware to keep the site's language in step with the
+ * sandbox the visitor chose to open.
+ */
+export function sandboxLocaleOf(pathname: string): SiteLocale | null {
+  const under = (prefix: string) => pathname === prefix || pathname.startsWith(`${prefix}/`);
+  if (under("/sandbox")) return "ro";
+  if (under("/de/sandbox")) return "de";
+  if (under("/en/sandbox")) return "en";
+  return null;
+}

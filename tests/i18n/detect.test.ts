@@ -45,3 +45,21 @@ describe("detectSiteLocale", () => {
     expect(detectSiteLocale({ cookie: "", country: "US" })).toBe("en");
   });
 });
+
+describe("sandboxLocaleOf", () => {
+  it("maps each sandbox prefix to its language", async () => {
+    const { sandboxLocaleOf } = await import("@/lib/i18n/detect");
+    expect(sandboxLocaleOf("/sandbox")).toBe("ro");
+    expect(sandboxLocaleOf("/sandbox/register")).toBe("ro");
+    expect(sandboxLocaleOf("/de/sandbox")).toBe("de");
+    expect(sandboxLocaleOf("/de/sandbox/obligations/ob-1")).toBe("de");
+    expect(sandboxLocaleOf("/en/sandbox/scan")).toBe("en");
+  });
+
+  it("ignores everything that isn't a sandbox", async () => {
+    const { sandboxLocaleOf } = await import("@/lib/i18n/detect");
+    for (const p of ["/", "/de", "/ro", "/dashboard", "/sandboxes", "/de/sandboxx", "/api/sandbox"]) {
+      expect(sandboxLocaleOf(p)).toBeNull();
+    }
+  });
+});
