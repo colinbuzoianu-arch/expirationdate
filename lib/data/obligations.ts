@@ -25,6 +25,11 @@ export interface ObligationFilter {
    */
   needsAction?: boolean;
   q?: string;
+  /** "Ale mele" — only what this user owns. */
+  ownerId?: string;
+  /** One subject, exactly as the subjects page groups them. */
+  subjectType?: SubjectType;
+  subject?: string;
 }
 
 export interface ObligationPageFilter extends ObligationFilter {
@@ -60,6 +65,9 @@ function buildWhere(ctx: Ctx, filter: ObligationFilter, now: Date) {
     ...(filter.needsAction
       ? { validUntil: { lt: statusDateRange("soon", now, ctx.expiringSoonDays).lt } }
       : {}),
+    ...(filter.ownerId ? { ownerId: filter.ownerId } : {}),
+    ...(filter.subjectType ? { subjectType: filter.subjectType } : {}),
+    ...(filter.subject ? { subjectLabel: filter.subject } : {}),
     ...(filter.q
       ? {
           OR: [

@@ -4,6 +4,7 @@
 // live counts, a table that becomes cards on a phone.
 
 import Link from "next/link";
+import type { SubjectType } from "@prisma/client";
 import { requireCtx } from "@/lib/auth/session";
 import { hasPermission } from "@/lib/auth/rbac";
 import { findCatalogueEntry } from "@/lib/catalogue";
@@ -30,6 +31,7 @@ type SearchParams = Record<string, string | string[] | undefined>;
 
 /** "action" is the needs-action union, not a fourth status — see ObligationFilter. */
 const STATUS_VALUES: readonly string[] = ["valid", "soon", "overdue", "action"];
+const SUBJECT_TYPES: readonly string[] = ["PERSON", "ASSET", "SITE", "CHEMICAL", "DOCUMENT"];
 
 function param(sp: SearchParams, key: string): string | undefined {
   const v = sp[key];
@@ -38,7 +40,7 @@ function param(sp: SearchParams, key: string): string | undefined {
 
 function buildHref(sp: SearchParams, updates: Record<string, string | undefined>): string {
   const params = new URLSearchParams();
-  for (const key of ["category", "area", "status", "q", "page"]) {
+  for (const key of ["category", "area", "status", "q", "page", "mine", "subjectType", "subject"]) {
     const v = param(sp, key);
     if (v) params.set(key, v);
   }
@@ -61,6 +63,13 @@ export default async function RegisterPage({ searchParams }: { searchParams: Sea
   const status = statusParam && STATUS_VALUES.includes(statusParam) ? statusParam : undefined;
   const q = param(searchParams, "q");
   const page = Number(param(searchParams, "page") ?? "1") || 1;
+  const mine = param(searchParams, "mine") === "1";
+  const subjectTypeParam = param(searchParams, "subjectType");
+  const subjectType =
+    subjectTypeParam && SUBJECT_TYPES.includes(subjectTypeParam)
+      ? (subjectTypeParam as SubjectType)
+      : undefined;
+  const subject = subjectType ? param(searchParams, "subject") : undefined;
 
   const filter: ObligationFilter = {
     category,
@@ -68,6 +77,9 @@ export default async function RegisterPage({ searchParams }: { searchParams: Sea
     status: status === "action" ? undefined : (status as Status | undefined),
     needsAction: status === "action" || undefined,
     q,
+    ownerId: mine ? ctx.userId : undefined,
+    subjectType: subject ? subjectType : undefined,
+    subject,
   };
 
   const [counts, categoryCounts, areas, pageData] = await Promise.all([
@@ -178,6 +190,32 @@ export default async function RegisterPage({ searchParams }: { searchParams: Sea
           </>
         }
       />
+
+      {subject && (
+        <div className="subj-banner">
+          <span>{t("register.subjectFilter", { subject })}</span>
+          <Link href={buildHref(searchParams, { subjectType: undefined, subject: undefined, page: undefined })}>
+            {t("register.clearSubject")}
+          </Link>
+        </div>
+      )}
+
+      <div className="tabrow" role="group" aria-label={t("register.scopeLabel")}>
+        <Link
+          href={buildHref(searchParams, { mine: undefined, page: undefined })}
+          className={"tab" + (!mine ? " on" : "")}
+          aria-current={!mine ? "true" : undefined}
+        >
+          {t("register.scope.all")}
+        </Link>
+        <Link
+          href={buildHref(searchParams, { mine: "1", page: undefined })}
+          className={"tab" + (mine ? " on" : "")}
+          aria-current={mine ? "true" : undefined}
+        >
+          {t("register.scope.mine")}
+        </Link>
+      </div>
 
       <CategoryChips chips={chips} label={t("register.filterByCategory")} />
 
