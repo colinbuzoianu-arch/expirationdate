@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
@@ -11,6 +11,17 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [error, setError] = useState<string | null>(null);
+
+  // A team invitation links here as /login?invite=1&email=… : fill in the
+  // address and open the magic-link form, so the invitee has one button to
+  // press. Read from window rather than useSearchParams so /login stays a
+  // static page (useSearchParams would demand a Suspense boundary).
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const invited = params.get("email");
+    if (invited) setEmail(invited);
+    if (params.get("invite") === "1") setMode("magicLink");
+  }, []);
 
   async function handlePasswordSubmit(e: FormEvent) {
     e.preventDefault();
