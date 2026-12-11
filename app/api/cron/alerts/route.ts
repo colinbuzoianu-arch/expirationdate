@@ -6,10 +6,12 @@ import { isDigestOptedOut } from "@/lib/auth/digestPrefs";
 import { digestToken } from "@/lib/digest/token";
 import { digestEmail, digestUnsubscribeUrl } from "@/lib/email/digest";
 import { sendEmail } from "@/lib/email/send";
+import { recordComplianceSnapshots } from "@/lib/data/snapshots";
 
 /**
- * Nightly reminder/escalation run — 60/30/7-day reminders plus overdue and
- * weekly overdue-repeat alerts — and, on Mondays, the weekly digest. The
+ * Nightly run: the day's compliance snapshot per tenant (the trend on
+ * "Azi"), 60/30/7-day reminders plus overdue and weekly overdue-repeat
+ * alerts, and, on Mondays, the weekly digest. The
  * digest rides on this cron rather than getting its own entry in
  * vercel.json, which keeps the project inside the cron allowance.
  *
@@ -27,6 +29,17 @@ export async function GET(request: Request) {
   }
 
   const now = new Date();
+
+  // The day's compliance score per tenant, for the trend on "Azi". First, and
+  // failure-isolated: a snapshot problem must never cost anyone a reminder.
+  let snapshots: { written: number } | { error: true };
+  try {
+    snapshots = await recordComplianceSnapshots(now);
+  } catch (err) {
+    console.error("Compliance snapshots failed:", err);
+    snapshots = { error: true };
+  }
+
   const alerts = await sendDueAlerts(now);
 
   const force = new URL(request.url).searchParams.get("digest") === "force";
@@ -52,5 +65,5 @@ export async function GET(request: Request) {
     { force }
   );
 
-  return NextResponse.json({ ...alerts, digest });
+  return NextResponse.json({ ...alerts, digest, snapshots });
 }

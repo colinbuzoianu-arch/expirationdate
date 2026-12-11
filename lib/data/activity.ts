@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import type { Ctx } from "@/lib/auth/ctx";
 import { kindForAction, type ActivityKind } from "@/lib/domain/activity";
+import { SNAPSHOT_ACTION } from "./snapshots";
 
 /**
  * The dashboard's "recent activity" strip. Two tenant-scoped reads merged by
@@ -33,7 +34,8 @@ export async function listRecentActivity(ctx: Ctx, take = 5): Promise<ActivityEn
   // of them dominates, then cut once.
   const [audit, alerts] = await Promise.all([
     db.auditLog.findMany({
-      where: { tenantId: ctx.tenantId },
+      // Daily score snapshots are bookkeeping, not something anyone did.
+      where: { tenantId: ctx.tenantId, action: { not: SNAPSHOT_ACTION } },
       include: { actor: true },
       orderBy: { createdAt: "desc" },
       take,

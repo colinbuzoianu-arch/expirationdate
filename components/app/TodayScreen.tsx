@@ -17,6 +17,7 @@ import { ActivityFeed, type ActivityItemVM } from "./ActivityFeed";
 import { HorizonStrip } from "./HorizonStrip";
 import { NeedsAction, type ActionRowVM } from "./NeedsAction";
 import { StatusBand } from "./StatusBand";
+import { trendDirection, type TrendBaseline } from "@/lib/domain/trend";
 import type { Translate } from "./StatusChip";
 
 export interface TodayHrefs {
@@ -40,6 +41,7 @@ export function TodayScreen({
   renderActions,
   horizon,
   activity,
+  trend,
 }: {
   locale: Locale;
   t: Translate;
@@ -53,6 +55,8 @@ export function TodayScreen({
   renderActions?: (row: ActionRowVM) => ReactNode;
   horizon: WeekBucket[];
   activity: ActivityItemVM[];
+  /** The score this tenant had about a month ago, if there is history for it. */
+  trend?: TrendBaseline | null;
 }) {
   const daysPhrase = plural(t, locale, "count.days", expiringSoonDays);
 
@@ -93,6 +97,20 @@ export function TodayScreen({
 
   const busiest = busiestWeek(horizon);
 
+  const trendLine =
+    trend && counts.total > 0
+      ? (() => {
+          const direction = trendDirection(counts.percentValid, trend.fromPercent);
+          return {
+            direction,
+            text: t(`today.trend.${direction}`, {
+              from: trend.fromPercent,
+              period: plural(t, locale, "count.days", trend.daysAgo),
+            }),
+          };
+        })()
+      : null;
+
   return (
     <>
       <StatusBand
@@ -107,6 +125,7 @@ export function TodayScreen({
         joiner={t("today.bandAnd")}
         restClause={restClause}
         alertsLine={alertsLine}
+        trend={trendLine}
         counters={[
           { value: counts.valid, label: t("today.counterValid"), href: hrefs.valid, tone: "valid" },
           { value: counts.soon, label: t("today.counterSoon"), href: hrefs.soon, tone: "soon" },

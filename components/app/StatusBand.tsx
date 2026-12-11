@@ -8,6 +8,8 @@
 
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { Minus, TrendingDown, TrendingUp } from "lucide-react";
+import type { TrendDirection } from "@/lib/domain/trend";
 import { ComplianceRing } from "./ComplianceRing";
 
 export interface BandCounter {
@@ -35,6 +37,7 @@ export function StatusBand({
   joiner,
   restClause,
   alertsLine,
+  trend,
   counters,
 }: {
   valid: number;
@@ -48,6 +51,8 @@ export function StatusBand({
   joiner: string;
   restClause: string;
   alertsLine: string | null;
+  /** "Față de 68% acum 30 de zile" — absent until there is a week of history. */
+  trend?: { direction: TrendDirection; text: string } | null;
   counters: BandCounter[];
 }) {
   const clauses: ReactNode[] = [];
@@ -81,6 +86,19 @@ export function StatusBand({
           )}
           {restClause}
         </p>
+
+        {trend && (
+          <p className={`band-trend tr-${trend.direction}`}>
+            {trend.direction === "up" ? (
+              <TrendingUp size={16} strokeWidth={2} aria-hidden="true" />
+            ) : trend.direction === "down" ? (
+              <TrendingDown size={16} strokeWidth={2} aria-hidden="true" />
+            ) : (
+              <Minus size={16} strokeWidth={2} aria-hidden="true" />
+            )}
+            {trend.text}
+          </p>
+        )}
 
         {alertsLine && <p className="band-alerts">{alertsLine}</p>}
 

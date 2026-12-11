@@ -83,6 +83,9 @@ export function TodayView() {
         actionItems={queue.slice(0, ACTION_ROWS).map((item) => actionRowVM(item, vmOptions))}
         actionTotal={queue.length}
         horizon={horizonWeeks(rows, now, state.tenant.expiringSoonDays, HORIZON_WEEKS)}
+        // The sandbox has no history; a fictional month-ago score shows what
+        // the trend line looks like once a real tenant has a few weeks of it.
+        trend={counts.total > 0 ? { fromPercent: Math.max(0, counts.percentValid - 7), daysAgo: 30 } : null}
         activity={activity(ACTION_ROWS).map((entry) => ({
           id: entry.id,
           icon: entry.kind,

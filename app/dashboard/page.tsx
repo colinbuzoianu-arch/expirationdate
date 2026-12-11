@@ -18,6 +18,8 @@ import {
   listNeedsAction,
 } from "@/lib/data/obligations";
 import { listRecentActivity, type ActivityEntry } from "@/lib/data/activity";
+import { listScoreSnapshots } from "@/lib/data/snapshots";
+import { pickBaseline } from "@/lib/domain/trend";
 import {
   fromCounts,
   horizonWeeks,
@@ -65,11 +67,12 @@ export default async function TodayPage({
   const t = createTranslator(ctx.locale);
   const now = new Date();
 
-  const [counts, actionRows, horizonRows, activity] = await Promise.all([
+  const [counts, actionRows, horizonRows, activity, snapshots] = await Promise.all([
     countByStatus(ctx),
     listNeedsAction(ctx, ACTION_ROWS),
     listHorizonDates(ctx, HORIZON_WEEKS),
     listRecentActivity(ctx, ACTION_ROWS),
+    listScoreSnapshots(ctx, now),
   ]);
 
   const statusCounts = fromCounts(counts);
@@ -135,6 +138,7 @@ export default async function TodayPage({
         actionTotal={statusCounts.overdue + statusCounts.soon}
         horizon={horizonWeeks(horizonRows, now, ctx.expiringSoonDays)}
         activity={activityItems}
+        trend={pickBaseline(snapshots, now)}
         renderActions={
           canUpdate
             ? (row: ActionRowVM) => (
