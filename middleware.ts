@@ -70,24 +70,13 @@ export async function middleware(req: NextRequest) {
   // respected as-is (no redirect, cookie untouched). Every other route
   // (e.g. /dashboard) has no localized variant, so it's left alone too —
   // redirecting it to /ro/dashboard or /de/dashboard would 404.
-  // Opening a sandbox is choosing its language: remember it as the site's
-  // language too, exactly as the landing pages' switcher would. Switching
-  // RO · DE · EN inside the sandbox is just a link to another sandbox, so it
-  // updates the choice the same way. "Back to site" and the next visit to "/"
-  // then land on the language the visitor was just using. The sandbox needs
-  // no session, so this returns before the Supabase refresh below.
+  // A sandbox serves in its own language but no longer saves it as the
+  // site's language: a visitor sent an English sandbox link from Romania
+  // should still get the Romanian site at "/". Only the switcher saves a
+  // choice. The sandbox needs no session, so this returns before the
+  // Supabase refresh below.
   const sandboxLocale = sandboxLocaleOf(pathname);
-  if (sandboxLocale) {
-    const res = nextWithLang(req, sandboxLocale);
-    if (req.cookies.get(LOCALE_COOKIE)?.value !== sandboxLocale) {
-      res.cookies.set(LOCALE_COOKIE, sandboxLocale, {
-        path: "/",
-        maxAge: 60 * 60 * 24 * 365,
-        sameSite: "lax",
-      });
-    }
-    return res;
-  }
+  if (sandboxLocale) return nextWithLang(req, sandboxLocale);
 
   if (pathname === "/") {
     const locale = detectSiteLocale({

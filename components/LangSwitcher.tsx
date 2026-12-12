@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
+import { LOCALE_COOKIE } from "@/lib/i18n/detect";
 
 const LOCALES = ["en", "ro", "de"] as const;
 type Locale = (typeof LOCALES)[number];
@@ -30,7 +31,7 @@ export function LangSwitcher({
 
   function switchTo(l: Locale) {
     if (l === current) return;
-    document.cookie = `NEXT_LOCALE=${l};path=/;max-age=31536000;samesite=lax`;
+    document.cookie = `${LOCALE_COOKIE}=${l};path=/;max-age=31536000;samesite=lax`;
     router.push(pathForLocale(pathname, l));
   }
 

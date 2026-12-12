@@ -68,8 +68,9 @@ If a migration is unavoidable, say so loudly in the commit and to Colin.
 - Counts use `plural(t, locale, key, n)` (one/few/other). Romanian needs “de” from 20:
   “20 de obligații”.
 - Dates and data are set in IBM Plex Mono via the formatters in `lib/domain/format.ts`.
-- Language is chosen by URL (`/`, `/de`, `/en`), then cookie, then geo (RO → ro;
-  DE/AT/CH/LI → de; elsewhere en). The sandbox language follows the site language.
+- Language is chosen by URL (`/ro`, `/de`; `/` redirects), then the `ged_lang` cookie —
+  set **only** by a click on the RO · DE · EN switcher, never by visiting a sandbox — then
+  geo (RO → ro; DE/AT/CH/LI → de; elsewhere en). Tested in `tests/i18n/middleware-geo.test.ts`.
 - `tests/ui/*language*.test.tsx` fail if English leaks into the RO/DE app. Keep them green.
 
 ### The sandbox mirrors the app
