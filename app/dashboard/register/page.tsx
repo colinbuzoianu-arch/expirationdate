@@ -183,6 +183,9 @@ export default async function RegisterPage({ searchParams }: { searchParams: Sea
             <Link href="/dashboard/calendar" className="btn btn-sm btn-ghost">
               {t("nav.calendar")}
             </Link>
+            <Link href="/dashboard/tags" className="btn btn-sm btn-ghost">
+              {t("tags.registerButton")}
+            </Link>
             <a href="/dashboard/export/csv" className="btn btn-sm btn-ghost">
               {t("export.csv")}
             </a>

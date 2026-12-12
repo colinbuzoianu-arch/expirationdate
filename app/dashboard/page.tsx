@@ -107,6 +107,11 @@ export default async function TodayPage({
         searchPlaceholder={t("search.placeholder")}
         actions={
           <>
+            {hasPermission(ctx, "audit.export") && (
+              <Link href="/dashboard/inspection" className="btn btn-sm btn-ghost">
+                {t("inspection.title")}
+              </Link>
+            )}
             {canCreate && (
               <Link href="/dashboard/setup" className="btn btn-sm btn-ghost">
                 {ctx.isDemo ? t("nav.setupDemo") : t("setup.title")}

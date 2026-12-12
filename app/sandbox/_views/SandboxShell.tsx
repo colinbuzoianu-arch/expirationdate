@@ -73,7 +73,7 @@ function Chrome({ children }: { children: ReactNode }) {
     { href: href("/subjects"), label: t("nav.subjects"), icon: "subjects" },
     { href: href("/calendar"), label: t("nav.calendar"), icon: "calendar" },
     ...(can(role, "audit.export")
-      ? [{ href: href("/export"), label: t("nav.auditReport"), icon: "report" as const }]
+      ? [{ href: href("/inspection"), label: t("nav.inspection"), icon: "report" as const }]
       : []),
     ...(can(role, "obligation.create")
       ? [{ href: href("/import"), label: t("nav.import"), icon: "import" as const }]

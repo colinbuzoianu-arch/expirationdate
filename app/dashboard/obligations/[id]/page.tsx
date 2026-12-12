@@ -77,6 +77,11 @@ export default async function ObligationDetailPage({
           </div>
           <div className="detail-actions">
             <span className={pillClass[obligation.status]}>{note}</span>
+            {obligation.subjectType !== "PERSON" && (
+              <Link href={`/dashboard/tags?id=${obligation.id}`} className="btn btn-ghost">
+                {t("tags.button")}
+              </Link>
+            )}
             {canEdit && (
               <Link href={`/dashboard/obligations/${obligation.id}/edit`} className="btn btn-ghost">
                 {t("detail.edit")}

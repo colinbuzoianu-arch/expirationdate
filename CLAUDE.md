@@ -102,7 +102,12 @@ actions · Today view with traffic-light status, compliance trend, “my obligat
 subjects view · month calendar + per-user `.ics` feed (`/api/calendar/[token]`) ·
 notification bell · alert engine at 60/30/7 days with escalation, weekly digest with
 unsubscribe · evidence upload, certificate OCR, phone **Scan** flow · CSV/XLSX import ·
-audit log and activity feed · audit export · document generator · Privacy/GDPR ·
+audit log and activity feed · audit export · **inspection pack** (`/dashboard/inspection`:
+readiness + one ZIP with read-me, register, audit PDF and every evidence file; built by
+`lib/export/inspection.ts` + `lib/export/zip.ts`, served from storage when large) ·
+**QR inspection tags** (`/dashboard/tags` prints A4 sheets; `/t/<id>.<hmac>` is the public
+status page, never for PERSON subjects, signed with CRON_SECRET in `lib/tags/token.ts`) ·
+document generator · Privacy/GDPR ·
 demo tenants (RO/DE, reset nightly) · client-side sandboxes RO/DE/EN (incl. Privacy
 and the health-data refusal).
 

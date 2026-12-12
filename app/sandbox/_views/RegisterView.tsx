@@ -203,6 +203,9 @@ export function RegisterView() {
             <Link href={href("/calendar")} className="btn btn-sm btn-ghost">
               {t("nav.calendar")}
             </Link>
+            <Link href={href("/tags")} className="btn btn-sm btn-ghost">
+              {t("tags.registerButton")}
+            </Link>
             <button type="button" onClick={downloadCsv} className="btn btn-sm btn-ghost">
               {t("export.csv")}
             </button>

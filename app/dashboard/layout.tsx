@@ -55,7 +55,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
     { href: "/dashboard/subjects", label: t("nav.subjects"), icon: "subjects" },
     { href: "/dashboard/calendar", label: t("nav.calendar"), icon: "calendar" },
     ...(canExportAudit
-      ? [{ href: "/dashboard/export/pdf", label: t("nav.auditReport"), icon: "report" as const }]
+      ? [{ href: "/dashboard/inspection", label: t("nav.inspection"), icon: "report" as const }]
       : []),
     ...(canCreate && !ctx.isDemo
       ? [{ href: "/dashboard/import", label: t("nav.import"), icon: "import" as const }]

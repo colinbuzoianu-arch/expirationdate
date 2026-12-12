@@ -858,3 +858,80 @@ footer{background:var(--ink);color:var(--on-ink-muted);padding:52px 0 40px;font-
 .priv-try{margin-top:10px;font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .priv-try .priv-chip{font:inherit;font-size:12.5px;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:4px 10px;cursor:pointer}
 .priv-try .priv-chip:hover{border-color:var(--signal);color:var(--signal)}
+
+/* Inspection pack */
+.insp{display:flex;flex-direction:column;gap:20px}
+.insp-hero .card-body{display:flex;flex-direction:column;gap:14px}
+.insp-btn{display:inline-flex;align-items:center;gap:9px;font-size:16px;padding:14px 22px;text-decoration:none;align-self:flex-start}
+.insp-btn[aria-busy="true"]{opacity:.8;cursor:progress}
+.insp-contents{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px 18px;font-size:13.5px;color:var(--ink)}
+.insp-contents li{display:flex;gap:8px;align-items:flex-start}
+.insp-contents svg{color:var(--signal);flex:none;margin-top:2px}
+.insp-single{font-size:12.5px;color:var(--muted)}
+.insp-single a{color:var(--signal)}
+.insp-counts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.insp-counts>div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;border-left-width:4px}
+.insp-counts .ok{border-left-color:var(--signal-bright)}
+.insp-counts .soon{border-left-color:var(--soon)}
+.insp-counts .overdue{border-left-color:var(--overdue)}
+.insp-counts .missing{border-left-color:var(--muted)}
+.insp-counts dt{font-size:12px;color:var(--muted)}
+.insp-counts dd{font-family:"IBM Plex Mono",monospace;font-size:22px;font-weight:600}
+.insp-green{margin-top:14px;font-weight:600;color:var(--signal)}
+.insp-fix-h{font-family:"Archivo";font-size:14.5px;margin:18px 0 8px}
+.insp-fix{list-style:none;display:flex;flex-direction:column;gap:6px}
+.insp-fix li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;font-size:13.5px;padding:8px 10px;border-radius:8px;background:var(--paper)}
+.insp-fix li.overdue .insp-note{color:var(--overdue);font-weight:600}
+.insp-note{font-size:12.5px;color:var(--muted)}
+.insp-more{font-size:12.5px;color:var(--muted);margin-top:8px}
+@media (max-width:640px){.insp-counts{grid-template-columns:repeat(2,1fr)}.insp-btn{align-self:stretch;justify-content:center}}
+
+/* QR inspection tags — sheet (A4, 3 × 8 × 70 × 37 mm) */
+.tag-picker summary{cursor:pointer;list-style:none}
+.tag-picker summary::-webkit-details-marker{display:none}
+.tag-picker[open] summary{border-bottom:1px solid var(--line)}
+.tag-picker:not([open]) summary{border-bottom:none}
+.tag-options{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px 18px;max-height:360px;overflow:auto}
+.tag-options label{display:grid;grid-template-columns:auto 1fr;gap:0 8px;font-size:13.5px;cursor:pointer;padding:4px 0}
+.tag-options input{grid-row:span 2;margin-top:3px}
+.tag-opt-sub{font-size:12px;color:var(--muted)}
+.tag-picker-actions{display:flex;gap:8px;margin-top:14px}
+.tags-head{display:flex;flex-direction:column;gap:24px}
+.tag-sheets{overflow-x:auto;display:flex;flex-direction:column;gap:20px;padding-bottom:8px}
+.tag-sheet{width:210mm;height:297mm;flex:none;background:#fff;box-shadow:0 1px 3px rgba(22,33,28,.12),0 8px 24px rgba(22,33,28,.08);display:grid;grid-template-columns:repeat(3,70mm);grid-auto-rows:37mm;align-content:start;padding-top:.5mm;box-sizing:border-box}
+.qr-tag{box-sizing:border-box;padding:3mm 3mm 3mm 3.5mm;display:flex;gap:2mm;align-items:center;overflow:hidden;border:1px dashed #d7ddd6}
+.qr-tag-text{flex:1;min-width:0;display:flex;flex-direction:column;height:100%}
+.qr-tag-brand{display:flex;align-items:center;gap:1.2mm;font-family:"Archivo";font-weight:800;font-size:8.5pt;color:var(--ink)}
+.qr-tag-glyph{width:4.2mm;height:4.2mm}
+.qr-tag-tenant{font-family:"IBM Plex Sans";font-weight:500;font-size:6pt;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qr-tag-title{font-family:"IBM Plex Sans";font-weight:600;font-size:7.5pt;line-height:1.2;margin-top:1.4mm;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--ink)}
+.qr-tag-subject{font-size:6.5pt;line-height:1.2;color:var(--muted);margin-top:.6mm;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.qr-tag-scan{margin-top:auto;font-family:"IBM Plex Mono";font-size:5.6pt;font-weight:600;color:var(--signal);text-transform:uppercase;letter-spacing:.02em}
+.qr-tag-code{width:29mm;height:29mm;flex:none}
+@media print{
+  @page{size:A4;margin:0}
+  html,body{background:#fff !important}
+  body *{visibility:hidden}
+  .tag-sheets,.tag-sheets *{visibility:visible}
+  .tag-sheets{position:absolute;left:0;top:0;margin:0;padding:0;gap:0;overflow:visible}
+  .tag-sheet{box-shadow:none;break-after:page;page-break-after:always}
+  .qr-tag{border:none}
+}
+
+/* QR tag — public status page */
+.tagpub{min-height:100dvh;display:flex;flex-direction:column;background:var(--paper);color:var(--ink);font-family:"IBM Plex Sans",system-ui,sans-serif}
+.tagpub-band{padding:48px 24px 36px;text-align:center;color:#fff;display:flex;flex-direction:column;align-items:center;gap:10px}
+.tagpub-valid .tagpub-band{background:var(--signal)}
+.tagpub-soon .tagpub-band{background:var(--soon);color:var(--ink)}
+.tagpub-overdue .tagpub-band,.tagpub-gone .tagpub-band{background:var(--overdue)}
+.tagpub-band h1{font-family:"Archivo",sans-serif;font-size:28px;font-weight:800;line-height:1.15;max-width:420px}
+.tagpub-date{font-family:"IBM Plex Mono",monospace;font-size:18px;font-weight:600}
+.tagpub-days{font-size:15px;opacity:.95;max-width:420px}
+.tagpub-what{padding:26px 24px;max-width:520px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:6px}
+.tagpub-what h2{font-family:"Archivo",sans-serif;font-size:20px;font-weight:700}
+.tagpub-what p{font-size:15px;color:var(--muted)}
+.tagpub-live{font-size:12.5px !important;margin-top:10px;font-family:"IBM Plex Mono",monospace}
+.tagpub-foot{margin-top:auto;padding:20px 24px 28px;text-align:center}
+.tagpub-foot a{display:inline-flex;align-items:center;gap:8px;color:var(--signal);font-weight:600;font-size:14px;text-decoration:none}
+.tagpub-glyph{width:22px;height:22px}
+.tagpub-overlay{position:fixed;inset:0;z-index:200;overflow:auto;background:var(--paper)}

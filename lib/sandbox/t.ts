@@ -106,6 +106,8 @@ const ro = {
   // touched. An empty table falls back to the option's own English label.
   teamSandboxNote: "În sandbox nu se trimite niciun email — invitația apare doar în listă.",
   privacyTry: "Încearcă:",
+  packPlaceholder: "În sandbox nu există fișiere reale; aici ar fi documentul original încărcat în GED.",
+  tagsSandboxNote: "În sandbox, codul QR deschide eticheta în acest browser, cu datele din sandbox. Cu un cont, oricine o scanează vede starea reală.",
   medicalSandboxHint: "Încearcă: atașează un fișier numit, de exemplu, „fisa-aptitudine.pdf”, apoi apasă „Citește datele din certificat” — vezi cum refuză GED datele medicale.",
   privacySandboxNote: "În sandbox, exportul se generează în browser, iar ștergerea modifică doar datele din această filă.",
   calendarSandboxNote: "Cu un cont, aici primești două linkuri personale — obligațiile tale și tot registrul — pe care le adaugi cu un clic în Outlook, Google Calendar sau pe iPhone. În sandbox nu se generează linkuri.",
@@ -221,6 +223,8 @@ const de: SandboxStrings = {
 
   teamSandboxNote: "In der Sandbox wird keine E-Mail verschickt – die Einladung erscheint nur in der Liste.",
   privacyTry: "Ausprobieren:",
+  packPlaceholder: "In der Sandbox gibt es keine echten Dateien; hier läge das in GED hochgeladene Original.",
+  tagsSandboxNote: "In der Sandbox öffnet der QR-Code das Etikett in diesem Browser, mit den Sandbox-Daten. Mit einem Konto sieht jeder, der scannt, den echten Status.",
   medicalSandboxHint: "Probieren Sie es: Hängen Sie z. B. „tauglichkeit.pdf” an und klicken Sie auf „Zertifikatsdaten auslesen” — so sehen Sie, wie GED Gesundheitsdaten ablehnt.",
   privacySandboxNote: "In der Sandbox wird der Export im Browser erzeugt, und die Löschung ändert nur die Daten in diesem Tab.",
   calendarSandboxNote: "Mit einem Konto erhalten Sie hier zwei persönliche Links – Ihre Pflichten und das gesamte Register –, die Sie mit einem Klick in Outlook, Google Kalender oder auf dem iPhone abonnieren. In der Sandbox werden keine Links erzeugt.",
@@ -335,6 +339,8 @@ const en: SandboxStrings = {
   // labels, and the UI falls back to the option's own label.
   teamSandboxNote: "No email is sent in the sandbox — the invitation only appears in the list.",
   privacyTry: "Try:",
+  packPlaceholder: "The sandbox has no real files; the original document uploaded to GED would be here.",
+  tagsSandboxNote: "In the sandbox the QR code opens the tag in this browser, with sandbox data. With an account, anyone who scans it sees the real status.",
   medicalSandboxHint: "Try it: attach a file named, say, \"medical-certificate.pdf\" and click \"Read certificate dates\" — you'll see GED refuse health data.",
   privacySandboxNote: "In the sandbox the export is built in your browser, and erasure only changes the data in this tab.",
   calendarSandboxNote: "With an account you get two personal links here — your obligations and the whole register — that you add to Outlook, Google Calendar or an iPhone in one click. The sandbox doesn't create links.",

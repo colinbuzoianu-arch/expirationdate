@@ -148,6 +148,11 @@ export function ObligationDetailView() {
           </div>
           <div className="detail-actions">
             <span className={pillClass[st]}>{note}</span>
+            {o.subjectType !== "PERSON" && (
+              <Link href={href(`/tags?id=${o.id}`)} className="btn btn-ghost">
+                {t("tags.button")}
+              </Link>
+            )}
             {canEdit && (
               <Link href={href(`/obligations/${o.id}/edit`)} className="btn btn-ghost">
                 {t("detail.edit")}
