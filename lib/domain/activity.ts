@@ -32,6 +32,8 @@ export const KIND_BY_ACTION: Record<string, ActivityKind> = {
   "member.role_changed": "team",
   "member.removed": "team",
   "digest.sent": "digest",
+  "gdpr.export": "settings",
+  "gdpr.erasure": "settings",
 };
 
 export function kindForAction(action: string): ActivityKind {

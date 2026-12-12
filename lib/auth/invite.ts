@@ -71,3 +71,15 @@ export async function pendingUserIds(userIds: string[]): Promise<Set<string>> {
   }
   return pending;
 }
+
+/** GDPR erasure's last step: the Supabase login of someone no tenant has any more. Best effort, logged. */
+export async function deleteAuthUser(userId: string): Promise<boolean> {
+  try {
+    const { error } = await createAdminClient().auth.admin.deleteUser(userId);
+    if (error) throw error;
+    return true;
+  } catch (err) {
+    console.error(`Deleting auth user ${userId} failed — remove it in Supabase by hand:`, err);
+    return false;
+  }
+}

@@ -24,6 +24,7 @@ import {
   List,
   ScanLine,
   Settings,
+  ShieldCheck,
   Upload,
   Users,
   type LucideIcon,
@@ -39,6 +40,7 @@ export type NavIconKey =
   | "report"
   | "import"
   | "team"
+  | "privacy"
   | "settings";
 
 const NAV_ICONS: Record<NavIconKey, LucideIcon> = {
@@ -50,6 +52,7 @@ const NAV_ICONS: Record<NavIconKey, LucideIcon> = {
   report: Download,
   import: Upload,
   team: Users,
+  privacy: ShieldCheck,
   settings: Settings,
 };
 

@@ -61,7 +61,10 @@ export default async function DashboardLayout({ children }: { children: ReactNod
       ? [{ href: "/dashboard/import", label: t("nav.import"), icon: "import" as const }]
       : []),
     ...(canManageTeam
-      ? [{ href: "/dashboard/team", label: t("nav.team"), icon: "team" as const }]
+      ? [
+          { href: "/dashboard/team", label: t("nav.team"), icon: "team" as const },
+          { href: "/dashboard/privacy", label: t("nav.privacy"), icon: "privacy" as const },
+        ]
       : []),
     ...(canManageSettings
       ? [{ href: "/dashboard/settings", label: t("nav.settings"), icon: "settings" as const }]
