@@ -854,3 +854,7 @@ footer{background:var(--ink);color:var(--on-ink-muted);padding:52px 0 40px;font-
 .priv-erase summary{list-style:none;display:inline-flex}
 .priv-erase summary::-webkit-details-marker{display:none}
 .priv-erase-form{display:flex;flex-direction:column;gap:10px;margin-top:12px;padding:14px;border:1px solid var(--overdue-bg);border-radius:12px;background:#FDF6F4}
+
+.priv-try{margin-top:10px;font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.priv-try .priv-chip{font:inherit;font-size:12.5px;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:4px 10px;cursor:pointer}
+.priv-try .priv-chip:hover{border-color:var(--signal);color:var(--signal)}

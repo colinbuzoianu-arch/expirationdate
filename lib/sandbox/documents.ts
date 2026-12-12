@@ -423,3 +423,16 @@ export function simulateCertificateRead(
     confidence: "high",
   };
 }
+
+/**
+ * The sandbox never reads file bytes, so its stand-in for the product's
+ * health-data rule (lib/ocr/extract.ts: isMedical) looks at the file name.
+ * A visitor who attaches "fisa-aptitudine.pdf" sees exactly what a real
+ * medical upload gets: the read refuses and the file is deleted.
+ */
+const MEDICAL_NAME =
+  /medic|aptitudin|s[aă]n[aă]tate|tauglich|arbeitsmedizin|vorsorge|gesundheit|[aä]rztlich|attest|health|doctor|clinic|diagnos/i;
+
+export function looksMedical(fileName: string): boolean {
+  return MEDICAL_NAME.test(fileName);
+}

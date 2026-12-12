@@ -9,7 +9,7 @@ import { useRef } from "react";
 import { daysUntil, deriveStatus } from "@/lib/domain/status";
 import { formatDataDate } from "@/lib/i18n/dates";
 import { useSandbox, can, nextCycle } from "@/lib/sandbox/store";
-import { simulateCertificateRead } from "@/lib/sandbox/documents";
+import { looksMedical, simulateCertificateRead } from "@/lib/sandbox/documents";
 import type { ExtractedFields } from "@/lib/ocr/types";
 import { PageHeader } from "@/components/app/PageHeader";
 import { ScanFlow, type ScanCandidate } from "@/components/app/ScanFlow";
@@ -23,6 +23,8 @@ export function ScanView() {
   // evidenceId → the obligation it belongs to, for the read/apply steps.
   // A ref: the flow spans several renders as the store updates.
   const owners = useRef(new Map<string, string>()).current;
+  // evidenceId → the scanned file's name, for the health-data check.
+  const names = useRef(new Map<string, string>()).current;
 
   if (!can(state.role, "obligation.update")) {
     return (
@@ -72,6 +74,7 @@ export function ScanView() {
             // for this flow, so mint one that maps back to the obligation.
             const evidenceId = `scan-${obligationId}-${before.size}`;
             owners.set(evidenceId, obligationId);
+            names.set(evidenceId, input.fileName);
             return { ok: true as const, evidenceId };
           },
           read: async (evidenceId) => {
@@ -79,6 +82,12 @@ export function ScanView() {
             if (!o) return { ok: false as const, error: t("ocr.error.generic") };
             // A beat, so the "Reading…" state is visible as it is in the product.
             await new Promise((r) => setTimeout(r, 900));
+            const fileName = names.get(evidenceId) ?? "";
+            if (looksMedical(fileName)) {
+              const ev = [...o.evidence].reverse().find((e) => e.fileName === fileName);
+              if (ev) sb.removeMedicalEvidence(o.id, ev.id);
+              return { ok: false as const, error: t("ocr.medicalRemoved"), removed: true as const };
+            }
             const sim = simulateCertificateRead(o, state.tenant.country);
             // A scan is of a NEW certificate: issued today, valid one cycle
             // from today (a year for one-offs). The simulated reader alone

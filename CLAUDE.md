@@ -77,7 +77,10 @@ If a migration is unavoidable, say so loudly in the commit and to Colin.
 seeded data (`lib/sandbox/store.tsx`, `seed.ts`, `seed.de.ts`, views in
 `app/sandbox/_views/`). Prospects in RO, DE and the US judge GED by it. **Any
 user-visible feature added to the dashboard needs its sandbox counterpart in the same
-change**, in all three languages. Known gap: the Privacy page has no sandbox version yet.
+change**, in all three languages. Server-only rules get a faithful stand-in where a
+visitor can see them: Privacy runs on `lib/sandbox/privacy.ts`, and the health-data rule
+refuses files by name (`looksMedical` in `lib/sandbox/documents.ts`), since the sandbox
+never reads file bytes.
 
 ### GDPR
 - Store only what a reminder needs: a name and an email for the owner.
@@ -100,13 +103,14 @@ subjects view · month calendar + per-user `.ics` feed (`/api/calendar/[token]`)
 notification bell · alert engine at 60/30/7 days with escalation, weekly digest with
 unsubscribe · evidence upload, certificate OCR, phone **Scan** flow · CSV/XLSX import ·
 audit log and activity feed · audit export · document generator · Privacy/GDPR ·
-demo tenants (RO/DE, reset nightly) · client-side sandboxes RO/DE/EN.
+demo tenants (RO/DE, reset nightly) · client-side sandboxes RO/DE/EN (incl. Privacy
+and the health-data refusal).
 
 ## 6. Not built yet
 
 HRIS integrations (Personio/BambooHR), SSO (Entra/Google), Teams/Slack, public REST
 API + webhooks, the thin AI assistant (“what's overdue”, “draft the reminder”),
-nameplate/label OCR, sandbox Privacy page.
+nameplate/label OCR.
 
 ## 7. Brand (tokens in `app/globals.css`)
 

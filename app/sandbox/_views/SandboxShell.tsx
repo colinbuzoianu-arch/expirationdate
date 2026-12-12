@@ -79,7 +79,10 @@ function Chrome({ children }: { children: ReactNode }) {
       ? [{ href: href("/import"), label: t("nav.import"), icon: "import" as const }]
       : []),
     ...(can(role, "member.manage")
-      ? [{ href: href("/team"), label: t("nav.team"), icon: "team" as const }]
+      ? [
+          { href: href("/team"), label: t("nav.team"), icon: "team" as const },
+          { href: href("/privacy"), label: t("nav.privacy"), icon: "privacy" as const },
+        ]
       : []),
     ...(can(role, "tenant.settings")
       ? [{ href: href("/settings"), label: t("nav.settings"), icon: "settings" as const }]

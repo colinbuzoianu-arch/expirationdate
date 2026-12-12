@@ -9,7 +9,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import { recurrenceLabel } from "@/lib/domain/recurrence";
 import { useSandbox, can, daysUntil, nextCycle, type Status } from "@/lib/sandbox/store";
-import { buildSandboxDocument, sandboxTemplates, simulateCertificateRead } from "@/lib/sandbox/documents";
+import { buildSandboxDocument, looksMedical, sandboxTemplates, simulateCertificateRead } from "@/lib/sandbox/documents";
 
 const pillClass: Record<Status, string> = {
   valid: "pill p-ok",
@@ -32,6 +32,7 @@ export function ObligationDetailView() {
   const [draft, setDraft] = useState<{ title: string; legalBasis: string; body: string } | null>(null);
   const [templateType, setTemplateType] = useState(sandboxTemplates(country)[0]?.type ?? "");
   const [notice, setNotice] = useState<string | null>(null);
+  const [medicalError, setMedicalError] = useState<string | null>(null);
 
   const o = sb.obligation(id);
 
@@ -84,7 +85,16 @@ export function ObligationDetailView() {
     // couple of seconds, and the button's loading state is part of the UI
     // being demonstrated.
     window.setTimeout(() => {
-      setExtraction({ ...simulateCertificateRead(o!, country), evidenceId });
+      const ev = o!.evidence.find((e) => e.id === evidenceId);
+      if (ev && looksMedical(ev.fileName)) {
+        // Same as the product: refuse, delete the file, say why.
+        sb.removeMedicalEvidence(o!.id, evidenceId);
+        setExtraction(null);
+        setMedicalError(t("ocr.medicalRemoved"));
+      } else {
+        setMedicalError(null);
+        setExtraction({ ...simulateCertificateRead(o!, country), evidenceId });
+      }
       setReading(null);
     }, 900);
   }
@@ -119,6 +129,11 @@ export function ObligationDetailView() {
         {t("detail.back")}
       </Link>
 
+      {medicalError && (
+        <p className="alert-error" style={{ marginTop: 16 }}>
+          {medicalError}
+        </p>
+      )}
       {notice && (
         <p className="alert-info" style={{ marginTop: 16 }}>
           {notice}
@@ -322,6 +337,7 @@ export function ObligationDetailView() {
             />
             <p className="renew-hint">{s.evidenceSandboxNote}</p>
             <p className="no-health">{t("evidence.noHealthData")}</p>
+            <p className="renew-hint">{s.medicalSandboxHint}</p>
           </div>
         )}
       </div>

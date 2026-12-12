@@ -94,6 +94,7 @@ const ro = {
     fromCatalogue: "a adăugat obligația din catalogul legal",
     assigned: "i-a atribuit obligația lui {name}",
     unassigned: "a lăsat obligația fără responsabil",
+    medicalRemoved: "a șters un fișier cu date medicale",
   },
   documentReviewTitle: "Revizuire — {title}",
   /** The area a document's review obligation is filed under. */
@@ -104,6 +105,9 @@ const ro = {
   // two. Translated here only; the catalogue's own legal strings are never
   // touched. An empty table falls back to the option's own English label.
   teamSandboxNote: "În sandbox nu se trimite niciun email — invitația apare doar în listă.",
+  privacyTry: "Încearcă:",
+  medicalSandboxHint: "Încearcă: atașează un fișier numit, de exemplu, „fisa-aptitudine.pdf”, apoi apasă „Citește datele din certificat” — vezi cum refuză GED datele medicale.",
+  privacySandboxNote: "În sandbox, exportul se generează în browser, iar ștergerea modifică doar datele din această filă.",
   calendarSandboxNote: "Cu un cont, aici primești două linkuri personale — obligațiile tale și tot registrul — pe care le adaugi cu un clic în Outlook, Google Calendar sau pe iPhone. În sandbox nu se generează linkuri.",
   digestPreviewTitle: "Rezumatul de luni",
   digestPreviewIntro: "Fiecare responsabil primește luni dimineața un singur email cu ce are de rezolvat. Alege o persoană ca să vezi emailul ei:",
@@ -210,11 +214,15 @@ const de: SandboxStrings = {
     fromCatalogue: "hat die Pflicht aus dem Rechtskatalog hinzugefügt",
     assigned: "hat die Pflicht {name} zugewiesen",
     unassigned: "hat die verantwortliche Person entfernt",
+    medicalRemoved: "hat eine Datei mit Gesundheitsdaten gelöscht",
   },
   documentReviewTitle: "Überprüfung — {title}",
   safetyArea: "Arbeitssicherheit",
 
   teamSandboxNote: "In der Sandbox wird keine E-Mail verschickt – die Einladung erscheint nur in der Liste.",
+  privacyTry: "Ausprobieren:",
+  medicalSandboxHint: "Probieren Sie es: Hängen Sie z. B. „tauglichkeit.pdf” an und klicken Sie auf „Zertifikatsdaten auslesen” — so sehen Sie, wie GED Gesundheitsdaten ablehnt.",
+  privacySandboxNote: "In der Sandbox wird der Export im Browser erzeugt, und die Löschung ändert nur die Daten in diesem Tab.",
   calendarSandboxNote: "Mit einem Konto erhalten Sie hier zwei persönliche Links – Ihre Pflichten und das gesamte Register –, die Sie mit einem Klick in Outlook, Google Kalender oder auf dem iPhone abonnieren. In der Sandbox werden keine Links erzeugt.",
   digestPreviewTitle: "Montagsübersicht",
   digestPreviewIntro: "Jede verantwortliche Person erhält montagmorgens eine einzige E-Mail mit dem, was ansteht. Wählen Sie eine Person, um ihre E-Mail zu sehen:",
@@ -318,6 +326,7 @@ const en: SandboxStrings = {
     fromCatalogue: "added the obligation from the legal catalogue",
     assigned: "assigned the obligation to {name}",
     unassigned: "removed the owner",
+    medicalRemoved: "deleted a file with health data",
   },
   documentReviewTitle: "Review — {title}",
   safetyArea: "Safety",
@@ -325,6 +334,9 @@ const en: SandboxStrings = {
   // Empty on purpose: lib/catalogue/intake.ts already carries English
   // labels, and the UI falls back to the option's own label.
   teamSandboxNote: "No email is sent in the sandbox — the invitation only appears in the list.",
+  privacyTry: "Try:",
+  medicalSandboxHint: "Try it: attach a file named, say, \"medical-certificate.pdf\" and click \"Read certificate dates\" — you'll see GED refuse health data.",
+  privacySandboxNote: "In the sandbox the export is built in your browser, and erasure only changes the data in this tab.",
   calendarSandboxNote: "With an account you get two personal links here — your obligations and the whole register — that you add to Outlook, Google Calendar or an iPhone in one click. The sandbox doesn't create links.",
   digestPreviewTitle: "Monday summary",
   digestPreviewIntro: "Every owner gets one email on Monday morning with what needs them. Pick a person to see theirs:",

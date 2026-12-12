@@ -7,6 +7,7 @@
 // tab. Mutations append to the audit trail exactly like the real data layer
 // does, because the audit log is one of the things worth showing off.
 
+import { eraseInSandbox, type SandboxErasureResult, type SandboxPersonQuery } from "./privacy";
 import {
   createContext,
   useCallback,
@@ -153,6 +154,8 @@ interface SandboxApi {
 
   addEvidence: (id: string, fileName: string) => void;
   applyExtraction: (obligationId: string, evidenceId: string, validUntil: string) => void;
+  /** The health-data rule: a medical file is deleted, the audit keeps only that it happened. */
+  removeMedicalEvidence: (obligationId: string, evidenceId: string) => void;
   saveDocument: (
     obligationId: string,
     doc: { title: string; legalBasis: string; body: string },
@@ -168,6 +171,12 @@ interface SandboxApi {
   inviteMember: (email: string, role: SandboxRole) => { ok: true } | { ok: false; error: string };
   changeMemberRole: (memberId: string, role: SandboxRole) => void;
   removeMember: (memberId: string) => number;
+
+  /** GDPR — the same rules as lib/data/privacy.ts (see lib/sandbox/privacy.ts). */
+  erasePerson: (
+    query: SandboxPersonQuery,
+    opts: { deleteEvidenceFiles: boolean; replacement: string }
+  ) => SandboxErasureResult | { error: "self" };
 
   /** Bulk actions — the same results lib/data/bulk.ts returns. */
   renewMany: (ids: string[]) => { renewed: number; skippedNoRecurrence: number };
@@ -443,6 +452,16 @@ export function SandboxProvider({
         );
       },
 
+      removeMedicalEvidence: (obligationId, evidenceId) => {
+        patchObligation(obligationId, (o) =>
+          withAudit(
+            { ...o, evidence: o.evidence.filter((e) => e.id !== evidenceId) },
+            s.audit.medicalRemoved,
+            "evidence"
+          )
+        );
+      },
+
       applyExtraction: (obligationId, evidenceId, validUntil) => {
         patchObligation(obligationId, (o) =>
           withAudit(
@@ -555,6 +574,13 @@ export function SandboxProvider({
         setState((prev) =>
           prev ? { ...prev, members: prev.members.map((m) => (m.id === memberId ? { ...m, role } : m)) } : prev
         );
+      },
+
+      erasePerson: (query, opts) => {
+        const out = eraseInSandbox(state, query, { ...opts, selfMemberId: me?.id ?? null });
+        if ("error" in out) return out;
+        setState(out.state);
+        return out.result;
       },
 
       removeMember: (memberId) => {
