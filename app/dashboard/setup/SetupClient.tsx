@@ -184,7 +184,7 @@ function RegisterBuilder({
               >
                 {COUNTRY_Q.options!.map((o) => (
                   <option key={o.value} value={o.value}>
-                    {o.label}
+                    {t(`intake.country.${o.value}`)}
                   </option>
                 ))}
               </select>
@@ -199,7 +199,7 @@ function RegisterBuilder({
               >
                 {INDUSTRY_Q.options!.map((o) => (
                   <option key={o.value} value={o.value}>
-                    {o.label}
+                    {t(`intake.industry.${o.value}`)}
                   </option>
                 ))}
               </select>
@@ -266,7 +266,7 @@ function RegisterBuilder({
                           )
                         }
                       />
-                      {o.label}
+                      {t(`intake.lifting.${o.value}`)}
                     </label>
                   );
                 })}
@@ -430,11 +430,11 @@ function DemoReadOnlyView({
           <dl className="detail-fields">
             <div>
               <dt>{t("intake.country.label")}</dt>
-              <dd>{answers.country}</dd>
+              <dd>{t(`intake.country.${answers.country}`)}</dd>
             </div>
             <div>
               <dt>{t("intake.industry.label")}</dt>
-              <dd>{answers.industry}</dd>
+              <dd>{t(`intake.industry.${answers.industry}`)}</dd>
             </div>
             <div>
               <dt>{t("intake.headcount.label")}</dt>

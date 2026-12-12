@@ -4,6 +4,7 @@
 
 import type { Metadata } from "next";
 import { LANDING_COPY, SITE_URL, type LandingLocale } from "./copy";
+import { CHECK_COPY } from "./check-copy";
 
 const OG_LOCALE: Record<LandingLocale, string> = { en: "en_US", ro: "ro_RO", de: "de_DE" };
 
@@ -35,12 +36,30 @@ export function landingMetadata(locale: LandingLocale): Metadata {
   };
 }
 
-/** The free check's placeholder pages: reachable, linked, but not indexed until the tool exists. */
-export function checkSoonMetadata(locale: LandingLocale): Metadata {
-  const c = LANDING_COPY[locale];
+export const CHECK_ALTERNATES = {
+  en: `${SITE_URL}${LANDING_COPY.en.checkPath}`,
+  ro: `${SITE_URL}${LANDING_COPY.ro.checkPath}`,
+  de: `${SITE_URL}${LANDING_COPY.de.checkPath}`,
+  "x-default": `${SITE_URL}${LANDING_COPY.en.checkPath}`,
+};
+
+/** The free obligations check, per language. */
+export function checkMetadata(locale: LandingLocale): Metadata {
+  const c = CHECK_COPY[locale];
+  const url = `${SITE_URL}${LANDING_COPY[locale].checkPath}`;
   return {
-    title: { absolute: c.soon.title },
-    description: c.check.lede,
-    robots: { index: false, follow: true },
+    title: { absolute: c.meta.title },
+    description: c.meta.description,
+    alternates: { canonical: url, languages: CHECK_ALTERNATES },
+    openGraph: {
+      type: "website",
+      url,
+      siteName: "GED — Get Expiration Date",
+      locale: OG_LOCALE[locale],
+      title: c.meta.title,
+      description: c.meta.description,
+    },
+    twitter: { card: "summary_large_image", title: c.meta.title, description: c.meta.description },
+    robots: { index: true, follow: true },
   };
 }

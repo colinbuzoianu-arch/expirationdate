@@ -5,10 +5,10 @@
 
 import Link from "next/link";
 import { TagGlyph } from "@/components/TagGlyph";
-import { LangSwitcher } from "@/components/LangSwitcher";
 import { qrMatrix } from "@/lib/tags/qr";
 import { LANDING_COPY, LAWS, SITE_URL, type LandingLocale } from "@/lib/landing/copy";
 import { DemoForm } from "./DemoForm";
+import { SiteNav } from "./SiteNav";
 import { JsonLd } from "./JsonLd";
 import "./landing.css";
 
@@ -47,13 +47,6 @@ const TODAY_BARS = [45, 52, 50, 61, 68, 72, 79, 84, 91];
 export function Landing({ locale }: { locale: LandingLocale }) {
   const c = LANDING_COPY[locale];
   const laws = locale === "de" ? [...LAWS.slice(4), ...LAWS.slice(0, 4)] : LAWS;
-  const nav = [
-    { href: "#features", label: c.nav.features },
-    { href: "#how", label: c.nav.how },
-    { href: "#inspection", label: c.nav.inspection },
-    { href: c.checkPath, label: c.nav.check },
-    { href: "#faq", label: c.nav.faq },
-  ];
 
   return (
     <div className="lp">
@@ -64,44 +57,7 @@ export function Landing({ locale }: { locale: LandingLocale }) {
         <div className="lp-sweep lp-sweep-hero" aria-hidden="true" />
         <div className="lp-rings" aria-hidden="true" />
 
-        <nav className="lp-nav" aria-label="Main">
-          <Link href={c.path} className="lp-brand" aria-label={c.nav.home}>
-            <TagGlyph color="#EAEDE7" statusColor="#2E9E5B" className="lp-brand-glyph" />
-            <span>GED</span>
-          </Link>
-          <div className="lp-nav-links">
-            {nav.map((n) => (
-              <a key={n.href} href={n.href}>
-                {n.label}
-              </a>
-            ))}
-          </div>
-          <div className="lp-nav-right">
-            <LangSwitcher current={locale} variant="dark" />
-            <Link href="/login" className="lp-login">
-              {c.nav.login}
-            </Link>
-            <a href="#cta" className="lp-btn lp-btn-sm">
-              {c.nav.demo}
-            </a>
-            <details className="lp-menu">
-              <summary aria-label={c.nav.menu}>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#EAEDE7" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-                  <path d="M4 7h16M4 12h16M4 17h16" />
-                </svg>
-              </summary>
-              <div className="lp-menu-panel">
-                {nav.map((n) => (
-                  <a key={n.href} href={n.href}>
-                    {n.label}
-                  </a>
-                ))}
-                <Link href="/login">{c.nav.login}</Link>
-                <LangSwitcher current={locale} variant="dark" />
-              </div>
-            </details>
-          </div>
-        </nav>
+        <SiteNav locale={locale} />
 
         <header id="top" className="lp-hero">
           <div className="lp-hero-copy">

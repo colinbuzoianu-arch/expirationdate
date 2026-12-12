@@ -911,8 +911,9 @@ footer{background:var(--ink);color:var(--on-ink-muted);padding:52px 0 40px;font-
 @media print{
   @page{size:A4;margin:0}
   html,body{background:#fff !important}
-  body *{visibility:hidden}
-  .tag-sheets,.tag-sheets *{visibility:visible}
+  /* Only on the tags page: everything else on it hides, the sheets print. */
+  body:has(.tag-sheets) *{visibility:hidden}
+  body:has(.tag-sheets) .tag-sheets,body:has(.tag-sheets) .tag-sheets *{visibility:visible}
   .tag-sheets{position:absolute;left:0;top:0;margin:0;padding:0;gap:0;overflow:visible}
   .tag-sheet{box-shadow:none;break-after:page;page-break-after:always}
   .qr-tag{border:none}

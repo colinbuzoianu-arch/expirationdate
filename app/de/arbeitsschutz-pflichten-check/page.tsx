@@ -1,8 +1,8 @@
-import { CheckSoon } from "@/components/landing/CheckSoon";
-import { checkSoonMetadata } from "@/lib/landing/metadata";
+import { CheckPage } from "@/components/landing/check/CheckPage";
+import { checkMetadata } from "@/lib/landing/metadata";
 
-export const metadata = checkSoonMetadata("de");
+export const metadata = checkMetadata("de");
 
 export default function Page() {
-  return <CheckSoon locale="de" />;
+  return <CheckPage locale="de" />;
 }

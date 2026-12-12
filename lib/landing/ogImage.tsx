@@ -3,11 +3,22 @@
 
 import { ImageResponse } from "next/og";
 import { LANDING_COPY, type LandingLocale } from "./copy";
+import { CHECK_COPY } from "./check-copy";
 
 export const OG_SIZE = { width: 1200, height: 630 };
 
 export function landingOgImage(locale: LandingLocale) {
   const c = LANDING_COPY[locale];
+  return ogImage(c.hero.h1a, c.hero.h1b, c.hero.eyebrow);
+}
+
+/** The free check's share picture: its question as the headline. */
+export function checkOgImage(locale: LandingLocale) {
+  const c = CHECK_COPY[locale];
+  return ogImage(c.hero.h1, "", c.hero.eyebrow);
+}
+
+function ogImage(lead: string, accent: string, eyebrow: string) {
   return new ImageResponse(
     (
       <div
@@ -37,10 +48,10 @@ export function landingOgImage(locale: LandingLocale) {
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
           <div style={{ display: "flex", flexWrap: "wrap", fontSize: 76, fontWeight: 800, lineHeight: 1.02, letterSpacing: -2 }}>
-            <span style={{ marginRight: 20 }}>{c.hero.h1a}</span>
-            <span style={{ color: "#2E9E5B" }}>{c.hero.h1b}</span>
+            <span style={{ marginRight: 20 }}>{lead}</span>
+            {accent ? <span style={{ color: "#2E9E5B" }}>{accent}</span> : null}
           </div>
-          <div style={{ fontSize: 30, color: "#C9D1CB" }}>{c.hero.eyebrow}</div>
+          <div style={{ fontSize: 30, color: "#C9D1CB" }}>{eyebrow}</div>
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: 24, color: "#9AA79F" }}>
           <span>getexpirationdate.com</span>

@@ -103,9 +103,14 @@ written with its own search keywords, not translated from English. SEO: per-lang
 title/description/canonical/hreflang (`lib/landing/metadata.ts`), JSON-LD (Organization,
 SoftwareApplication, FAQPage), Open Graph images (`opengraph-image.tsx`), `<html lang>` from
 the middleware, `robots.ts` keeps app/sandbox/demo out of the index. **No sandbox or demo
-links on public pages** (Colin sends those himself). The free obligations check lives at
+links on public pages** (Colin sends those himself). **Free obligations check** at
 `/safety-obligations-check`, `/ro/verificare-obligatii-ssm`, `/de/arbeitsschutz-pflichten-check`
-(placeholder `CheckSoon`, noindex, until the tool is built; then add it to the sitemap) · Supabase auth + onboarding/setup wizard · team invites and
+(`components/landing/check/`): a client-side quiz over the same catalogue engine as the setup
+wizard (`matchCatalogue`), results grouped by type with legal basis and cycle, "Save as PDF"
+via print CSS, nothing stored; below it, server-rendered SEO content (every employer's
+obligations straight from the catalogue, how it works, FAQ) and JSON-LD (WebApplication,
+BreadcrumbList, FAQPage). Text in `lib/landing/check-copy.ts`; claims there must match the
+catalogue. Shared top bar: `components/landing/SiteNav.tsx` · Supabase auth + onboarding/setup wizard · team invites and
 roles · obligation register with CRUD, recurrence (`lib/domain/recurrence.ts`), bulk
 actions · Today view with traffic-light status, compliance trend, “my obligations” ·
 subjects view · month calendar + per-user `.ics` feed (`/api/calendar/[token]`) ·

@@ -89,7 +89,6 @@ export interface LandingCopy {
   faq: { eyebrow: string; h2: string; items: { q: string; a: string }[] };
   cta: { h2: string; lede: string; emailLabel: string; placeholder: string; button: string; alt: string; mailSubject: string; mailBody: string };
   footer: { tagline: string; product: string; languages: string; company: string; address: string; rights: string };
-  soon: { title: string; h1: string; lede: string; back: string };
 }
 
 const en: LandingCopy = {
@@ -237,12 +236,6 @@ const en: LandingCopy = {
     mailBody: "Hello, I'd like to see GED. My work email: ",
   },
   footer: { tagline: "Safety & health compliance, on time. Keep everything in the green.", product: "Product", languages: "Languages", company: "Company", address: "Verumsell SRL · Timișoara, Romania", rights: "© 2026 Verumsell SRL" },
-  soon: {
-    title: "Free safety obligations check — GED",
-    h1: "The free obligations check is almost ready.",
-    lede: "Answer a few questions about your site and get the safety obligations that apply to you, with the legal basis for each. Leave your email and we'll send it as soon as it opens — or book a demo and we'll build your register with you.",
-    back: "← Back to GED",
-  },
 };
 
 const ro: LandingCopy = {
@@ -390,12 +383,6 @@ const ro: LandingCopy = {
     mailBody: "Bună ziua, aș vrea să văd GED. Emailul meu de serviciu: ",
   },
   footer: { tagline: "Conformitate SSM la timp. Totul în verde.", product: "Produs", languages: "Limbi", company: "Firmă", address: "Verumsell SRL · Timișoara, România", rights: "© 2026 Verumsell SRL" },
-  soon: {
-    title: "Verificare gratuită a obligațiilor SSM — GED",
-    h1: "Verificarea gratuită a obligațiilor SSM e aproape gata.",
-    lede: "Răspunzi la câteva întrebări despre firmă și primești obligațiile SSM și PSI care ți se aplică, cu temeiul legal pentru fiecare. Lasă-ne emailul și ți-o trimitem când se deschide — sau programează un demo și îți construim registrul împreună.",
-    back: "← Înapoi la GED",
-  },
 };
 
 const de: LandingCopy = {
@@ -543,12 +530,6 @@ const de: LandingCopy = {
     mailBody: "Guten Tag, ich möchte GED kennenlernen. Meine geschäftliche E-Mail: ",
   },
   footer: { tagline: "Arbeitsschutz-Fristen, rechtzeitig. Alles im grünen Bereich.", product: "Produkt", languages: "Sprachen", company: "Unternehmen", address: "Verumsell SRL · Timișoara, Rumänien", rights: "© 2026 Verumsell SRL" },
-  soon: {
-    title: "Kostenloser Pflichten-Check Arbeitsschutz — GED",
-    h1: "Der kostenlose Pflichten-Check ist fast fertig.",
-    lede: "Beantworten Sie ein paar Fragen zu Ihrem Betrieb und erhalten Sie die Pflichten im Arbeitsschutz, die für Sie gelten, mit Rechtsgrundlage. Hinterlassen Sie Ihre E-Mail, wir schicken den Link, sobald er online ist — oder vereinbaren Sie eine Demo, und wir bauen Ihr Register gemeinsam.",
-    back: "← Zurück zu GED",
-  },
 };
 
 export const LANDING_COPY: Record<LandingLocale, LandingCopy> = { en, ro, de };

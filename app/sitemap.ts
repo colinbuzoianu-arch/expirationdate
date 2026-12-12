@@ -1,18 +1,12 @@
 import type { MetadataRoute } from "next";
-
-const BASE_URL = "https://getexpirationdate.com";
+import { LANGUAGE_ALTERNATES, CHECK_ALTERNATES } from "@/lib/landing/metadata";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const languages = {
-    en: `${BASE_URL}/`,
-    ro: `${BASE_URL}/ro`,
-    de: `${BASE_URL}/de`,
-  };
   const lastModified = new Date();
-
+  const { "x-default": _home, ...home } = LANGUAGE_ALTERNATES;
+  const { "x-default": _check, ...check } = CHECK_ALTERNATES;
   return [
-    { url: `${BASE_URL}/`, lastModified, alternates: { languages } },
-    { url: `${BASE_URL}/ro`, lastModified, alternates: { languages } },
-    { url: `${BASE_URL}/de`, lastModified, alternates: { languages } },
+    ...Object.values(home).map((url) => ({ url, lastModified, changeFrequency: "weekly" as const, priority: 1, alternates: { languages: home } })),
+    ...Object.values(check).map((url) => ({ url, lastModified, changeFrequency: "monthly" as const, priority: 0.8, alternates: { languages: check } })),
   ];
 }

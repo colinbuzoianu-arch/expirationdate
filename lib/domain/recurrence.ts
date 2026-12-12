@@ -50,8 +50,13 @@ export const RECURRENCE_OPTIONS: { value: string | ""; labelKey: string }[] = [
   { value: "", labelKey: "recurrence.none" },
 ];
 
+/** Cycles the catalogue uses that aren't offered in the picker; they still need a label. */
+const EXTRA_LABELS = ["P3M", "P4Y", "P5Y", "P8Y", "P10Y"];
+
 export function recurrenceLabel(recurrence: string | null, t: (key: string) => string): string {
   if (!recurrence) return t("recurrence.none");
-  const labelKey = RECURRENCE_OPTIONS.find((o) => o.value === recurrence)?.labelKey;
+  const labelKey =
+    RECURRENCE_OPTIONS.find((o) => o.value === recurrence)?.labelKey ??
+    (EXTRA_LABELS.includes(recurrence) ? `recurrence.${recurrence}` : undefined);
   return labelKey ? t(labelKey) : recurrence;
 }
