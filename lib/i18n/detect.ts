@@ -58,3 +58,6 @@ export function sandboxLocaleOf(pathname: string): SiteLocale | null {
   if (under("/en/sandbox")) return "en";
   return null;
 }
+
+/** Request header the middleware sets so the root layout can write <html lang>. */
+export const PAGE_LANG_HEADER = "x-ged-page-lang";

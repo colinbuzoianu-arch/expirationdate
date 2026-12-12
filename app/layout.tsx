@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Script from "next/script";
+import { headers } from "next/headers";
 import "./globals.css";
+import { PAGE_LANG_HEADER, isSiteLocale } from "@/lib/i18n/detect";
 
 const BASE_URL = "https://getexpirationdate.com";
 const GTM_ID = "GTM-KWWCBNHG";
@@ -24,13 +26,19 @@ export const metadata: Metadata = {
   },
 };
 
+/** The page's language from the middleware (lib/i18n/detect.ts); English elsewhere. */
+function pageLang(): string {
+  const lang = headers().get(PAGE_LANG_HEADER);
+  return isSiteLocale(lang) ? lang : "en";
+}
+
 export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang={pageLang()}>
       <head>
         <Script id="gtm" strategy="afterInteractive">
           {`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':

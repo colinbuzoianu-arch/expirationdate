@@ -96,7 +96,15 @@ never reads file bytes.
 
 ## 5. What exists (December 2026)
 
-Landing pages RO/DE/EN · Supabase auth + onboarding/setup wizard · team invites and
+**Landing pages** `/`, `/ro`, `/de`: one server component (`components/landing/Landing.tsx`,
+CSS scoped under `.lp` in `landing.css`), all text in `lib/landing/copy.ts` — each language
+written with its own search keywords, not translated from English. SEO: per-language
+title/description/canonical/hreflang (`lib/landing/metadata.ts`), JSON-LD (Organization,
+SoftwareApplication, FAQPage), Open Graph images (`opengraph-image.tsx`), `<html lang>` from
+the middleware, `robots.ts` keeps app/sandbox/demo out of the index. **No sandbox or demo
+links on public pages** (Colin sends those himself). The free obligations check lives at
+`/safety-obligations-check`, `/ro/verificare-obligatii-ssm`, `/de/arbeitsschutz-pflichten-check`
+(placeholder `CheckSoon`, noindex, until the tool is built; then add it to the sitemap) · Supabase auth + onboarding/setup wizard · team invites and
 roles · obligation register with CRUD, recurrence (`lib/domain/recurrence.ts`), bulk
 actions · Today view with traffic-light status, compliance trend, “my obligations” ·
 subjects view · month calendar + per-user `.ics` feed (`/api/calendar/[token]`) ·

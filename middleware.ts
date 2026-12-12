@@ -6,6 +6,8 @@ import {
   LOCALE_COOKIE,
   detectSiteLocale,
   sandboxLocaleOf,
+  PAGE_LANG_HEADER,
+  type SiteLocale,
 } from "@/lib/i18n/detect";
 
 // English has no path prefix (it lives at "/"); only "ro" and "de" are
@@ -39,6 +41,27 @@ function isProtected(pathname: string): boolean {
   );
 }
 
+/**
+ * The language of the page being served, for <html lang> in the root layout
+ * (search engines and screen readers read it from the HTML, before any JS).
+ * Only the marketing site and the sandboxes have a language in their path.
+ */
+function pageLangOf(pathname: string): SiteLocale | null {
+  const sandbox = sandboxLocaleOf(pathname);
+  if (sandbox) return sandbox;
+  if (pathname === "/ro" || pathname.startsWith("/ro/")) return "ro";
+  if (pathname === "/de" || pathname.startsWith("/de/")) return "de";
+  if (pathname === "/" || pathname === "/safety-obligations-check") return "en";
+  return null;
+}
+
+/** NextResponse.next() that tells the layout which language this page is in. */
+function nextWithLang(req: NextRequest, lang: SiteLocale): NextResponse {
+  const headers = new Headers(req.headers);
+  headers.set(PAGE_LANG_HEADER, lang);
+  return NextResponse.next({ request: { headers } });
+}
+
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
@@ -55,7 +78,7 @@ export async function middleware(req: NextRequest) {
   // no session, so this returns before the Supabase refresh below.
   const sandboxLocale = sandboxLocaleOf(pathname);
   if (sandboxLocale) {
-    const res = NextResponse.next();
+    const res = nextWithLang(req, sandboxLocale);
     if (req.cookies.get(LOCALE_COOKIE)?.value !== sandboxLocale) {
       res.cookies.set(LOCALE_COOKIE, sandboxLocale, {
         path: "/",
@@ -73,7 +96,7 @@ export async function middleware(req: NextRequest) {
     });
 
     if (locale === DEFAULT_SITE_LOCALE) {
-      const res = NextResponse.next(); // en stays at "/"
+      const res = nextWithLang(req, "en"); // en stays at "/"
       res.headers.set("Cache-Control", PER_VISITOR);
       return res;
     }
@@ -85,6 +108,11 @@ export async function middleware(req: NextRequest) {
     res.headers.set("Cache-Control", PER_VISITOR);
     return res;
   }
+
+  // The other marketing pages (/ro, /de, the free check): explicit language
+  // in the URL, no session needed.
+  const lang = pageLangOf(pathname);
+  if (lang) return nextWithLang(req, lang);
 
   // Everything else: refresh the Supabase session, then gate the app routes.
   const { response, user } = await updateSession(req);
@@ -119,5 +147,10 @@ export const config = {
     "/de/sandbox/:path*",
     "/en/sandbox",
     "/en/sandbox/:path*",
+    "/ro",
+    "/ro/:path*",
+    "/de",
+    "/de/:path*",
+    "/safety-obligations-check",
   ],
 };
