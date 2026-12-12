@@ -1,73 +1,127 @@
 # GED — Get Expiration Date · project context for Claude Code
 
-GED is a **safety & health compliance expiry radar**. It makes sure no workplace
-safety obligation ever lapses unseen. A Verumsell SRL product, aimed at SME EHS/HR
-managers in Romania and the DACH region. Lives at `getexpirationdate.com`.
+GED is a **safety & health compliance expiry radar**: no workplace safety obligation
+lapses unseen. A Verumsell SRL product for SME EHS/HR managers in Romania and DACH.
+Live at `getexpirationdate.com`. Repo: `colinbuzoianu-arch/expirationdate` (branch
+`main`, Vercel deploys on push).
 
-## What GED is NOT
-Not a medical / occupational-health records system. **Do not add medical fitness,
-health data, or fișa de aptitudine handling** — that is a different product (Buzomed).
-GED stores dates and evidence, never health detail.
+Read this whole file before changing anything. The rules in **bold** are the ones
+that have bitten before.
 
-## The one architectural rule
-There is a **single generic `Obligation` entity** (see `prisma/schema.prisma`).
-Training, PPE, ISCIR, permits, chemical-sheet reviews, ISO audits, electrical checks,
-insurance — they are all just a `type` on the same row, with a subject, a validity
-window, an owner, and evidence. **Never** create per-category tables. Adding a new
-obligation class is a config/enum change.
+---
 
-## GDPR by design
-Store the obligation and its `validUntil` window only. Minimise personal data to what
-a reminder needs (a name + an email for the owner). No sensitive detail behind the
-obligation. EU data residency (Supabase EU region). Right to erasure + export.
+## 1. What GED is — and is not
 
-## Tenant isolation
-Everything is scoped by `tenantId`. Enforce Postgres row-level security (RLS) in
-Supabase keyed on the tenant. Every query filters by tenant.
+GED stores **dates and evidence**: an obligation, who/what it is about, its validity
+window, an owner, and proof. Nothing more.
 
-## Stack
-Next.js 14 (App Router) · TypeScript · Prisma · Supabase (Postgres + Auth + Storage
-+ RLS) · deploy on Vercel. Transactional email later via Resend/Postmark. Claude API
-reserved for Phase-2 OCR + a thin assistant.
+**GED never holds health data.** No medical fitness, no fișa de aptitudine, no
+diagnoses, no medical certificates. That is a different product (Buzomed). This is
+enforced in code, keep it that way:
+- `lib/ocr/extract.ts` asks the model to flag medical documents (`isMedical`);
+  `parseExtractedFields` then returns nothing.
+- `extractCertificateAction` deletes such a file at once (`removeMedicalEvidence` +
+  `removeEvidenceFiles`) and records only `evidence.removed_medical` with the hash.
+- Every upload surface shows `evidence.noHealthData`. Any new upload surface must too.
 
-## MVP scope — build now
-1. Multi-tenant orgs + RBAC (Admin / Manager / Viewer).
-2. Obligation register: CRUD over the generic entity, by type, linked to a subject.
-3. Recurrence rules so renewals auto-generate the next cycle.
-4. Traffic-light dashboard (valid / expiring soon / overdue), filter by area/owner/type.
-5. Email alert engine at 60 / 30 / 7 days, escalate to owner on lapse.
-6. Evidence upload (Supabase Storage) per obligation.
-7. One-click audit export (PDF/CSV) with evidence references.
-8. CSV import ("upload your spreadsheet → live radar") — the adoption unlock.
-9. Localisation RO / DE / EN from the start.
-10. Immutable audit log of changes.
+## 2. The one architectural rule
 
-## Deferred — design seams, do NOT build yet
-- OCR: read `validUntil` off certificate PDFs first (Claude vision), then physical
-  label/nameplate OCR later. Seam: `Evidence.extractedFields` (Json) already exists.
-- Integrations: Personio/BambooHR (HRIS), SSO (Entra/Google), Teams/Slack, calendar.
-- Public REST + webhook API (makes GED the front door to the wider Verumsell EHS stack).
-- Thin AI assistant ("what's overdue", "draft the reminder email").
+A **single generic `Obligation` entity** (`prisma/schema.prisma`). Training, PPE,
+ISCIR, fire safety, electrical, SDS reviews, ISO audits, work at height,
+authorisations, insurance, custom: all a `type` on the same row. **Never create
+per-category tables.** A new class is an enum value + catalogue/i18n entries
+(`lib/catalogue`, `lib/domain/categories.ts`).
 
-## Brand tokens (keep UI consistent — defined in app/globals.css)
-- Colours: `--ink #16211C`, `--paper #ECEFE9`, brand green `--signal #1E7A49`;
-  status green `#2E9E5B` / amber `#E3A017` / red `#CE4331` (status colours are for
-  validity states only).
-- Type: Archivo (display), IBM Plex Sans (body), IBM Plex Mono (all dates/data).
-- Signature: the inspection-tag glyph + traffic-light status chip. Voice: plain,
-  audit-anxious-but-calm; the recurring line is "keep everything in the green."
+## 3. Stack
 
-## Current state of this repo
-- `app/page.tsx` — the landing page (client component, faithful to the brand).
-- `app/dashboard/page.tsx` — a demo dashboard with a working category filter, on mock
-  data (`lib/mockData.ts`). This is the starting point for the real dashboard.
-- `prisma/schema.prisma` — the data model, ready for `prisma migrate`.
-- No auth, no DB wiring, no API routes yet. The two email inputs are not wired.
+Next.js 14 (App Router, server actions) · TypeScript · Prisma 5 · Supabase (Postgres,
+Auth, Storage) · Vercel (crons in `vercel.json`: `/api/cron/alerts` 07:00,
+`/api/cron/demo-reset` 03:00) · email over **SMTP via nodemailer** (`lib/email/send.ts`,
+env `SMTP_HOST/PORT/USER/PASS`, `ALERT_FROM_EMAIL`) · Claude API for certificate OCR
+(`ANTHROPIC_API_KEY`). Required env is checked by `lib/env.ts`.
 
-## Suggested next steps
-1. Wire Supabase: fill `.env`, `npx prisma migrate dev`, add a Prisma client singleton
-   in `lib/prisma.ts`.
-2. Auth (Supabase Auth) + tenant/membership bootstrap.
-3. Replace `lib/mockData.ts` with tenant-scoped Prisma queries; add obligation CRUD.
-4. Status derivation (valid/soon/overdue from `validUntil`) + the email alert job.
-5. CSV import → obligations. Then audit export (PDF).
+## 4. Rules for every change
+
+### Tenancy and security
+- Everything is scoped by `tenantId`. Every query filters by it; RLS backs it up.
+- **Any id that comes from a form is untrusted.** Before linking it, prove it is in
+  the caller's tenant (`assertRefsInTenant` in `lib/data/obligations.ts` for owner and
+  site; `isTenantEvidencePath` in `lib/data/evidence.ts` for storage paths:
+  `tenants/<tenantId>/…`, no `..`).
+- Writes go through `mutate(ctx, permission, fn, auditFn)` in `lib/data/index.ts`.
+  It blocks the demo tenant, checks RBAC (`lib/auth/rbac.ts`: Admin / Manager /
+  Viewer), and writes the audit row **in the same transaction**. Do not write around it.
+- The service-role Supabase client is only `createAdminClient()` in
+  `lib/supabase/admin.ts`. Lint forbids reading the key anywhere else.
+
+### No new migrations unless truly needed
+**Vercel does not run `prisma migrate` on deploy.** A schema change ships broken until
+someone migrates production by hand. Prefer, in order: existing columns and Json
+fields; Supabase auth `app_metadata` for per-user settings (see
+`lib/auth/digestPrefs.ts`); the `AuditLog` table for history; cookies for UI state.
+If a migration is unavoidable, say so loudly in the commit and to Colin.
+
+### Language: RO / DE / EN everywhere
+- All UI text comes from `lib/i18n/app.en.ts` (defines `I18nKey`) with `app.ro.ts`
+  and `app.de.ts` typed against it. **Add every key to all three files.** No
+  hard-coded English in components.
+- Counts use `plural(t, locale, key, n)` (one/few/other). Romanian needs “de” from 20:
+  “20 de obligații”.
+- Dates and data are set in IBM Plex Mono via the formatters in `lib/domain/format.ts`.
+- Language is chosen by URL (`/`, `/de`, `/en`), then cookie, then geo (RO → ro;
+  DE/AT/CH/LI → de; elsewhere en). The sandbox language follows the site language.
+- `tests/ui/*language*.test.tsx` fail if English leaks into the RO/DE app. Keep them green.
+
+### The sandbox mirrors the app
+`/sandbox` (and `/de/sandbox`, `/en/sandbox`) is a fully client-side copy of the app on
+seeded data (`lib/sandbox/store.tsx`, `seed.ts`, `seed.de.ts`, views in
+`app/sandbox/_views/`). Prospects in RO, DE and the US judge GED by it. **Any
+user-visible feature added to the dashboard needs its sandbox counterpart in the same
+change**, in all three languages. Known gap: the Privacy page has no sandbox version yet.
+
+### GDPR
+- Store only what a reminder needs: a name and an email for the owner.
+- Admins have **Privacy** (`/dashboard/privacy`, `lib/data/privacy.ts`): find a person
+  by name/email, download a JSON export, or erase. Erasure replaces the name, email and
+  user id with a pseudonym everywhere (obligation titles and subjects, generated
+  documents, audit JSON, alert logs), withdraws ownership, removes membership, deletes
+  the login if no other organisation has it, optionally deletes evidence files.
+  Obligations themselves stay (legal retention).
+- **New tables or Json fields that can hold a person's name or email must be added to
+  `findPersonalData` and `erasePersonalData`**, with a test.
+- EU data residency (Supabase EU region).
+
+## 5. What exists (December 2026)
+
+Landing pages RO/DE/EN · Supabase auth + onboarding/setup wizard · team invites and
+roles · obligation register with CRUD, recurrence (`lib/domain/recurrence.ts`), bulk
+actions · Today view with traffic-light status, compliance trend, “my obligations” ·
+subjects view · month calendar + per-user `.ics` feed (`/api/calendar/[token]`) ·
+notification bell · alert engine at 60/30/7 days with escalation, weekly digest with
+unsubscribe · evidence upload, certificate OCR, phone **Scan** flow · CSV/XLSX import ·
+audit log and activity feed · audit export · document generator · Privacy/GDPR ·
+demo tenants (RO/DE, reset nightly) · client-side sandboxes RO/DE/EN.
+
+## 6. Not built yet
+
+HRIS integrations (Personio/BambooHR), SSO (Entra/Google), Teams/Slack, public REST
+API + webhooks, the thin AI assistant (“what's overdue”, “draft the reminder”),
+nameplate/label OCR, sandbox Privacy page.
+
+## 7. Brand (tokens in `app/globals.css`)
+
+`--ink #16211C`, `--paper #ECEFE9`, brand green `--signal #1E7A49`. Status colours
+green `#2E9E5B` / amber `#E3A017` / red `#CE4331` are **for validity states only**.
+Type: Archivo (display), IBM Plex Sans (body), IBM Plex Mono (dates/data). Signature:
+the inspection-tag glyph + traffic-light chip. Voice: plain, audit-anxious-but-calm;
+“keep everything in the green.” Icons: lucide-react, sparingly.
+
+## 8. Before you commit
+
+```
+npx tsc --noEmit && npm test && npm run lint && npm run build
+```
+All four must pass. Add tests next to the area you change (`tests/data`, `tests/ocr`,
+`tests/ui`, …). Commit as Colin with a plain-English message explaining *why*.
+Work on one feature at a time; when two sessions (cloud and local) both work on the
+repo, pull before starting.
