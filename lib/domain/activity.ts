@@ -33,6 +33,7 @@ export const KIND_BY_ACTION: Record<string, ActivityKind> = {
   "member.removed": "team",
   "digest.sent": "digest",
   "gdpr.export": "settings",
+  "channels.updated": "settings",
   "gdpr.erasure": "settings",
 };
 

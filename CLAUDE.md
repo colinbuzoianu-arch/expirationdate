@@ -101,7 +101,11 @@ roles · obligation register with CRUD, recurrence (`lib/domain/recurrence.ts`),
 actions · Today view with traffic-light status, compliance trend, “my obligations” ·
 subjects view · month calendar + per-user `.ics` feed (`/api/calendar/[token]`) ·
 notification bell · alert engine at 60/30/7 days with escalation, weekly digest with
-unsubscribe · evidence upload, certificate OCR, phone **Scan** flow · CSV/XLSX import ·
+unsubscribe · **Teams / Slack channel posts** (one message per company after the nightly
+emails, `lib/alerts/channels.ts`; webhook URLs only on the providers' hosts,
+`lib/channels/url.ts`; stored sealed in `channels.updated` audit rows,
+`lib/data/channels.ts`) · **Sign in with Microsoft** (Supabase `azure` provider; the button
+shows only with `AUTH_MICROSOFT=1`) · evidence upload, certificate OCR, phone **Scan** flow · CSV/XLSX import ·
 audit log and activity feed · audit export · **inspection pack** (`/dashboard/inspection`:
 readiness + one ZIP with read-me, register, audit PDF and every evidence file; built by
 `lib/export/inspection.ts` + `lib/export/zip.ts`, served from storage when large) ·
@@ -113,7 +117,7 @@ and the health-data refusal).
 
 ## 6. Not built yet
 
-HRIS integrations (Personio/BambooHR), SSO (Entra/Google), Teams/Slack, public REST
+HRIS integrations (Personio/BambooHR), Google sign-in, public REST
 API + webhooks, the thin AI assistant (“what's overdue”, “draft the reminder”),
 nameplate/label OCR.
 

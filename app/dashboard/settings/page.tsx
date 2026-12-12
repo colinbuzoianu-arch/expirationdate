@@ -5,13 +5,18 @@ import { hasPermission } from "@/lib/auth/rbac";
 import { getTenant } from "@/lib/data/tenants";
 import { updateSettingsAction } from "./actions";
 import { createTranslator } from "@/lib/i18n";
+import { getChannelState, listAttentionItems } from "@/lib/data/channels";
+import { buildChannelDigest } from "@/lib/channels/message";
+import { ChannelsCard } from "./ChannelsCard";
+
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://getexpirationdate.com";
 
 export const dynamic = "force-dynamic";
 
 export default async function SettingsPage({
   searchParams,
 }: {
-  searchParams: { error?: string };
+  searchParams: { error?: string; notice?: string };
 }) {
   const ctx = await requireCtx();
   const t = createTranslator(ctx.locale);
@@ -20,7 +25,17 @@ export default async function SettingsPage({
     redirect("/dashboard");
   }
 
-  const tenant = await getTenant(ctx);
+  const [tenant, channels, attention] = await Promise.all([
+    getTenant(ctx),
+    getChannelState(ctx),
+    listAttentionItems(ctx),
+  ]);
+  const preview = buildChannelDigest({
+    locale: ctx.locale,
+    tenantName: ctx.tenantName,
+    siteUrl: SITE_URL,
+    items: attention.map((i) => ({ ...i, url: `${SITE_URL}/dashboard/obligations/${i.id}` })),
+  });
 
   return (
     <div>
@@ -28,6 +43,11 @@ export default async function SettingsPage({
         {t("detail.back")}
       </Link>
 
+      {searchParams.notice && (
+        <p className="alert-info" style={{ marginTop: 16 }}>
+          {searchParams.notice}
+        </p>
+      )}
       {searchParams.error && (
         <p className="alert-error" style={{ marginTop: 16 }}>
           {searchParams.error}
@@ -68,6 +88,10 @@ export default async function SettingsPage({
             </button>
           </div>
         </form>
+      </div>
+
+      <div style={{ marginTop: 16 }}>
+        <ChannelsCard locale={ctx.locale} state={channels} preview={preview} readOnly={ctx.isDemo} />
       </div>
     </div>
   );

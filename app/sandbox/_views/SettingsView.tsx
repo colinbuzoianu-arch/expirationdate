@@ -11,6 +11,7 @@ import { buildDigests } from "@/lib/alerts/digest";
 import { digestEmail } from "@/lib/email/digest";
 import { statusDateRange } from "@/lib/domain/status";
 import { fill } from "@/lib/sandbox/t";
+import { SandboxChannelsCard } from "./SandboxChannelsCard";
 
 export function SettingsView() {
   const sb = useSandbox();
@@ -121,6 +122,8 @@ export function SettingsView() {
           </div>
         </form>
       </div>
+
+      <SandboxChannelsCard />
 
       <div className="detail-card" style={{ marginTop: 16 }}>
         <div className="section-h">{s.digestPreviewTitle}</div>

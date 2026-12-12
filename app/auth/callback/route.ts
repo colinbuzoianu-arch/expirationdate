@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { upsertUserFromAuth, listMembershipsForUser } from "@/lib/data/tenants";
 
 /**
- * Magic-link exchange. The app User row is upserted here, in exactly one
+ * Magic-link and Microsoft (OAuth) exchange. The app User row is upserted here, in exactly one
  * place — never scattered across the app (see the comment on
  * upsertUserFromAuth). The Supabase auth uid becomes the User.id directly.
  */
@@ -19,7 +19,8 @@ export async function GET(request: NextRequest) {
       await upsertUserFromAuth(
         data.user.id,
         data.user.email ?? "",
-        (data.user.user_metadata?.name as string | undefined) ?? null
+        // Magic-link users carry "name"; Microsoft (Azure) sign-ins carry "full_name".
+        ((data.user.user_metadata?.name ?? data.user.user_metadata?.full_name) as string | undefined) ?? null
       );
 
       const memberships = await listMembershipsForUser(data.user.id);

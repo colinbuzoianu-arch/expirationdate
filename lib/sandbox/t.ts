@@ -106,6 +106,7 @@ const ro = {
   // touched. An empty table falls back to the option's own English label.
   teamSandboxNote: "În sandbox nu se trimite niciun email — invitația apare doar în listă.",
   privacyTry: "Încearcă:",
+  channelsSandboxNote: "În sandbox nu se trimite nimic în Teams sau Slack: adresa e verificată după aceleași reguli, iar mesajul îl vezi în previzualizare.",
   packPlaceholder: "În sandbox nu există fișiere reale; aici ar fi documentul original încărcat în GED.",
   tagsSandboxNote: "În sandbox, codul QR deschide eticheta în acest browser, cu datele din sandbox. Cu un cont, oricine o scanează vede starea reală.",
   medicalSandboxHint: "Încearcă: atașează un fișier numit, de exemplu, „fisa-aptitudine.pdf”, apoi apasă „Citește datele din certificat” — vezi cum refuză GED datele medicale.",
@@ -223,6 +224,7 @@ const de: SandboxStrings = {
 
   teamSandboxNote: "In der Sandbox wird keine E-Mail verschickt – die Einladung erscheint nur in der Liste.",
   privacyTry: "Ausprobieren:",
+  channelsSandboxNote: "In der Sandbox wird nichts an Teams oder Slack gesendet: Die Adresse wird nach denselben Regeln geprüft, die Nachricht sehen Sie in der Vorschau.",
   packPlaceholder: "In der Sandbox gibt es keine echten Dateien; hier läge das in GED hochgeladene Original.",
   tagsSandboxNote: "In der Sandbox öffnet der QR-Code das Etikett in diesem Browser, mit den Sandbox-Daten. Mit einem Konto sieht jeder, der scannt, den echten Status.",
   medicalSandboxHint: "Probieren Sie es: Hängen Sie z. B. „tauglichkeit.pdf” an und klicken Sie auf „Zertifikatsdaten auslesen” — so sehen Sie, wie GED Gesundheitsdaten ablehnt.",
@@ -339,6 +341,7 @@ const en: SandboxStrings = {
   // labels, and the UI falls back to the option's own label.
   teamSandboxNote: "No email is sent in the sandbox — the invitation only appears in the list.",
   privacyTry: "Try:",
+  channelsSandboxNote: "Nothing is sent to Teams or Slack from the sandbox: the address is checked by the same rules, and you see the message in the preview.",
   packPlaceholder: "The sandbox has no real files; the original document uploaded to GED would be here.",
   tagsSandboxNote: "In the sandbox the QR code opens the tag in this browser, with sandbox data. With an account, anyone who scans it sees the real status.",
   medicalSandboxHint: "Try it: attach a file named, say, \"medical-certificate.pdf\" and click \"Read certificate dates\" — you'll see GED refuse health data.",
