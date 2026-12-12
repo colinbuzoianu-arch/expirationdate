@@ -28,8 +28,28 @@ function getClient(): Anthropic {
   return new Anthropic({ apiKey });
 }
 
+/**
+ * Added after the brief, as its own block so the brief's wording above stays
+ * verbatim: GED must never hold health data (see CLAUDE.md), and a
+ * photographed fișă de aptitudine looks a lot like a certificate. The model
+ * flags it and quotes nothing from it; the caller deletes the file.
+ */
+export const MEDICAL_RULE = `
+
+Health-data rule (overrides everything above):
+- Also return "isMedical": true if the document is a medical document about a person's health —
+  a fitness-for-work certificate ("fișă de aptitudine", "aviz medical", "Eignungsuntersuchung",
+  "arbeitsmedizinische Vorsorge", "medical certificate"), a medical report, diagnosis or test result.
+  Otherwise return "isMedical": false.
+- If "isMedical" is true, return null for every other field, including "rawExcerpt".
+  Do not quote or describe any health information.`;
+
 // Verbatim from the brief — do not rephrase. Only the three {placeholders} are substituted.
 export function buildPrompt(context: ObligationContext): string {
+  return buildBriefPrompt(context) + MEDICAL_RULE;
+}
+
+function buildBriefPrompt(context: ObligationContext): string {
   const legalBasis = context.legalBasis && context.legalBasis.trim() ? context.legalBasis : "unspecified";
   return `You are reading a safety/health compliance certificate or inspection report.
 The document is from ${context.country} and relates to: ${context.title} (${legalBasis}).
@@ -92,6 +112,20 @@ export function parseExtractedFields(raw: string): ExtractedFields {
     obj.confidence === "high" || obj.confidence === "medium" || obj.confidence === "low"
       ? obj.confidence
       : "low";
+
+  // A medical document yields nothing but the flag — not even an excerpt,
+  // whatever the model returned alongside it.
+  if (obj.isMedical === true) {
+    return {
+      validUntil: null,
+      issuedOn: null,
+      issuer: null,
+      referenceNumber: null,
+      confidence: "low",
+      rawExcerpt: null,
+      isMedical: true,
+    };
+  }
 
   return {
     validUntil: isValidIsoDate(obj.validUntil) ? obj.validUntil : null,

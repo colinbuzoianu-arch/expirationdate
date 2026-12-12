@@ -82,7 +82,9 @@ function words(html: string): Set<string> {
 describe("trend, bell, month and scan speak the tenant's language", () => {
   for (const locale of ["ro", "de"] as const) {
     it(`has no English in ${locale}`, () => {
-      expect(ENGLISH.filter((w) => words(render(locale)).has(w))).toEqual([]);
+      // "date" is also Romanian ("doar date și dovezi" — only dates and proof).
+      const shared = locale === "ro" ? ["date"] : [];
+      expect(ENGLISH.filter((w) => !shared.includes(w) && words(render(locale)).has(w))).toEqual([]);
     });
   }
 

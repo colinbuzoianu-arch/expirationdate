@@ -149,3 +149,42 @@ describe("parseExtractedFields — malformed responses fail loudly, not silently
     expect(() => parseExtractedFields('{"validUntil": "2027-01-01"')).toThrow();
   });
 });
+
+describe("health data never comes out of a read", () => {
+  it("adds the medical rule after the brief's verbatim prompt", () => {
+    const prompt = buildPrompt({ type: "TRAINING", title: "x", country: "RO" });
+    expect(prompt).toContain("Return ONLY valid JSON, no preamble.");
+    expect(prompt).toContain('"isMedical": true');
+    expect(prompt).toContain("fișă de aptitudine");
+    expect(prompt.indexOf("Health-data rule")).toBeGreaterThan(prompt.indexOf("Never invent"));
+  });
+
+  it("drops every field — the excerpt above all — when the document is medical", () => {
+    const parsed = parseExtractedFields(
+      JSON.stringify({
+        isMedical: true,
+        validUntil: "2027-03-01",
+        issuedOn: "2026-03-01",
+        issuer: "Cabinet medicina muncii",
+        referenceNumber: "123",
+        confidence: "high",
+        rawExcerpt: "Apt cu restricții: hipertensiune",
+      })
+    );
+    expect(parsed).toEqual({
+      validUntil: null,
+      issuedOn: null,
+      issuer: null,
+      referenceNumber: null,
+      confidence: "low",
+      rawExcerpt: null,
+      isMedical: true,
+    });
+  });
+
+  it("treats anything but a literal true as not medical", () => {
+    const parsed = parseExtractedFields(JSON.stringify({ isMedical: "yes", validUntil: "2027-03-01", confidence: "high" }));
+    expect(parsed.isMedical).toBeUndefined();
+    expect(parsed.validUntil).toBe("2027-03-01");
+  });
+});

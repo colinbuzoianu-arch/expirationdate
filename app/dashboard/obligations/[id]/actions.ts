@@ -1,6 +1,7 @@
 "use server";
 
 import Anthropic from "@anthropic-ai/sdk";
+import { removeEvidenceFiles } from "@/lib/storage/remove";
 import { revalidatePath } from "next/cache";
 import { requireCtx } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
@@ -11,6 +12,7 @@ import {
   incrementOcrUsage,
   applyExtraction,
   dismissExtraction,
+  removeMedicalEvidence,
 } from "@/lib/data/evidence";
 import {
   countGeneratedDocumentsForObligation,
@@ -99,7 +101,7 @@ export async function getEvidenceSignedUrlAction(
  */
 export async function extractCertificateAction(
   evidenceId: string
-): Promise<{ ok: true; data: ExtractedFields } | { ok: false; error: string }> {
+): Promise<{ ok: true; data: ExtractedFields } | { ok: false; error: string; removed?: true }> {
   const ctx = await requireCtx();
   const t = createTranslator(ctx.locale);
 
@@ -143,6 +145,15 @@ export async function extractCertificateAction(
     );
 
     await incrementOcrUsage(ctx);
+
+    // A medical document: GED keeps no health data. The row goes first (that
+    // is what the app shows), then the file; the person is told plainly.
+    if (fields.isMedical) {
+      const { storagePath } = await removeMedicalEvidence(ctx, evidence.id);
+      await removeEvidenceFiles([storagePath]);
+      revalidatePath(`/dashboard/obligations/${obligation.id}`);
+      return { ok: false, error: t("ocr.medicalRemoved"), removed: true };
+    }
 
     return { ok: true, data: fields };
   } catch (err) {

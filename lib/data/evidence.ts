@@ -180,3 +180,33 @@ export async function incrementOcrUsage(ctx: Ctx): Promise<void> {
     data: { ocrExtractionsThisMonth: { increment: 1 } },
   });
 }
+
+
+/**
+ * A medical document got in (the certificate reader flagged it). GED keeps no
+ * health data, so the Evidence row goes, and the caller deletes the stored
+ * file. The audit row records THAT a medical file was removed and its hash —
+ * nothing from it, not even its name, which may itself say too much.
+ */
+export async function removeMedicalEvidence(ctx: Ctx, evidenceId: string): Promise<{ storagePath: string }> {
+  let snapshot: { obligationId: string; sha256: string | null } | null = null;
+  return mutate(
+    ctx,
+    "obligation.update",
+    async (tx) => {
+      const evidence = await tx.evidence.findFirst({
+        where: { id: evidenceId, obligation: { tenantId: ctx.tenantId } },
+      });
+      if (!evidence) throw new NotFoundError();
+      snapshot = { obligationId: evidence.obligationId, sha256: evidence.sha256 };
+      await tx.evidence.delete({ where: { id: evidence.id } });
+      return { storagePath: evidence.storagePath };
+    },
+    () => ({
+      action: "evidence.removed_medical",
+      entity: "Obligation",
+      entityId: snapshot?.obligationId ?? evidenceId,
+      after: { evidenceId, sha256: snapshot?.sha256 ?? null, reason: "medical_document" },
+    })
+  );
+}

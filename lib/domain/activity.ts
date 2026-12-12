@@ -27,6 +27,7 @@ export const KIND_BY_ACTION: Record<string, ActivityKind> = {
   "evidence.uploaded": "evidence",
   "document.generated": "document",
   "tenant.settings_updated": "settings",
+  "evidence.removed_medical": "evidence",
   "member.invited": "team",
   "member.role_changed": "team",
   "member.removed": "team",

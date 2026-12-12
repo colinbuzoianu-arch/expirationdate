@@ -525,4 +525,7 @@ export const ro: Record<I18nKey, string> = {
   "scan.attachedNoRead": "Certificatul e atașat, dar data nu a putut fi citită.",
   "scan.openObligation": "Deschide obligația",
   "scan.again": "Scanează altul",
+  // --- No health data -----------------------------------------------------
+  "evidence.noHealthData": "Nu încărca documente medicale (fișe de aptitudine, rezultate ale controlului medical). GED păstrează doar date și dovezi, niciodată informații despre sănătate.",
+  "ocr.medicalRemoved": "Acesta pare un document medical. GED nu păstrează date despre sănătate, așa că fișierul a fost șters. Atașează în locul lui o dovadă fără date medicale.",
 };

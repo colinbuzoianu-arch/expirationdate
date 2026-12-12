@@ -523,6 +523,9 @@ export const en = {
   "scan.attachedNoRead": "The certificate is attached, but its date couldn't be read.",
   "scan.openObligation": "Open the obligation",
   "scan.again": "Scan another",
+  // --- No health data -----------------------------------------------------
+  "evidence.noHealthData": "Don't upload medical documents (fitness-for-work certificates, check-up results). GED keeps dates and evidence only, never health information.",
+  "ocr.medicalRemoved": "This looks like a medical document. GED doesn't keep health data, so the file was deleted. Please attach proof without medical details instead.",
 } as const;
 
 export type I18nKey = keyof typeof en;

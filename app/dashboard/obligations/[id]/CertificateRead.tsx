@@ -45,6 +45,13 @@ export function CertificateRead({
     setPending(false);
 
     if (!result.ok) {
+      // A medical document was deleted: reload the page so it leaves the
+      // evidence list, carrying the explanation along (the page shows ?error=).
+      if ("removed" in result && result.removed) {
+        router.replace(`?error=${encodeURIComponent(result.error)}`);
+        router.refresh();
+        return;
+      }
       setError(result.error);
       return;
     }

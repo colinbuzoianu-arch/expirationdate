@@ -321,6 +321,7 @@ export function ObligationDetailView() {
               style={{ marginTop: 6, maxWidth: 420 }}
             />
             <p className="renew-hint">{s.evidenceSandboxNote}</p>
+            <p className="no-health">{t("evidence.noHealthData")}</p>
           </div>
         )}
       </div>

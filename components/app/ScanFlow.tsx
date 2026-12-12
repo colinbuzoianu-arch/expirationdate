@@ -76,7 +76,7 @@ export function ScanFlow({
       obligationId: string,
       input: { fileName: string; storagePath: string; sha256: string }
     ) => Promise<Result<{ evidenceId: string }>>;
-    read: (evidenceId: string) => Promise<Result<{ data: ExtractedFields }>>;
+    read: (evidenceId: string) => Promise<Result<{ data: ExtractedFields }> | { ok: false; error: string; removed?: true }>;
     apply: (evidenceId: string, fields: ExtractedFields) => Promise<Result<object>>;
     dismiss: (evidenceId: string, fields: ExtractedFields) => Promise<Result<object>>;
   };
@@ -169,7 +169,12 @@ export function ScanFlow({
     setStage({ name: "working", label: t("ocr.reading") });
     const read = await actions.read(attached.evidenceId);
     if (!read.ok) {
-      // The certificate is safely attached either way; only the date read failed.
+      // A medical document was refused and deleted: say only that.
+      if ("removed" in read && read.removed) {
+        setStage({ name: "attachedOnly", message: read.error });
+        return;
+      }
+      // Otherwise the certificate is safely attached; only the date read failed.
       setStage({ name: "attachedOnly", message: `${t("scan.attachedNoRead")} ${read.error}` });
       return;
     }
@@ -287,6 +292,7 @@ export function ScanFlow({
               disabled={working}
             />
           </label>
+          <p className="no-health">{t("evidence.noHealthData")}</p>
         </div>
       </section>
 

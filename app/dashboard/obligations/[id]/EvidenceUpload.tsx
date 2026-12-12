@@ -107,6 +107,7 @@ export function EvidenceUpload({
       >
         {pending ? t("detail.evidenceUploading") : t("detail.evidenceUploadButton")}
       </label>
+      <p className="no-health">{t("evidence.noHealthData")}</p>
       {error && (
         <p className="alert-error" style={{ marginTop: 10 }}>
           {error}

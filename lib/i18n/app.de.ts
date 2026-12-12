@@ -525,4 +525,7 @@ export const de: Record<I18nKey, string> = {
   "scan.attachedNoRead": "Das Zertifikat ist angehängt, aber das Datum konnte nicht ausgelesen werden.",
   "scan.openObligation": "Pflicht öffnen",
   "scan.again": "Weiteres scannen",
+  // --- No health data -----------------------------------------------------
+  "evidence.noHealthData": "Bitte keine medizinischen Unterlagen hochladen (Eignungsbescheinigungen, Untersuchungsergebnisse). GED speichert nur Termine und Nachweise, niemals Gesundheitsdaten.",
+  "ocr.medicalRemoved": "Das scheint ein medizinisches Dokument zu sein. GED speichert keine Gesundheitsdaten, daher wurde die Datei gelöscht. Bitte hängen Sie stattdessen einen Nachweis ohne medizinische Angaben an.",
 };
