@@ -1,4 +1,4 @@
-import type { ObligationType, SubjectType } from "@prisma/client";
+import type { ObligationType, Prisma, SubjectType } from "@prisma/client";
 import { db } from "@/lib/db";
 import { NotFoundError } from "@/lib/errors";
 import type { Ctx } from "@/lib/auth/ctx";
@@ -241,14 +241,44 @@ export async function getObligation(ctx: Ctx, id: string) {
   return withStatus(ctx, row, now);
 }
 
+/**
+ * An owner and a site are ids sent by the browser. Both must belong to the
+ * caller's tenant: an owner from elsewhere would make the nightly alerts
+ * email a stranger, and a foreign site would leak its name into this
+ * tenant's register. Checked inside the transaction, on every create and
+ * update, so no screen can forget it.
+ */
+async function assertRefsInTenant(
+  tx: Prisma.TransactionClient,
+  ctx: Ctx,
+  refs: { ownerId?: string | null; siteId?: string | null }
+) {
+  if (refs.ownerId) {
+    const member = await tx.membership.findUnique({
+      where: { tenantId_userId: { tenantId: ctx.tenantId, userId: refs.ownerId } },
+      select: { id: true },
+    });
+    if (!member) throw new NotFoundError();
+  }
+  if (refs.siteId) {
+    const site = await tx.site.findFirst({
+      where: { id: refs.siteId, tenantId: ctx.tenantId },
+      select: { id: true },
+    });
+    if (!site) throw new NotFoundError();
+  }
+}
+
 export async function createObligation(ctx: Ctx, input: CreateObligationInput) {
   return mutate(
     ctx,
     "obligation.create",
-    async (tx) =>
-      tx.obligation.create({
+    async (tx) => {
+      await assertRefsInTenant(tx, ctx, input);
+      return tx.obligation.create({
         data: { ...input, tenantId: ctx.tenantId },
-      }),
+      });
+    },
     (obligation) => ({
       action: "obligation.created",
       entity: "Obligation",
@@ -274,6 +304,7 @@ export async function updateObligation(
       });
       if (!existing) throw new NotFoundError();
       before = existing;
+      await assertRefsInTenant(tx, ctx, input);
 
       return tx.obligation.update({
         where: { id },

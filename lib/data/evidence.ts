@@ -1,9 +1,10 @@
 import { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
-import { NotFoundError } from "@/lib/errors";
+import { NotFoundError, ValidationError } from "@/lib/errors";
 import type { Ctx } from "@/lib/auth/ctx";
 import type { ExtractedFields } from "@/lib/ocr/types";
 import { mutate } from "./index";
+import { createTranslator } from "@/lib/i18n";
 
 export interface CreateEvidenceInput {
   obligationId: string;
@@ -30,7 +31,20 @@ export async function getEvidence(ctx: Ctx, id: string) {
  * obligation for permission purposes — the same ADMIN/MANAGER roles that
  * can edit an obligation can attach proof to it; VIEWER cannot.
  */
+/**
+ * The file was uploaded by the browser, so the path arrives from the client.
+ * Storage policies already stop a write outside the tenant's folder; this
+ * stops an Evidence row from *pointing* at one (another tenant's file, or a
+ * "../" walk), which signed-URL reads would otherwise follow.
+ */
+export function isTenantEvidencePath(tenantId: string, storagePath: string): boolean {
+  return storagePath.startsWith(`tenants/${tenantId}/`) && !storagePath.includes("..") && !storagePath.includes("//");
+}
+
 export async function createEvidence(ctx: Ctx, input: CreateEvidenceInput) {
+  if (!isTenantEvidencePath(ctx.tenantId, input.storagePath)) {
+    throw new ValidationError(createTranslator(ctx.locale)("error.validation"));
+  }
   return mutate(
     ctx,
     "obligation.update",
